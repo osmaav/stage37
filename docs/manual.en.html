@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 37 v1.0 User Guide</title>
+<!-- Body generated from MANUAL.en.md: pandoc -f gfm -t html5 --wrap=none MANUAL.en.md -->
+<style>
+  :root { color-scheme:dark; }
+  body { background:#060908; color:#c3d2ca; font:16px/1.6 system-ui,sans-serif; margin:0 auto; max-width:880px; padding:0 16px 32px; }
+  h1,h2,h3,strong { color:#ecf5ef; }
+  a { color:#2ee670; }
+  th,td { border:1px solid #26342d; padding:6px 10px; text-align:left; }
+  table { border-collapse:collapse; max-width:100%; }
+  code { overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+<h1 id="stage-37-v10-user-guide">Stage 37 v1.0 User Guide</h1>
+<p>Stage 37 turns your M-VAVE SMK-37 Pro, SMK-37 Elite, or MKE-P37 into a stage keyboard. Assign up to eight sounds to the pads, play one sound or layer two, or switch to a USB MIDI controller.</p>
+<p>Stage 37 is free, open-source firmware (GPL-3.0). It is not affiliated with M-VAVE. You install it at your own risk. Support for the SMK-37 Elite and MKE-P37 is new and still being tested.</p>
+<h2 id="play-and-layer-sounds">Play and layer sounds</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Control</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Upper pads (1–8)</td>
+<td>Select the main sound.</td>
+</tr>
+<tr class="even">
+<td>Lower pads</td>
+<td>Add the corresponding sound as a layer. Press the same pad again to turn the layer off.</td>
+</tr>
+<tr class="odd">
+<td>Hold a sound's pad for 3 seconds</td>
+<td>Save that sound's cutoff, effect, reverb, release, octave, and volume. The display shows <code>AJUSTES SALVOS</code> (settings saved).</td>
+</tr>
+<tr class="even">
+<td>Hold both arrow buttons for 3 seconds</td>
+<td>Clear the saved settings for the current sound and restore its factory defaults.</td>
+</tr>
+</tbody>
+</table>
+<p>If you haven't saved a sound's settings, it returns to its factory defaults when you switch sounds. After you turn the keyboard off and back on, it returns to its previous state.</p>
+<h3 id="knobs">Knobs</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Control</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Knob 1</td>
+<td>Main sound cutoff (brightness).</td>
+</tr>
+<tr class="even">
+<td>Knob 2</td>
+<td>Layer cutoff.</td>
+</tr>
+<tr class="odd">
+<td>Knob 3</td>
+<td>Piano release: how long a note takes to fade after you release the key.</td>
+</tr>
+<tr class="even">
+<td>Knob 4</td>
+<td>Sound-specific effect: chorus, tremolo, Leslie, or stereo width, depending on the sound.</td>
+</tr>
+<tr class="odd">
+<td>Knob 5</td>
+<td>Reverb room size, from a small room to a cathedral. The room size doesn't change until you move this knob.</td>
+</tr>
+<tr class="even">
+<td>Knob 6</td>
+<td>Key sensitivity: light, normal, heavy, or fixed.</td>
+</tr>
+<tr class="odd">
+<td>Knob 7</td>
+<td>Transpose from −12 to +12 semitones. The display shows <code>TOM</code> while transpose is active.</td>
+</tr>
+<tr class="even">
+<td>Knob 8</td>
+<td>Master volume.</td>
+</tr>
+</tbody>
+</table>
+<p>The display shows knobs 1–4 by default. Press <strong>KNOB BANK</strong> to switch to knobs 5–8 or back. When you move a knob that isn't on screen, its value appears in the top bar.</p>
+<h3 id="faders">Faders</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Control</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fader 1</td>
+<td>Main sound volume.</td>
+</tr>
+<tr class="even">
+<td>Fader 2</td>
+<td>Layer volume.</td>
+</tr>
+<tr class="odd">
+<td>Fader 3</td>
+<td>Main sound reverb.</td>
+</tr>
+<tr class="even">
+<td>Fader 4</td>
+<td>Layer reverb.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="buttons-and-modulation-wheel">Buttons and modulation wheel</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Control</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Arrow buttons <code>&lt;</code> and <code>&gt;</code></td>
+<td>When a layer is on, select which sound knob 4 and the octave buttons adjust.</td>
+</tr>
+<tr class="even">
+<td><strong>OCTAVE −</strong> and <strong>OCTAVE +</strong></td>
+<td>Shift the selected sound by up to two octaves in either direction. The button stays lit while the octave is shifted. Sounds start at their normal octave. To make a sound load at a different octave, set it and hold its pad for 3 seconds. In controller mode, these buttons shift the octave of the keys.</td>
+</tr>
+<tr class="odd">
+<td><strong>KNOB BANK</strong></td>
+<td>Switch the display between knobs 1–4 and knobs 5–8.</td>
+</tr>
+<tr class="even">
+<td><strong>GLOBE</strong></td>
+<td>Enter or exit controller mode.</td>
+</tr>
+<tr class="odd">
+<td><strong>NOTE REPEAT</strong></td>
+<td>Switch the organ's Leslie between slow and fast.</td>
+</tr>
+<tr class="even">
+<td><strong>PATCH</strong></td>
+<td>Show processor load, sounding notes, and audio dropouts on the display.</td>
+</tr>
+<tr class="odd">
+<td>Modulation wheel</td>
+<td>Add vibrato. On pad and string sounds, it also opens the filter.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="what-to-expect-when-layering">What to expect when layering</h3>
+<p>Layering two sounds doubles the workload on the keyboard's processor. Piano layers well with strings, pads, or flute. The Leslie organ is the most demanding sound. It plays well on its own, but layering it with piano or a DX sound can cause brief crackles, especially with full chords or the sustain pedal. Play fewer notes at once or use the organ on its own.</p>
+<h2 id="choose-and-preview-sounds-on-the-website">Choose and preview sounds on the website</h2>
+<ol type="1">
+<li>Open <strong>Sounds</strong> and select your keyboard model. Select a pad; the selected slot is highlighted in green.</li>
+<li>In the library, choose a category and click a sound to preview it. Select <strong>Assign to Pad</strong> to put it in the highlighted slot.</li>
+<li>Play with the mouse, with your computer keys (<code>A W S E D F T G Y H U J K</code>), or with your keyboard connected over USB. For USB, select <strong>Connect Keyboard</strong> and allow MIDI access when prompted.</li>
+<li>Use the on-screen upper pads to select a main sound and the lower pads to try a layer. Drag the on-screen pitch and modulation wheels, knobs, and faders up or down. The preview uses the same sound engine as the keyboard.</li>
+<li>Use one to eight pads. Select <strong>×</strong> to remove a sound; an empty slot uses no sound memory. Pick a light color for each loaded pad and check the memory meter before sending your setup.</li>
+</ol>
+<h3 id="import-your-own-sounds">Import your own sounds</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Yamaha DX7 (<code>.syx</code>)</td>
+<td>Load a 32-sound bank. Each sound takes up less than 1 KB.</td>
+</tr>
+<tr class="even">
+<td>SoundFont (<code>.sf2</code>)</td>
+<td>Load the file, search for and select a sound, then choose a target size and select <strong>Convert</strong>. The site shrinks it to fit. Use the memory meter to check available space, or choose <strong>Use All Free Space</strong>. Organs, pads, strings, and synths work well.</td>
+</tr>
+<tr class="odd">
+<td>Recorded audio (<code>.wav</code>, <code>.mp3</code>)</td>
+<td>Set a target size, then load a recording of a single note. The site detects the pitch and creates a loop.</td>
+</tr>
+</tbody>
+</table>
+<p>Preview imported sounds before assigning them to a pad. If your setup is too big for the keyboard, remove a sound or use a smaller one.</p>
+<h3 id="save-or-send-a-setup">Save or send a setup</h3>
+<ul>
+<li>Use <strong>Save Configuration</strong> to save the pad setup, layer, and controller map in one file. Use <strong>Open Configuration</strong> to load it again. Keep a file for each show if you use different setups. Use the reset option to start over with the defaults.</li>
+<li>On your first installation, start with <strong>Install</strong> and verify the original M-VAVE V016 firmware. If Stage 37 is already installed, build a new setup in <strong>Sounds</strong> and choose <strong>Send to Keyboard</strong>. This reinstalls Stage 37 with the current sounds, pad colors, and controller map.</li>
+<li>Keep the USB cable connected and the keyboard powered on while writing. Leave the tab open and keep the computer awake. Writing takes a few minutes, and the keyboard restarts automatically.</li>
+</ul>
+<h2 id="use-usb-midi-controller-mode">Use USB MIDI controller mode</h2>
+<p>Press <strong>GLOBE</strong> to enter or exit controller mode. In this mode, the internal sound is muted, and the keys send MIDI notes over USB on channel 1.</p>
+<p>In the website's <strong>Controller</strong> tab, configure pads 1–8 on the upper row and 9–16 on the lower row. Each pad can have its own light color and MIDI message type:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Pad type</th>
+<th>What it sends</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Note</strong></td>
+<td>The assigned MIDI note.</td>
+</tr>
+<tr class="even">
+<td><strong>CC Momentary</strong></td>
+<td>127 when pressed; 0 when released.</td>
+</tr>
+<tr class="odd">
+<td><strong>CC Toggle</strong></td>
+<td>Alternates between 127 and 0 on each press.</td>
+</tr>
+<tr class="even">
+<td><strong>Program Change</strong></td>
+<td>A program number from 1 to 128. If you set Bank Select MSB or LSB, the pad sends the bank value before the program change. Leave a field blank to skip it.</td>
+</tr>
+</tbody>
+</table>
+<p>Knobs and faders send the MIDI CC numbers you assign. Knob 5 does not send MIDI. Use <strong>Save Map</strong> and <strong>Open Map</strong> to keep separate maps for different keyboards, modules, or software. The map loaded on the site when you install or send a setup is the one written to the keyboard. Stage 37 v1.0 does not store multiple controller maps on the keyboard or support Bluetooth MIDI or onboard synth editing.</p>
+<h2 id="install-or-update-stage-37">Install or update Stage 37</h2>
+<p>The first installation requires the original M-VAVE <strong>V016</strong> firmware for your exact model. Older versions such as <strong>V013</strong> and <strong>V015</strong> can cause the installation to stall. A keyboard already running Stage 37 can receive another Stage 37 setup without returning to V016 first.</p>
+<p><strong>The browser installer does not make a backup.</strong> Installing replaces the firmware and overwrites stored settings and sounds. If you want to keep a copy of what is on the keyboard, use the M-Flasher backup method below before writing Stage 37.</p>
+<h3 id="check-the-version-and-prepare">Check the version and prepare</h3>
+<ol type="1">
+<li>Open the site in <strong>Google Chrome</strong> on a computer or an Android phone. The browser installer does not work on iPhone or iPad.</li>
+<li>Plug in the keyboard with a <strong>USB data cable</strong>. Close other apps or tabs using it. When Chrome asks for access to MIDI devices, select <strong>Allow</strong>.</li>
+<li>In <strong>Install</strong>, select <strong>Check My Keyboard Version</strong>. If the keyboard is still on older M-VAVE firmware, update it to V016 before continuing.</li>
+</ol>
+<h3 id="update-older-m-vave-firmware-to-v016">Update older M-VAVE firmware to V016</h3>
+<p><strong>Official method (M-UPGRADE):</strong> From the <a href="https://www.m-vave.com/download">M-VAVE downloads page</a>, download <strong>M-UPGRADE</strong> and the <strong>V016</strong> file for your exact model under <strong>Firmware PC</strong>. Connect the keyboard over USB, open M-UPGRADE, select the file, and update.</p>
+<p><strong>Browser method (still being tested):</strong> Use this method if the keyboard is running older M-VAVE firmware.</p>
+<ol type="1">
+<li>Download the original V016 <code>.fwsc</code> file: <a href="https://yms-file-store.oss-cn-hongkong.aliyuncs.com/software/firmware/SMK-37Pro/SMK-37%20Pro_016.fwsc">SMK-37 Pro</a>, <a href="https://yms-file-store.oss-cn-hongkong.aliyuncs.com/software/firmware/SMK-37Elite/SMK-37%20Elite_016.fwsc">SMK-37 Elite</a>, or <a href="https://www.m-vave.com/download">MKE-P37 from M-VAVE Downloads</a>.</li>
+<li>In the V016 section of <strong>Install</strong>, select or drop in the downloaded file without changing it. The site checks that it is the correct official V016 file and sends it to the keyboard; it does not store or distribute the file.</li>
+<li>With the keyboard connected and other MIDI apps closed, select <strong>Install V016 on Keyboard</strong>. Keep the power and USB cable connected until it finishes. If the keyboard still won't accept the file after you power-cycle it and retry, use M-UPGRADE.</li>
+</ol>
+<h3 id="install-from-the-browser">Install from the browser</h3>
+<ol type="1">
+<li>In <strong>Install</strong>, select your keyboard model and choose <strong>Install on Keyboard</strong>. If the site detects a different supported model, it switches to that model automatically.</li>
+<li>Read and confirm any installer warnings. Leave the tab open, keep the computer awake, and do not unplug or power off the keyboard while writing. Wait for the completion message (<code>Pronto</code> means Done), then let the keyboard restart on its own.</li>
+<li>The default setup includes eight sounds on the pads. To change them later, use <strong>Sounds</strong> and <strong>Send to Keyboard</strong>.</li>
+</ol>
+<h3 id="install-with-a-backup-in-m-flasher">Install with a backup in M-Flasher</h3>
+<p>This is the safer option because you can back up the full flash before you write anything. M-Flasher connects directly to the keyboard's chip over USB.</p>
+<ol type="1">
+<li>Select your model on the Stage 37 site and download the firmware with your sounds (<code>.fwsc</code>). The bank-only <code>.plb</code> download is not the firmware file.</li>
+<li>Connect the keyboard over USB and open <strong>M-Flasher</strong>. Click <strong>DOWNLOAD MODE</strong>. The keyboard restarts in flash mode; nothing is written yet.</li>
+<li>Click <strong>BACKUP FULL FLASH</strong>. Wait for it to finish and keep the backup somewhere you can find it.</li>
+<li>The upstream guide recommends installing <strong>m-bootloader</strong> via <strong>FLASH BOOTLOADER</strong>. With it installed, you can return to flash mode by holding <strong>SEQ REC</strong> while powering on if the firmware won't start.</li>
+<li>Click <strong>FLASH FIRMWARE</strong>, select the Stage 37 <code>.fwsc</code> file, then click <strong>REVIEW &amp; FLASH</strong>. Leave the USB cable connected until it finishes.</li>
+</ol>
+<h2 id="troubleshoot-and-recover">Troubleshoot and recover</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Installation stops at <code>Entrando no modo de atualização</code> (Entering update mode)</td>
+<td>Check the firmware version in <strong>Install</strong>. If it's V013 or V015, turn the keyboard off and back on, update to V016, then retry the Stage 37 installation.</td>
+</tr>
+<tr class="even">
+<td>The entire browser freezes at that step on Windows</td>
+<td>Close the browser in Task Manager, reopen the site, and retry. The keyboard stays in update mode and waits. The genkigenki help page suggests opening <code>chrome://flags/#use-winrt-midi-api</code> in Chrome, setting it to <strong>Enabled</strong>, and restarting the browser to prevent this freeze.</td>
+</tr>
+<tr class="odd">
+<td>Writing stops partway through</td>
+<td>If the cable, power, or tab was interrupted, reconnect the keyboard, reopen the site if needed, and select <strong>Install</strong> again. The installer resumes where it stopped.</td>
+</tr>
+<tr class="even">
+<td>The display shows <code>SEM TIMBRES: INSTALE PELO SITE</code> (No sounds: install from the website)</td>
+<td>The firmware started but didn't find the sound bank. Reinstall from the site.</td>
+</tr>
+<tr class="odd">
+<td>The keyboard won't start</td>
+<td>If m-bootloader is installed, hold <strong>SEQ REC</strong> while powering on to enter flash mode. Restore your backup with <strong>RESTORE FULL FLASH</strong> in M-Flasher.</td>
+</tr>
+</tbody>
+</table>
+<p>To go back to the original firmware, use <strong>RESTORE FULL FLASH</strong> in M-Flasher with your saved backup. Alternatively, use <strong>FLASH FIRMWARE</strong> with the official M-VAVE file for your exact model.</p>
+<p><a href="https://raw.githubusercontent.com/williamteclado/stage37/27f16e0d1068f46bb006f01f9b09e8cbff5f85de/docs/index.html">Source: Stage 37 upstream documentation at commit <code>27f16e0</code></a></p>
+</body>
+</html>

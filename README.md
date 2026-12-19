@@ -16,6 +16,8 @@ Firmware de palco, gratuito e aberto, para o teclado **M-VAVE SMK-37 Pro**. Há 
 Firmware não oficial, sem ligação com a M-VAVE. Instale por sua conta e faça backup antes; a aba Instalar do site
 mostra como.
 
+**English:** [User Guide](docs/MANUAL.en.md). On the website, select **EN** for English or **PT** for Brazilian Portuguese.
+
 ## Limitação conhecida da versão 1.0
 
 O processador do SMK-37 é pequeno. Um timbre por vez toca sem problemas. Em layer, as combinações mais pesadas

@@ -26,6 +26,13 @@
   .logo { font-size:22px; letter-spacing:.5px; text-decoration:none; color:var(--verde); }
   #abas { display:flex; gap:4px; flex-wrap:wrap; }
   #abas a { color:var(--texto); text-decoration:none; padding:7px 12px; border-radius:9px; font-size:15px; }
+  .manual-en { display:none; }
+  html[lang="en"] .manual-pt { display:none; }
+  html[lang="en"] .manual-en { display:block; }
+  .guia { width:100%; height:80vh; border:0; color-scheme:dark; }
+  .idioma { display:flex; gap:8px; font-size:14px; }
+  .idioma a { color:var(--fraco); }
+  .idioma [aria-current] { color:var(--verde); font-weight:700; }
   #abas a:hover { background:var(--carta); }
   #abas a.on { background:var(--verde2); color:var(--branco); font-weight:600; }
   .som { text-align:right; }
@@ -286,6 +293,7 @@
   <header class="topo">
     <a class="logo" href="#inicio"><b>STAGE 37</b> <small>v1.0</small></a>
     <nav id="abas"><a href="#inicio">Início</a><a href="#instalar">Instalar</a><a href="#timbres">Timbres</a><a href="#controlador">Controlador</a><a href="#manual">Manual</a><a href="#sobre">Sobre</a></nav>
+    <nav class="idioma" aria-label="Idioma"><a href="?" data-language="pt-BR" lang="pt-BR" hreflang="pt-BR">PT</a><a href="?lang=en" data-language="en" lang="en" hreflang="en">EN</a></nav>
     <div class="som"><button class="forte" id="ligar">Conectar teclado</button><div class="status" id="status">Nenhum teclado conectado</div></div>
   </header>
 
@@ -542,6 +550,11 @@
   </section>
 
   <section data-aba="manual" class="coluna">
+    <div class="manual-en" lang="en">
+      <p><a href="MANUAL.en.md">English Markdown version</a> · <a href="manual.en.html">Open guide in its own page</a></p>
+      <iframe class="guia" src="manual.en.html" loading="lazy" title="Stage 37 English user guide"></iframe>
+    </div>
+    <div class="manual-pt" lang="pt-BR">
     <p class="olho">Manual</p>
     <h1 class="titulo">Manual rápido</h1>
     <p class="lead">O que cada pad, knob, fader e botão faz no Stage 37.</p>
@@ -594,6 +607,7 @@
     <div class="passo"><h3>Modo controlador</h3>
     <p class="sub">O som interno fica mudo e o teclado manda MIDI por USB. As teclas mandam notas no canal 1. Cada pad pode mandar nota, CC enquanto aperta, CC liga/desliga ou Program Change (com banco MSB e LSB, se você quiser), e tem a sua cor. Knobs e faders mandam o CC que você escolher na aba Controlador.</p>
     </div>
+    </div>
   </section>
 
   <section data-aba="sobre" class="coluna">
@@ -636,6 +650,8 @@
   </div>
 </div>
 <div id="msg"></div>
+<script src="i18n-en.js?v=3"></script>
+<script src="i18n.js?v=2"></script>
 <script src="piano.js?v=1287"></script>
 <script src="piano_leve.js?v=1287"></script>
 <script src="motor_wasm.js?v=1287"></script>
@@ -645,6 +661,6 @@
 <script src="fwpkg.js?v=1287"></script>
 <script src="oficial.js?v=1287"></script>
 <script src="motor.js?v=1287"></script>
-<script src="app.js?v=1287"></script>
+<script src="app.js?v=1289"></script>
 </body>
 </html>
