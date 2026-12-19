@@ -47,6 +47,21 @@ sh sim.sh sim/t2.txt saida             # compila o simulador e roda um roteiro d
 As quatro variantes que o site usa são `--sem-banco` sozinho (completo), com `--sem-rhodes`, com `--sem-orgao` e com
 os dois (básico). O banco de timbres não vai dentro do firmware: o site monta o banco e cola depois dele.
 
+### English instrument display
+
+The default is Portuguese (Brazil). Set `STAGE37_LANG=en` when building for English; unset it or use
+`STAGE37_LANG=pt-BR` to build in Portuguese. This selects the app's LCD strings at build time, not a setting on the keyboard.
+
+```sh
+STAGE37_LANG=en STAGE37_SITE=/absolute/path/to/a/copy-of-docs sh sim.sh sim/t15.txt out-en
+```
+
+Use a copy of `docs/` for the simulator because the bank generator also writes its generated piano assets there.
+For the device app, set the same environment variable in your normal build environment. If the build embeds the
+factory bank, regenerate it with `app/tools/gera_banco.js` under the same language setting before compiling.
+Banks loaded separately keep their stored names and descriptions, including user edits. This switch does not
+change the website language, the installer, or any firmware images already shipped in this repository.
+
 ## Licença e créditos
 
 O Stage 37 é software livre sob a GPL-3.0 (`LICENSE`). Ele existe graças ao trabalho de outros projetos abertos:

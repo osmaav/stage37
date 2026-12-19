@@ -13,6 +13,12 @@
 #include "tela_arte.h"
 #include "banco_padrao.h"
 
+#if STAGE37_EN
+#define UI_TEXT(pt, en) (en)
+#else
+#define UI_TEXT(pt, en) (pt)
+#endif
+
 #define K_FUNDO RGB(6, 9, 8)
 #define K_CARTA RGB(18, 25, 22)
 #define K_LINHA RGB(38, 52, 45)
@@ -45,9 +51,12 @@ static settings_t set;
 static uint8_t set_dirty;
 static uint32_t set_at;
 
-static const char *const FXN[7] = {"EFEITO", "CHORUS", "TREMOLO", "LESLIE", "ABERTURA", "AMBIENTE", "SHIMMER"};
+static const char *const FXN[7] = {
+    UI_TEXT("EFEITO", "FX"), "CHORUS", "TREMOLO", "LESLIE",
+    UI_TEXT("ABERTURA", "WIDTH"), UI_TEXT("AMBIENTE", "AMBIENCE"), "SHIMMER"
+};
 static const uint8_t FXD[7] = {50, 45, 35, 0, 50, 60, 60};   /* Leslie: comeca lento */
-static const char *const CURVA[4] = {"LEVE", "NORMAL", "PESADO", "FIXO"};
+static const char *const CURVA[4] = {UI_TEXT("LEVE", "LIGHT"), "NORMAL", UI_TEXT("PESADO", "HEAVY"), UI_TEXT("FIXO", "FIXED")};
 /* modo controlador: o mapa vem do banco (montado no site); sem ele, estes valores. Botoes: K1..K8 (o K5 e o volume
  * geral do aparelho e nao manda MIDI). Pads: 0..7 em cima, 8..15 embaixo. */
 typedef struct { uint8_t mode, num, ch, cor, msb, lsb; } cpad_t;
@@ -377,16 +386,19 @@ static void cat_(char *d, const char *s)
     while (*d) d++;
     while ((*d++ = *s++)) ;
 }
-static void num_(char *d, int v)
+static void unum_(char *d, uint32_t u)
 {
-    char t[8];
+    char t[10];                             /* uint32_t has up to ten decimal digits */
     int n = 0;
-    uint32_t u = (uint32_t)(v < 0 ? -v : v);
     while (*d) d++;
-    if (v < 0) *d++ = '-';
     do t[n++] = (char)('0' + u % 10u); while (u /= 10u);
     while (n) *d++ = t[--n];
     *d = 0;
+}
+static void num_(char *d, int v)
+{
+    if (v < 0) cat_(d, "-");
+    unum_(d, v < 0 ? 0u - (uint32_t)v : (uint32_t)v);
 }
 void app_say(const char *a, const char *b)
 {
@@ -479,16 +491,16 @@ static void draw_head(void)
         int32_t x = cv_text(12, 4, &F_TXT, ui.msg[0], K_TEXTO);
         cv_text(x + 6, 4, &F_TXT, ui.msg[1], K_VERDE);
     } else {
-        cv_text(12, 4, &F_TXT, set.ctrl ? "STAGE 37  \xB7  CONTROLADOR" : sem_banco ? "SEM TIMBRES: INSTALE PELO SITE" : "STAGE 37", K_VERDE);
+        cv_text(12, 4, &F_TXT, set.ctrl ? UI_TEXT("STAGE 37  \xB7  CONTROLADOR", "STAGE 37  \xB7  MIDI") : sem_banco ? UI_TEXT("SEM TIMBRES: INSTALE PELO SITE", "NO SOUNDS") : "STAGE 37", K_VERDE);
         int o = set.ctrl ? set.octave : set.moct;
         if (set.transp) {
-            cat_(t, "TOM ");
+            cat_(t, UI_TEXT("TOM ", "TRANS "));
             if (set.transp > 0) cat_(t, "+");
             num_(t, set.transp);
             if (o) cat_(t, "  ");
         }
         if (o) {
-            cat_(t, "OITAVA ");
+            cat_(t, UI_TEXT("OITAVA ", "OCT "));
             if (o > 0) cat_(t, "+");
             num_(t, o);
         }
@@ -502,9 +514,9 @@ static void draw_main(void)
     cv_begin(240, 92, K_FUNDO);
     carta(6, 0, 228, 90, K_CARTA);
     if (set.ctrl) {
-        cv_text(18, 16, &F_CAMADA, "CONTROLADOR", K_BRANCO);
-        cv_text(19, 50, &F_TXT, "MIDI por USB \xB7 teclas no canal 1", K_TEXTO);
-        cv_text(19, 68, &F_TXT, "GLOBE volta para os timbres", K_FRACO);
+        cv_text(18, 16, &F_CAMADA, UI_TEXT("CONTROLADOR", "CONTROLLER"), K_BRANCO);
+        cv_text(19, 50, &F_TXT, UI_TEXT("MIDI por USB \xB7 teclas no canal 1", "USB MIDI \xB7 keys on channel 1"), K_TEXTO);
+        cv_text(19, 68, &F_TXT, UI_TEXT("GLOBE volta para os timbres", "GLOBE returns to sounds"), K_FRACO);
     } else if (s) {
         int big = text_w(&F_NOME, s->name) <= 138;       /* o nome grande, se couber ao lado do icone */
         if (ui.edit == 0 && set.layer != S_OFF)
@@ -513,6 +525,10 @@ static void draw_main(void)
         cv_text(19, 52, &F_TXT, s->sub, K_TEXTO);
         arte(162, 10, icone(s), 0, K_VERDE);
         medidor(19, 77, 204, ui.mq[0], K_VERDE);
+#if STAGE37_EN
+    } else if (sem_banco) {
+        cv_text(19, 52, &F_TXT, "Install sounds from the website", K_TEXTO);
+#endif
     }
     cv_blit(0, 26);
 }
@@ -522,13 +538,14 @@ static void draw_layer(void)
     cv_begin(240, 48, K_FUNDO);
     if (set.ctrl) {
         carta(6, 0, 228, 46, K_CARTA);
-        cv_text(19, 6, &F_TXT, ui.last[0][0] ? ui.last[0] : "Mexa em um controle", K_TEXTO);
+        cv_text(19, 6, &F_TXT, ui.last[0][0] ? ui.last[0] : UI_TEXT("Mexa em um controle", "Move a control"), K_TEXTO);
         cv_text(19, 24, &F_TXT, ui.last[1], K_VERDE);
     } else if (!s) {
+        const char *lower = UI_TEXT("pads de baixo", "lower pads");
         carta(6, 0, 228, 46, K_LINHA);
         carta(7, 1, 226, 44, K_FUNDO);
-        cv_text(19, 15, &F_TXT, "+  CAMADA", K_TEXTO);
-        cv_text(228 - 9 - text_w(&F_TXT, "pads de baixo"), 15, &F_TXT, "pads de baixo", K_FRACO);
+        cv_text(19, 15, &F_TXT, UI_TEXT("+  CAMADA", "+  LAYER"), K_TEXTO);
+        cv_text(228 - 9 - text_w(&F_TXT, lower), 15, &F_TXT, lower, K_FRACO);
     } else {
         char t[16] = "";
         carta(6, 0, 228, 46, K_CARTA);
@@ -540,8 +557,8 @@ static void draw_layer(void)
         if (set.loct) {
             cat_(t, set.loct > 0 ? "+" : "");
             num_(t, set.loct);
-            cat_(t, " oit");
-            cv_text(221 - text_w(&F_TXT, t), 12, &F_TXT, t, K_TEXTO);
+            cat_(t, UI_TEXT(" oit", " oct"));
+            cv_text(UI_TEXT(221, 229) - text_w(&F_TXT, t), 12, &F_TXT, t, K_TEXTO);
         }
     }
     cv_blit(0, 120);
@@ -567,7 +584,7 @@ static void draw_knobs(void)
             val[i] = ui.cc[i];
         }
     } else if (ui.page) {
-        lab[0] = "SALA", lab[1] = "TOQUE", lab[2] = "TOM", lab[3] = "MASTER";
+        lab[0] = UI_TEXT("SALA", "ROOM"), lab[1] = UI_TEXT("TOQUE", "TOUCH"), lab[2] = UI_TEXT("TOM", "TRANS"), lab[3] = "MASTER";
         val[0] = set.rsize;
         val[1] = set.curve == 3 ? 100 : 25 + 25 * set.curve;
         val[2] = set.transp;
@@ -594,7 +611,7 @@ static void draw_knobs(void)
                     px_mix(x + 3 + a, b, on && ANEL_G[b * 44 + a] <= pc && pc ? K_VERDE : K_LINHA, al);
             }
         if (p2 && i == 1) {
-            cat_(t, set.curve == 0 ? "LEV" : set.curve == 1 ? "NOR" : set.curve == 2 ? "PES" : "FIX");
+            cat_(t, set.curve == 0 ? UI_TEXT("LEV", "LGT") : set.curve == 1 ? UI_TEXT("NOR", "NRM") : set.curve == 2 ? UI_TEXT("PES", "HVY") : "FIX");
         } else {
             if (p2 && i == 2 && val[i] > 0) cat_(t, "+");
             num_(t, val[i]);
@@ -664,11 +681,11 @@ static void choose(int part, int s)
         ui.head = 1;
     } else {
         if (s == set.main) {
-            app_say("CAMADA", "ESCOLHA OUTRO TIMBRE");
+            app_say(UI_TEXT("CAMADA", "LAYER"), UI_TEXT("ESCOLHA OUTRO TIMBRE", "CHOOSE ANOTHER SOUND"));
             return;
         }
         if (s != set.layer && is_organ(s) && is_organ(set.main)) {
-            app_say("CAMADA", "S\xD3 UM \xD3RG\xC3O POR VEZ");
+            app_say(UI_TEXT("CAMADA", "LAYER"), UI_TEXT("S\xD3 UM \xD3RG\xC3O POR VEZ", "ONE ORGAN AT A TIME"));
             return;
         }
         set.layer = (uint8_t)(s == set.layer ? S_OFF : s);
@@ -696,7 +713,7 @@ static void sent(const char *what, int n, int v)            /* modo controlador:
     cat_(ui.last[0], what);
     num_(ui.last[0], n);
     if (v >= 0) {
-        cat_(ui.last[1], "valor ");
+        cat_(ui.last[1], UI_TEXT("valor ", "value "));
         num_(ui.last[1], v);
     }
     ui.cards = 1;
@@ -737,7 +754,7 @@ static void input_ctrl(uint32_t pads)
         }
         if (hit) {
             sent(cm.pad[k].mode == CP_NOTE ? "PAD \xB7 NOTE " : cm.pad[k].mode == CP_PC ? "PAD \xB7 PROGRAM " : "PAD \xB7 CC ", (int)n + (cm.pad[k].mode == CP_PC), -1);
-            cat_(ui.last[1], "canal ");
+            cat_(ui.last[1], UI_TEXT("canal ", "channel "));
             num_(ui.last[1], (int)ch + 1);
             if (cm.pad[k].mode == CP_TOGGLE)
                 cat_(ui.last[1], ui.tog & b ? "  ON" : "  OFF");
@@ -783,12 +800,12 @@ static void input(void)
         } else if (ui.edit && set.layer != S_OFF) {   /* as setas escolheram a camada: so a oitava dela */
             set.loct = (int8_t)clamp(set.loct + d, -2, 2);
             ev_put(EV_LOCT, (uint32_t)(set.loct + 2));
-            say_n("OITAVA DA CAMADA", set.loct, 1);
+            say_n(UI_TEXT("OITAVA DA CAMADA", "LAYER OCTAVE"), set.loct, 1);
         } else {                             /* so a do timbre principal */
             set.moct = (int8_t)clamp(set.moct + d, -2, 2);
             ev_put(EV_MOCT, (uint32_t)(set.moct + 2));
             if (set.layer != S_OFF)
-                say_n("OITAVA DO TIMBRE", set.moct, 1);
+                say_n(UI_TEXT("OITAVA DO TIMBRE", "SOUND OCTAVE"), set.moct, 1);
         }
         changed();
         ui.head = ui.cards = 1;
@@ -805,12 +822,12 @@ static void input(void)
     if (hit >> B_FX & 1u)
         ev_put(EV_OFF, 0);
     if (hit >> B_HOME & 1u) {                /* PATCH: a carga do processador e as notas soando */
-        char t[24] = "";
-        num_(t, (int)plat_cpu_pct());
+        char t[42] = "";                    /* 3 x 10 digits + 11 separators + NUL */
+        unum_(t, plat_cpu_pct());
         cat_(t, "% N");
-        num_(t, pk_voices());
-        cat_(t, " FALHAS ");                 /* blocos de som que atrasaram desde que ligou (estalos) */
-        num_(t, (int)plat_xruns());
+        unum_(t, (uint32_t)pk_voices());
+        cat_(t, UI_TEXT(" FALHAS ", " DROPS "));                 /* blocos de som que atrasaram desde que ligou (estalos) */
+        unum_(t, plat_xruns());
         app_say("CPU", t);
     }
     ui.btn = btn;
@@ -824,7 +841,7 @@ static void input(void)
     if (hit >> B_LFO & 1u) {                 /* NOTE REPEAT: Leslie */
         set.fast ^= 1u;
         changed();
-        app_say("LESLIE", set.fast ? "R\xC1PIDO" : "LENTO");
+        app_say("LESLIE", set.fast ? UI_TEXT("R\xC1PIDO", "FAST") : UI_TEXT("LENTO", "SLOW"));
     }
     if ((sh & (1u << SB_LEFT | 1u << SB_RIGHT)) && set.layer != S_OFF) {
         ui.edit ^= 1;
@@ -846,7 +863,7 @@ static void input(void)
             ev_put(EV_MOCT, (uint32_t)(set.moct + 2));
             changed();
             ui.head = ui.cards = ui.knobs = 1;
-            app_say("TIMBRE", "PADR\xC3O DE F\xC1" "BRICA");
+            app_say(UI_TEXT("TIMBRE", "SOUND"), UI_TEXT("PADR\xC3O DE F\xC1" "BRICA", "FACTORY DEFAULTS"));
         }
     } else {
         ui.rst_t = 0;
@@ -865,13 +882,13 @@ static void input(void)
             set.has |= (uint8_t)(1u << s);
             ui.hold_k = -1;
             changed();
-            app_say("TIMBRE", "AJUSTES SALVOS");
+            app_say(UI_TEXT("TIMBRE", "SOUND"), UI_TEXT("AJUSTES SALVOS", "SETTINGS SAVED"));
         }
     }
     if (sh >> SB_KNOB_BANK & 1u) {           /* KNOB BANK: a tela mostra os knobs 1 a 4 ou os 5 a 8 */
         ui.page ^= 1;
         ui.knobs = 1;
-        app_say("KNOBS", ui.page ? "5 A 8" : "1 A 4");
+        app_say("KNOBS", ui.page ? UI_TEXT("5 A 8", "5 TO 8") : UI_TEXT("1 A 4", "1 TO 4"));
     }
     if ((e = plat_enc(EN_K1))) step(&set.tone[set.main], e), pg(0);
     if ((e = plat_enc(EN_K2)) && set.layer != S_OFF) step(&set.tone[set.layer], e), pg(0);
@@ -887,25 +904,25 @@ static void input(void)
             set.rsize = (uint8_t)(v >= 4000 ? 100 : v <= 96 ? 0 : v * 100 / 4096);
             changed();
             pg(1);
-            if (!ui.page) say_n("SALA DO REVERB", set.rsize, 0);
+            if (!ui.page) say_n(UI_TEXT("SALA DO REVERB", "REVERB ROOM"), set.rsize, 0);
         }
     }
     if ((e = plat_enc(EN_SELECT))) {         /* K6: o toque */
         set.curve = (uint8_t)clamp(set.curve + (e > 0 ? 1 : -1), 0, 3);
         changed();
         pg(1);
-        if (!ui.page) app_say("TOQUE", CURVA[set.curve]);
+        if (!ui.page) app_say(UI_TEXT("TOQUE", "TOUCH"), CURVA[set.curve]);
     }
     if ((e = plat_enc(EN_ALGO))) {           /* K7: o tom, em semitons (vale para as proximas notas) */
         set.transp = (int8_t)clamp(set.transp + (e > 0 ? 1 : -1), -12, 12);
         changed();
         ui.head = 1;
         pg(1);
-        if (!ui.page) say_n("TOM", set.transp, 1);
+        if (!ui.page) say_n(UI_TEXT("TOM", "TRANSPOSE"), set.transp, 1);
     }
     if ((e = plat_enc(EN_PRESET))) {         /* K8: o volume geral */
         step(&set.master, e);
-        if (!ui.page) say_n("VOLUME MASTER", set.master, 0);
+        if (!ui.page) say_n(UI_TEXT("VOLUME MASTER", "MASTER VOLUME"), set.master, 0);
     }
     for (i = 0; i < 4; i++) {                /* um fader so age depois de mexido: ligar o teclado nao muda nada */
         int v = plat_fader(i), d, p;
@@ -924,7 +941,7 @@ static void input(void)
         else set.reverb2 = (uint8_t)p;
         changed();
         ui.knobs = 1;
-        say_n(i == 0 ? "VOLUME 1" : i == 1 ? "VOLUME LAYER" : i == 2 ? "REVERB 1" : "REVERB LAYER", p, 0);
+        say_n(i == 0 ? "VOLUME 1" : i == 1 ? UI_TEXT("VOLUME LAYER", "LAYER VOLUME") : i == 2 ? "REVERB 1" : UI_TEXT("REVERB LAYER", "LAYER REVERB"), p, 0);
     }
     plat_smk_leds(set.layer != S_OFF ? 1u << SB_LEFT | 1u << SB_RIGHT : 0u);
     plat_leds(btn | (set.fast ? 1u << B_LFO : 0u) | oct_leds(ui.edit && set.layer != S_OFF ? set.loct : set.moct), 0);
@@ -992,7 +1009,7 @@ void app_frame(void)
     if (set_dirty && now - set_at > 3000u && pk_voices() == 0) {   /* guarda sozinho, com o teclado em silencio */
         set_dirty = 0;
         if (plat_store_save(OBJ_SETTINGS, &set, sizeof set) != 0)
-            app_say("N\xC3O SALVOU", "");
+            app_say(UI_TEXT("N\xC3O SALVOU", "SAVE FAILED"), "");
     }
 }
 #ifdef PLAT_HOST
