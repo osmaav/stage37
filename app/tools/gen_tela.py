@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Arte da tela: fontes (Barlow Semi Condensed, SIL OFL 1.1), os cinco icones e o anel dos botoes, em alfa de 4 bits."""
 import math
+import os
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
@@ -127,6 +128,10 @@ def ring(sz=44):
 
 
 h = "/* gerado por tools/gen_tela.py */\n#pragma once\n"
+lang = os.environ.get("STAGE37_LANG", "pt-BR")
+if lang not in ("pt-BR", "en"):
+    sys.exit("STAGE37_LANG must be pt-BR or en")
+h += f"#define STAGE37_EN {int(lang == 'en')}\n"
 h += font("F_NOME", "BarlowSemiCondensed-Bold.ttf", 44, 95)
 h += font("F_CAMADA", "BarlowSemiCondensed-Bold.ttf", 26, 95)
 h += font("F_TXT", "BarlowSemiCondensed-SemiBold.ttf", 14, 255)

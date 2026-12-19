@@ -1,0 +1,39 @@
+# Stage 37 LCD language smoke test. Run in PT-BR and EN; compare state and MIDI logs.
+wait 300
+shot factory-piano.png
+tappad 6
+wait 200
+expect main 6
+shot factory-flute.png
+tappad 11
+wait 200
+expect layer 3
+tap LEFT
+tap OCT+
+wait 1500
+expect loct 1
+shot layer-octave.png
+tap KNOB_BANK
+wait 100
+shot knob-bank.png
+wait 1500
+shot knobs-page-two.png
+tap HOME
+wait 100
+shot cpu.png
+tap LFO
+wait 100
+shot leslie.png
+tap GLO
+wait 2000
+expect ctrl 1
+shot controller-idle.png
+tappad 2
+wait 100
+shot controller-pad.png
+turn K1 5
+wait 100
+shot controller-value.png
+tap GLO
+wait 200
+expect ctrl 0
