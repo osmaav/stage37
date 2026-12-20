@@ -35,35 +35,31 @@ jobs:
           sed -i 's/\r$//' base/tools/get_toolchain.sh
           bash base/tools/get_toolchain.sh
 
-          # Находим реальный путь тулчейна
-          TC=$(find "$HOME/.jieli" -maxdepth 2 -name "pi32" -type d 2>/dev/null | head -1)
-          if [ -z "$TC" ]; then
-            echo "ERROR: pi32 directory not found in .jieli"
-            find "$HOME/.jieli" -type f 2>/dev/null | head -30
-            exit 1
+          TC_ROOT="$HOME/.jieli/jieli-linux-toolchains-20260730.1"
+          if [ ! -d "$TC_ROOT/pi32" ]; then
+            TC_ROOT=$(find "$HOME/.jieli" -maxdepth 1 -name "jieli-linux-toolchains-*" -type d 2>/dev/null | head -1)
           fi
-          TC_ROOT=$(dirname "$TC")
-          echo "Found toolchain at: $TC_ROOT"
+          echo "Toolchain root: $TC_ROOT"
 
-          # Создаём симлинки
           mkdir -p toolchain/jieli/pi32/bin
-          for src_name link_name in \
-            "clang:clang.exe" \
-            "pi32v2-ld:pi32v2-ld.exe" \
-            "llvm-objcopy:llvm-objcopy.exe" \
-            "llvm-objdump:llvm-objdump.exe"; do
-            src="${src_name%%:*}"
-            dst="${src_name##*:}"
-            real=$(find "$TC_ROOT" -name "$src" -type f 2>/dev/null | head -1)
-            if [ -n "$real" ]; then
-              ln -sf "$real" "toolchain/jieli/pi32/bin/$dst"
-              echo "Linked $dst -> $real"
-            else
-              echo "WARN: $src not found"
-            fi
-          done
 
-          echo "=== Symlinks created ==="
+          # clang
+          real=$(find "$TC_ROOT" -name "clang" -type f 2>/dev/null | head -1)
+          [ -n "$real" ] && ln -sf "$real" toolchain/jieli/pi32/bin/clang.exe && echo "clang -> $real" || echo "WARN: clang not found"
+
+          # linker
+          real=$(find "$TC_ROOT" -name "pi32v2-ld" -type f 2>/dev/null | head -1)
+          [ -n "$real" ] && ln -sf "$real" toolchain/jieli/pi32/bin/pi32v2-ld.exe && echo "ld -> $real" || echo "WARN: pi32v2-ld not found"
+
+          # objcopy
+          real=$(find "$TC_ROOT" -name "llvm-objcopy" -type f 2>/dev/null | head -1)
+          [ -n "$real" ] && ln -sf "$real" toolchain/jieli/pi32/bin/llvm-objcopy.exe && echo "objcopy -> $real" || echo "WARN: llvm-objcopy not found"
+
+          # objdump
+          real=$(find "$TC_ROOT" -name "llvm-objdump" -type f 2>/dev/null | head -1)
+          [ -n "$real" ] && ln -sf "$real" toolchain/jieli/pi32/bin/llvm-objdump.exe && echo "objdump -> $real" || echo "WARN: llvm-objdump not found"
+
+          echo "=== Symlinks ==="
           ls -la toolchain/jieli/pi32/bin/
 
       - name: Generate English bank
