@@ -23,60 +23,59 @@ jobs:
           sudo apt-get install -y -qq python3-numpy python3-pil zip nodejs npm
 
       - name: Prepare AC79 SDK from repo files
-        env:
-          AC79_SDK: $HOME/ac79_sdk
         run: |
-          # fm1pkg_make.py ищет: $AC79_SDK/cpu/wl82/tools/{uboot.boot,cfg_tool.bin,cfg/eq_cfg_hw.bin}
           mkdir -p "$HOME/ac79_sdk/cpu/wl82/tools/cfg"
           cp docs/fw/uboot.boot "$HOME/ac79_sdk/cpu/wl82/tools/"
           cp docs/fw/cfg_tool.bin "$HOME/ac79_sdk/cpu/wl82/tools/"
           cp docs/fw/eq_cfg_hw.bin "$HOME/ac79_sdk/cpu/wl82/tools/cfg/"
+          echo "AC79_SDK=$HOME/ac79_sdk" >> "$GITHUB_ENV"
 
       - name: Download JieLi toolchain and create symlinks
         run: |
-          # Исправляем Windows-переносы строк в скрипте
           sed -i 's/\r$//' base/tools/get_toolchain.sh
           bash base/tools/get_toolchain.sh
-          
-          # Находим реальные бинарники
-          TC="$HOME/.jieli/toolchain"
-          echo "=== Available binaries ==="
-          find "$TC" -type f -executable 2>/dev/null | sort
-          
-          # Создаём симлинки с проверкой существования источника
-          mkdir -p toolchain/jieli/pi32/bin toolchain/jieli/common/bin
-          
-          # clang
-          CLANG=$(find "$TC" -name "clang" -type f 2>/dev/null | head -1)
-          [ -n "$CLANG" ] && ln -sf "$CLANG" toolchain/jieli/pi32/bin/clang.exe || echo "WARN: clang not found"
-          
-          # linker: может быть pi32v2-ld, ld.lld, или ld
-          LD=$(find "$TC" -name "pi32v2-ld" -o -name "ld.lld" -o -name "ld" 2>/dev/null | grep -v "\.o$" | head -1)
-          [ -n "$LD" ] && ln -sf "$LD" toolchain/jieli/pi32/bin/pi32v2-ld.exe || echo "WARN: linker not found"
-          
-          # objcopy
-          OBJCOPY=$(find "$TC" -name "llvm-objcopy" -o -name "objcopy" 2>/dev/null | head -1)
-          [ -n "$OBJCOPY" ] && ln -sf "$OBJCOPY" toolchain/jieli/pi32/bin/llvm-objcopy.exe || echo "WARN: objcopy not found"
-          
-          # objdump
-          OBJDUMP=$(find "$TC" -name "llvm-objdump" -o -name "objdump" 2>/dev/null | head -1)
-          [ -n "$OBJDUMP" ] && ln -sf "$OBJDUMP" toolchain/jieli/pi32/bin/llvm-objdump.exe || echo "WARN: objdump not found"
-          
-          echo "=== Created symlinks ==="
+
+          # Находим реальный путь тулчейна
+          TC=$(find "$HOME/.jieli" -maxdepth 2 -name "pi32" -type d 2>/dev/null | head -1)
+          if [ -z "$TC" ]; then
+            echo "ERROR: pi32 directory not found in .jieli"
+            find "$HOME/.jieli" -type f 2>/dev/null | head -30
+            exit 1
+          fi
+          TC_ROOT=$(dirname "$TC")
+          echo "Found toolchain at: $TC_ROOT"
+
+          # Создаём симлинки
+          mkdir -p toolchain/jieli/pi32/bin
+          for src_name link_name in \
+            "clang:clang.exe" \
+            "pi32v2-ld:pi32v2-ld.exe" \
+            "llvm-objcopy:llvm-objcopy.exe" \
+            "llvm-objdump:llvm-objdump.exe"; do
+            src="${src_name%%:*}"
+            dst="${src_name##*:}"
+            real=$(find "$TC_ROOT" -name "$src" -type f 2>/dev/null | head -1)
+            if [ -n "$real" ]; then
+              ln -sf "$real" "toolchain/jieli/pi32/bin/$dst"
+              echo "Linked $dst -> $real"
+            else
+              echo "WARN: $src not found"
+            fi
+          done
+
+          echo "=== Symlinks created ==="
           ls -la toolchain/jieli/pi32/bin/
 
-      - name: Generate English bank (banco_padrao.h) 
+      - name: Generate English bank
         env:
           STAGE37_LANG: en
-        run: |
-          node app/tools/gera_banco.js docs
+        run: node app/tools/gera_banco.js docs
 
       - name: Build firmware (SMK-37 Pro, English, with bank)
         env:
           STAGE37_LANG: en
-        run: |
-          # БЕЗ --sem-banco: banco_padrao.h уже сгенерирован
-          python3 sim/compila.py
+          AC79_SDK: ${{ env.AC79_SDK }}
+        run: python3 sim/compila.py
 
       - name: Package .fwsc
         run: |
