@@ -30,74 +30,51 @@ jobs:
           cp docs/fw/eq_cfg_hw.bin "$HOME/ac79_sdk/cpu/wl82/tools/cfg/"
           echo "AC79_SDK=$HOME/ac79_sdk" >> "$GITHUB_ENV"
 
-      - name: Download JieLi toolchain and create symlinks
+      - name: Download JieLi toolchain
         run: |
           sed -i 's/\r$//' base/tools/get_toolchain.sh
           bash base/tools/get_toolchain.sh
-
-          TC_ROOT="$HOME/.jieli/jieli-linux-toolchains-20260730.1"
-          if [ ! -d "$TC_ROOT/pi32" ]; then
-            TC_ROOT=$(find "$HOME/.jieli" -maxdepth 1 -name "jieli-linux-toolchains-*" -type d 2>/dev/null | head -1)
-          fi
-          echo "Toolchain root: $TC_ROOT"
-
+          
+      - name: Create toolchain symlinks
+        run: |
+          TC=$(find "$HOME/.jieli" -maxdepth 1 -name "jieli-linux-toolchains-*" -type d | head -1)
           mkdir -p toolchain/jieli/pi32/bin
 
-          # clang
-          real=$(find "$TC_ROOT" -name "clang" -type f 2>/dev/null | head -1)
-          [ -n "$real" ] && ln -sf "$real" toolchain/jieli/pi32/bin/clang.exe && echo "clang -> $real" || echo "WARN: clang not found"
-
-          # linker
-          real=$(find "$TC_ROOT" -name "pi32v2-ld" -type f 2>/dev/null | head -1)
-          [ -n "$real" ] && ln -sf "$real" toolchain/jieli/pi32/bin/pi32v2-ld.exe && echo "ld -> $real" || echo "WARN: pi32v2-ld not found"
-
-          # objcopy
-          real=$(find "$TC_ROOT" -name "llvm-objcopy" -type f 2>/dev/null | head -1)
-          [ -n "$real" ] && ln -sf "$real" toolchain/jieli/pi32/bin/llvm-objcopy.exe && echo "objcopy -> $real" || echo "WARN: llvm-objcopy not found"
-
-          # objdump
-          real=$(find "$TC_ROOT" -name "llvm-objdump" -type f 2>/dev/null | head -1)
-          [ -n "$real" ] && ln -sf "$real" toolchain/jieli/pi32/bin/llvm-objdump.exe && echo "objdump -> $real" || echo "WARN: llvm-objdump not found"
+          ln -sf "$TC/common/bin/clang" toolchain/jieli/pi32/bin/clang.exe
+          ln -sf "$TC/pi32v2/bin/ld" toolchain/jieli/pi32/bin/pi32v2-ld.exe
+          ln -sf "$TC/common/bin/objcopy" toolchain/jieli/pi32/bin/llvm-objcopy.exe
+          ln -sf "$TC/common/bin/objdump" toolchain/jieli/pi32/bin/llvm-objdump.exe
 
           echo "=== Symlinks ==="
           ls -la toolchain/jieli/pi32/bin/
 
-      - name: Debug toolchain binaries
+      - name: Generate English bank
+        env:
+          STAGE37_LANG: en
+        run: node app/tools/gera_banco.js docs
+
+      - name: Build firmware (SMK-37 Pro, English, with bank)
+        env:
+          STAGE37_LANG: en
+          AC79_SDK: ${{ env.AC79_SDK }}
+        run: python3 sim/compila.py
+
+      - name: Package .fwsc
+        env:
+          AC79_SDK: ${{ env.AC79_SDK }}
         run: |
-          echo "=== All executables in toolchain ==="
-          find "$HOME/.jieli" -type f -executable 2>/dev/null | sort
-          echo ""
-          echo "=== Symlinks created ==="
-          ls -la toolchain/jieli/pi32/bin/ 2>/dev/null || echo "NO SYMLINKS DIR"
-          echo ""
-          echo "=== Looking for any ld variant ==="
-          find "$HOME/.jieli" -name "*ld*" -type f 2>/dev/null
+          python3 base/tools/fm1pkg_make.py \
+            app/build/smk37/stage37.bin \
+            docs/fw/ota.bin \
+            stage37-smk37-pro-en.fwsc \
+            --board smk37 \
+            --product "SMK-37 Pro_900"
 
-      # - name: Generate English bank
-      #   env:
-      #     STAGE37_LANG: en
-      #   run: node app/tools/gera_banco.js docs
-
-      # - name: Build firmware (SMK-37 Pro, English, with bank)
-      #   env:
-      #     STAGE37_LANG: en
-      #     AC79_SDK: ${{ env.AC79_SDK }}
-      #   run: python3 sim/compila.py
-
-      # - name: Package .fwsc
-      #   run: |
-      #     python3 base/tools/fm1pkg_make.py \
-      #       app/build/smk37/stage37.bin \
-      #       docs/fw/ota.bin \
-      #       stage37-smk37-pro-en.fwsc \
-      #       --board smk37 \
-      #       --product "SMK-37 Pro_900"
-
-      # - name: Upload artifacts
-      #   uses: actions/upload-artifact@v4
-      #   with:
-      #     name: stage37-smk37-pro-en
-      #     path: |
-      #       stage37-smk37-pro-en.fwsc
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage37-smk37-pro-en
+          path: |
+            stage37-smk37-pro-en.fwsc
       #       app/build/smk37/stage37.bin
       #     retention-days: 30
