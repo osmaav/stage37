@@ -22,59 +22,49 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq python3-numpy python3-pil zip nodejs npm
 
-      - name: Clone smk37_open SDK
+      - name: Prepare AC79 SDK from repo files
         run: |
-          git clone https://github.com/m-vave/smk37_open "$HOME/smk37_open"
+          # fm1pkg_make.py ищет: $AC79_SDK/cpu/wl82/tools/{uboot.boot,cfg_tool.bin,cfg/eq_cfg_hw.bin}
+          mkdir -p "$HOME/ac79_sdk/cpu/wl82/tools/cfg"
+          cp docs/fw/uboot.boot "$HOME/ac79_sdk/cpu/wl82/tools/"
+          cp docs/fw/cfg_tool.bin "$HOME/ac79_sdk/cpu/wl82/tools/"
+          cp docs/fw/eq_cfg_hw.bin "$HOME/ac79_sdk/cpu/wl82/tools/cfg/"
+          echo "AC79_SDK=$HOME/ac79_sdk" >> "$GITHUB_ENV"
 
-      - name: Download JieLi toolchain + link SDK
+      - name: Download JieLi toolchain
         run: |
-          bash "$HOME/fm1-base/tools/get_toolchain.sh"
+          # compila.py ожидает тулчейн в toolchain/jieli/
+          bash base/tools/get_toolchain.sh
           mkdir -p toolchain
           ln -s "$HOME/.jieli/toolchain" toolchain/jieli
-          # fm1pkg_make ищет uboot.boot в AC79_SDK/cpu/wl82/tools/
-          # smk37_open содержит эти файлы — укажите его как SDK
-          echo "AC79_SDK=$HOME/smk37_open" >> "$GITHUB_ENV"
 
-      - name: Generate banco_padrao.h
+      - name: Generate English bank (banco_padrao.h)
+        env:
+          STAGE37_LANG: en
         run: |
-          # Найдите скрипт генерации банка в вашем форке
-          # Если есть gera_banco.js:
-          if [ -f sim/gera_banco.js ]; then
-            node sim/gera_banco.js
-          elif [ -f docs/gera_banco.js ]; then
-            node docs/gera_banco.js
-          else
-            echo "WARNING: gera_banco.js not found, creating stub bank"
-            mkdir -p app/build/gen
-            echo 'static const uint8_t BANCO_PADRAO[] __attribute__((aligned(4))) = {0};' > app/build/gen/banco_padrao.h
-          fi
+          node app/tools/gera_banco.js docs
 
       - name: Build firmware (SMK-37 Pro, English, with bank)
         env:
           STAGE37_LANG: en
         run: |
-          # БЕЗ --sem-banco чтобы banco_padrao.h был включён
+          # БЕЗ --sem-banco: banco_padrao.h уже сгенерирован
           python3 sim/compila.py
 
       - name: Package .fwsc
         run: |
-          # fwpkg.js — браузерный упаковщик; для CLI нужна обёртка
-          # Проверьте наличие CLI-скрипта:
-          if [ -f sim/monta_fwpkg.js ]; then
-            node sim/monta_fwpkg.js
-          elif [ -f docs/monta_fwpkg.js ]; then
-            node docs/monta_fwpkg.js
-          else
-            echo "No CLI packer found. Raw binary at app/build/smk37/stage37.bin"
-            echo "Use https://williamteclado.github.io/stage37/ to package .fwsc"
-          fi
+          python3 base/tools/fm1pkg_make.py \
+            app/build/smk37/stage37.bin \
+            docs/fw/ota.bin \
+            stage37-smk37-pro-en.fwsc \
+            --board smk37 \
+            --product "SMK-37 Pro_900"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: stage37-smk37-pro-en
           path: |
-            app/build/smk37/*.bin
-            app/build/smk37/*.fwsc
-            dist/*.fwsc
-          retention-days: 90
+            stage37-smk37-pro-en.fwsc
+            app/build/smk37/stage37.bin
+          retention-days: 30
