@@ -33,9 +33,14 @@ jobs:
 
       - name: Download JieLi toolchain
         run: |
+          # Исправляем Windows-переносы строк в скрипте
+          sed -i 's/\r$//' base/tools/get_toolchain.sh
           bash base/tools/get_toolchain.sh
+          
+          # Проверяем результат
+          ls -la "$HOME/.jieli/toolchain/pi32/bin/" || find "$HOME/.jieli" -type f | head -20
+          
           mkdir -p toolchain/jieli/pi32/bin toolchain/jieli/common/bin
-          # compila.py маппит Windows-имена; создаём симлинки на Linux-бинарники
           TC="$HOME/.jieli/toolchain"
           ln -sf "$TC/pi32/bin/clang" toolchain/jieli/pi32/bin/clang.exe
           ln -sf "$TC/pi32/bin/pi32v2-ld" toolchain/jieli/pi32/bin/pi32v2-ld.exe
