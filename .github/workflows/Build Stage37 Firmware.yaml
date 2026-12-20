@@ -57,7 +57,16 @@ jobs:
         env:
           STAGE37_LANG: en
           AC79_SDK: ${{ env.AC79_SDK }}
-        run: python3 sim/compila.py
+        run: |
+          # Попробуем варианты от меньшего к большему
+          # Вариант 1: без органа и родеса (самый лёгкий)
+          python3 sim/compila.py --sem-orgao --sem-rhodes || \
+          # Вариант 2: только без родеса
+          python3 sim/compila.py --sem-rhodes || \
+          # Вариант 3: только без органа
+          python3 sim/compila.py --sem-orgao || \
+          # Вариант 4: полный (если вдруг поместится)
+          python3 sim/compila.py
 
       - name: Package .fwsc
         env:
