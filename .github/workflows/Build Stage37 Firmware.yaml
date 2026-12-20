@@ -62,31 +62,42 @@ jobs:
           echo "=== Symlinks ==="
           ls -la toolchain/jieli/pi32/bin/
 
-      - name: Generate English bank
-        env:
-          STAGE37_LANG: en
-        run: node app/tools/gera_banco.js docs
-
-      - name: Build firmware (SMK-37 Pro, English, with bank)
-        env:
-          STAGE37_LANG: en
-          AC79_SDK: ${{ env.AC79_SDK }}
-        run: python3 sim/compila.py
-
-      - name: Package .fwsc
+      - name: Debug toolchain binaries
         run: |
-          python3 base/tools/fm1pkg_make.py \
-            app/build/smk37/stage37.bin \
-            docs/fw/ota.bin \
-            stage37-smk37-pro-en.fwsc \
-            --board smk37 \
-            --product "SMK-37 Pro_900"
+          echo "=== All executables in toolchain ==="
+          find "$HOME/.jieli" -type f -executable 2>/dev/null | sort
+          echo ""
+          echo "=== Symlinks created ==="
+          ls -la toolchain/jieli/pi32/bin/ 2>/dev/null || echo "NO SYMLINKS DIR"
+          echo ""
+          echo "=== Looking for any ld variant ==="
+          find "$HOME/.jieli" -name "*ld*" -type f 2>/dev/null
 
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: stage37-smk37-pro-en
-          path: |
-            stage37-smk37-pro-en.fwsc
-            app/build/smk37/stage37.bin
-          retention-days: 30
+      # - name: Generate English bank
+      #   env:
+      #     STAGE37_LANG: en
+      #   run: node app/tools/gera_banco.js docs
+
+      # - name: Build firmware (SMK-37 Pro, English, with bank)
+      #   env:
+      #     STAGE37_LANG: en
+      #     AC79_SDK: ${{ env.AC79_SDK }}
+      #   run: python3 sim/compila.py
+
+      # - name: Package .fwsc
+      #   run: |
+      #     python3 base/tools/fm1pkg_make.py \
+      #       app/build/smk37/stage37.bin \
+      #       docs/fw/ota.bin \
+      #       stage37-smk37-pro-en.fwsc \
+      #       --board smk37 \
+      #       --product "SMK-37 Pro_900"
+
+      # - name: Upload artifacts
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: stage37-smk37-pro-en
+      #     path: |
+      #       stage37-smk37-pro-en.fwsc
+      #       app/build/smk37/stage37.bin
+      #     retention-days: 30
