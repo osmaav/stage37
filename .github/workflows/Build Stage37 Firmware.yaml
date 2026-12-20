@@ -33,10 +33,20 @@ jobs:
 
       - name: Download JieLi toolchain
         run: |
-          # compila.py ожидает тулчейн в toolchain/jieli/
           bash base/tools/get_toolchain.sh
-          mkdir -p toolchain
-          ln -s "$HOME/.jieli/toolchain" toolchain/jieli
+          mkdir -p toolchain/jieli/pi32/bin toolchain/jieli/common/bin
+          # compila.py маппит Windows-имена; создаём симлинки на Linux-бинарники
+          TC="$HOME/.jieli/toolchain"
+          ln -sf "$TC/pi32/bin/clang" toolchain/jieli/pi32/bin/clang.exe
+          ln -sf "$TC/pi32/bin/pi32v2-ld" toolchain/jieli/pi32/bin/pi32v2-ld.exe
+          ln -sf "$TC/pi32/bin/llvm-objcopy" toolchain/jieli/pi32/bin/llvm-objcopy.exe
+          ln -sf "$TC/pi32/bin/llvm-objdump" toolchain/jieli/pi32/bin/llvm-objdump.exe
+          echo "AC79_SDK=$HOME/ac79_sdk" >> "$GITHUB_ENV"
+
+      - name: Verify toolchain
+        run: |
+          ls -la "$HOME/.jieli/toolchain/pi32/bin/" || echo "TOOLCHAIN MISSING"
+          file "$HOME/.jieli/toolchain/pi32/bin/clang" || true
 
       - name: Generate English bank (banco_padrao.h)
         env:
