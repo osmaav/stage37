@@ -1,4 +1,4 @@
-name: Build Stage37 Firmware
+name: Build Stage37 EN .fwsc
 
 on:
   push:
@@ -20,38 +20,58 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq python3-numpy python3-pil zip
+          sudo apt-get install -y -qq python3-numpy python3-pil zip nodejs npm
 
-      - name: Clone fm1-base (toolchain script + platform headers)
+      - name: Clone fm1-base
         run: git clone --recursive --depth 1 https://github.com/charlesvestal/fm1-base "$HOME/fm1-base"
-
-      - name: Clone smk37_open SDK
-        run: |
-          git clone https://github.com/m-vave/smk37_open "$HOME/smk37_open"
-          # Если в вашем репо есть пин-файл с коммитом, раскомментируйте:
-          # git -C "$HOME/smk37_open" checkout -q "$(cat targets/smk37/SMK37_OPEN_COMMIT)"
 
       - name: Download JieLi toolchain
         run: |
           bash "$HOME/fm1-base/tools/get_toolchain.sh"
-          echo "JIELI_TOOLCHAIN=$HOME/.jieli/toolchain" >> "$GITHUB_ENV"
+          mkdir -p toolchain
+          ln -s "$HOME/.jieli/toolchain" toolchain/jieli
+          echo "AC79_SDK=$HOME/.jieli/toolchain" >> "$GITHUB_ENV"
 
-      - name: Build firmware (SMK-37 Pro)
-        env:
-          FM1_BASE: ${{ env.HOME }}/fm1-base
-          SMK37_OPEN: ${{ env.HOME }}/smk37_open
+      - name: Generate banco_padrao.h
         run: |
-          # Адаптируйте команду под ваш compila.py или build.py
-          python3 sim/compila.py --sem-banco \
-            || python3 targets/smk37/build.py --model pro \
-              --smk37-open "$SMK37_OPEN" --fm1-base "$FM1_BASE" \
-              --out build
+          # Найдите скрипт генерации банка в вашем форке
+          # Если есть gera_banco.js:
+          if [ -f sim/gera_banco.js ]; then
+            node sim/gera_banco.js
+          elif [ -f docs/gera_banco.js ]; then
+            node docs/gera_banco.js
+          else
+            echo "WARNING: gera_banco.js not found, creating stub bank"
+            mkdir -p app/build/gen
+            echo 'static const uint8_t BANCO_PADRAO[] __attribute__((aligned(4))) = {0};' > app/build/gen/banco_padrao.h
+          fi
 
-      - name: Upload artifact
+      - name: Build firmware (SMK-37 Pro, English, with bank)
+        env:
+          STAGE37_LANG: en
+        run: |
+          # БЕЗ --sem-banco чтобы banco_padrao.h был включён
+          python3 sim/compila.py
+
+      - name: Package .fwsc
+        run: |
+          # fwpkg.js — браузерный упаковщик; для CLI нужна обёртка
+          # Проверьте наличие CLI-скрипта:
+          if [ -f sim/monta_fwpkg.js ]; then
+            node sim/monta_fwpkg.js
+          elif [ -f docs/monta_fwpkg.js ]; then
+            node docs/monta_fwpkg.js
+          else
+            echo "No CLI packer found. Raw binary at app/build/smk37/stage37.bin"
+            echo "Use https://williamteclado.github.io/stage37/ to package .fwsc"
+          fi
+
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: stage37-smk37-pro
+          name: stage37-smk37-pro-en
           path: |
             app/build/smk37/*.bin
-            build/pro/*.fwsc
-          retention-days: 30
+            app/build/smk37/*.fwsc
+            dist/*.fwsc
+          retention-days: 90
