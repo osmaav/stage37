@@ -22,15 +22,18 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq python3-numpy python3-pil zip nodejs npm
 
-      - name: Clone fm1-base
-        run: git clone --recursive --depth 1 https://github.com/charlesvestal/fm1-base "$HOME/fm1-base"
+      - name: Clone smk37_open SDK
+        run: |
+          git clone https://github.com/m-vave/smk37_open "$HOME/smk37_open"
 
-      - name: Download JieLi toolchain
+      - name: Download JieLi toolchain + link SDK
         run: |
           bash "$HOME/fm1-base/tools/get_toolchain.sh"
           mkdir -p toolchain
           ln -s "$HOME/.jieli/toolchain" toolchain/jieli
-          echo "AC79_SDK=$HOME/.jieli/toolchain" >> "$GITHUB_ENV"
+          # fm1pkg_make ищет uboot.boot в AC79_SDK/cpu/wl82/tools/
+          # smk37_open содержит эти файлы — укажите его как SDK
+          echo "AC79_SDK=$HOME/smk37_open" >> "$GITHUB_ENV"
 
       - name: Generate banco_padrao.h
         run: |
