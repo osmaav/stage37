@@ -33,6 +33,10 @@
     if (text.startsWith('Áudio: ')) return tr(text, 'Audio: ' + lookup(text.slice('Áudio: '.length)));
     return lookup(text);
   }
+  const nome = (t) => en ? lookup(t.name) : t.name;
+  /* o banco (.plb e .fwsc) leva nome e descricao no idioma da pagina, pelo mesmo dicionario da interface (i18n-en.js) */
+  const slotsIdioma = (slots) => en ? slots.map((t) => t ? Object.assign({}, t, { name: lookup(t.name), sub: lookup(t.sub || '') }) : t) : slots;
+  const bancoDe = (slots, comCtl) => B.buildBank(slotsIdioma(slots), comCtl ? ctl : undefined, comCtl ? cores : undefined, en ? 'en' : 'pt-BR');
 
   function msg(t, ms = 3500) {
     const m = $('msg');
@@ -62,7 +66,7 @@
     if (c) cmds.push(['fx', ic, FXD[c.fx] / 100], ['tone', ic, 0.5]);
     if (!M.node) noMotor = null;                 /* som desligado: nada chegou ao motor */
     if (noMotor && lista.every((t, i) => t === noMotor[i])) cmds.forEach((m) => M.send(...m));
-    else { noMotor = M.node ? lista : null; M.bank(B.buildBank(lista), cmds.concat([['oct', 0, +$('c_oct').value], ['oct', 1, +$('c_oct').value]])); }
+    else { noMotor = M.node ? lista : null; M.bank(bancoDe(lista, false), cmds.concat([['oct', 0, +$('c_oct').value], ['oct', 1, +$('c_oct').value]])); }
   }
   function desenha() {
     const P = $('pads');
@@ -70,7 +74,7 @@
     pads.forEach((t, i) => {
       const d = document.createElement('div');
       d.className = 'pad' + (i === sel && !ouvindo ? ' sel' : '') + (i === cam ? ' cam' : '') + (t ? '' : ' vazio');
-      d.innerHTML = `<div class="n">PAD ${i + 1}</div><div class="nome">${t ? t.name : tr('livre', 'empty')}</div><div class="tipo">${t ? lookup(B.TIPO[t.type]) + ' · ' + kb(t) : tr('não gasta memória', 'uses no memory')}</div>`;
+      d.innerHTML = `<div class="n">PAD ${i + 1}</div><div class="nome">${t ? nome(t) : tr('livre', 'empty')}</div><div class="tipo">${t ? lookup(B.TIPO[t.type]) + ' · ' + kb(t) : tr('não gasta memória', 'uses no memory')}</div>`;
       if (t) {
         const x = document.createElement('button');
         x.className = 'x'; x.textContent = '×'; x.title = tr('Tirar do pad', 'Remove from pad');
@@ -88,7 +92,7 @@
     if (typeof medeSf2 === 'function') medeSf2();
     if (typeof smk === 'function') smk();
     const C = $('camada');
-    C.innerHTML = tr('<option value="-1">nenhuma</option>', '<option value="-1">none</option>') + pads.map((t, i) => (t && i !== sel ? `<option value="${i}"${i === cam ? ' selected' : ''}>Pad ${i + 1}: ${t.name}</option>` : '')).join('');
+    C.innerHTML = tr('<option value="-1">nenhuma</option>', '<option value="-1">none</option>') + pads.map((t, i) => (t && i !== sel ? `<option value="${i}"${i === cam ? ' selected' : ''}>Pad ${i + 1}: ${nome(t)}</option>` : '')).join('');
     const L = $('lib');
     L.innerHTML = '';
     /* so as categorias, em caixinhas; clicar numa abre os timbres dela logo abaixo (uma por vez) */
@@ -110,12 +114,12 @@
         const d = document.createElement('div');
         d.className = 'item' + (ouvindo === t ? ' on' : '');
         d.title = tr('Clique para tocar este timbre nas teclas, antes de pôr num pad', 'Click to play this sound on the keys before assigning it to a pad');
-        d.innerHTML = `<b>${t.name}</b><span>${soundDescription(t.sub || '')} · ${kb(t)}</span>`;
+        d.innerHTML = `<b>${nome(t)}</b><span>${soundDescription(t.sub || '')} · ${kb(t)}</span>`;
         d.onclick = (ev) => { if (!ev.target.closest('button')) escolher(t); };
         const bt = document.createElement('div'), p = document.createElement('button');
         bt.className = 'bt';
         p.className = 'mini'; p.textContent = tr(`Pôr no pad ${sel + 1}`, `Assign to Pad ${sel + 1}`);
-        p.onclick = () => { pads[sel] = t; ouvindo = null; tudo(); msg(tr(`${t.name} está no pad ${sel + 1}`, `${t.name} is on pad ${sel + 1}`)); };
+        p.onclick = () => { pads[sel] = t; ouvindo = null; tudo(); msg(tr(`${nome(t)} está no pad ${sel + 1}`, `${nome(t)} is on pad ${sel + 1}`)); };
         bt.append(p);
         d.appendChild(bt);
         g.appendChild(d);
@@ -321,13 +325,13 @@
       const s = i & 7, t = pads[s], top = i < 8;
       d.className = 'dp' + (top ? '' : ' baixo') + (t ? ' tem' : '') + (!ouvindo && (top ? sel === s : cam === s && cam !== sel) ? ' on' : '');
       d.style.boxShadow = t ? 'inset 0 -5px 0 ' + B.CORES[cores[s]][1] + (d.className.includes(' on') ? ', 0 0 14px ' + B.CORES[cores[s]][1] : '') : '';
-      d.innerHTML = `${s + 1}<small>${top ? (t ? t.name : tr('livre', 'empty')) : (t ? 'layer' : '')}</small>` + (top && t ? tr(`<small>${custo(t) < 1024 ? '< 1 KB' : kb(t)}</small><em title="Tirar do pad">×</em>`, `<small>${custo(t) < 1024 ? '< 1 KB' : kb(t)}</small><em title="Remove from pad">×</em>`) : '');
+      d.innerHTML = `${s + 1}<small>${top ? (t ? nome(t) : tr('livre', 'empty')) : (t ? 'layer' : '')}</small>` + (top && t ? tr(`<small>${custo(t) < 1024 ? '< 1 KB' : kb(t)}</small><em title="Tirar do pad">×</em>`, `<small>${custo(t) < 1024 ? '< 1 KB' : kb(t)}</small><em title="Remove from pad">×</em>`) : '');
       d.title = top ? tr('Timbre do pad ', 'Sound on pad ') + (s + 1) : tr('Layer: soma este timbre ao principal', 'Layer: add this sound to the main sound');
     });
     $('corpad').innerHTML = pads[sel] ? tr(`<span class="sub">Cor da luz do pad ${sel + 1}:</span>`, `<span class="sub">Pad ${sel + 1} light color:</span>`) + B.CORES.map((k, j) => `<button class="cor${cores[sel] === j ? ' on' : ''}" data-c="${j}" title="${lookup(k[0])}" style="background:${k[1]}"></button>`).join('') : '';
     const a = ouvindo || pads[sel], c = !ouvindo && cam >= 0 && cam !== sel ? pads[cam] : null;
-    $('visor').innerHTML = `<b>STAGE 37</b><strong>${a ? a.name : tr('livre', 'empty')}</strong><span>${ouvindo ? tr('da biblioteca · toque nas teclas', 'from the library · play the keys') : 'pad ' + (sel + 1) + (a ? ' · ' + lookup(B.TIPO[a.type]) : '')}</span>` +
-      `<span>${c ? '+ ' + c.name : tr('sem layer', 'no layer')}</span><span>${a ? FXN[a.fx] : ''}${oit ? tr(' \u00B7 oitava ', ' · octave ') + (oit > 0 ? '+' : '') + oit : ''}</span>`;
+    $('visor').innerHTML = `<b>STAGE 37</b><strong>${a ? nome(a) : tr('livre', 'empty')}</strong><span>${ouvindo ? tr('da biblioteca · toque nas teclas', 'from the library · play the keys') : 'pad ' + (sel + 1) + (a ? ' · ' + lookup(B.TIPO[a.type]) : '')}</span>` +
+      `<span>${c ? '+ ' + nome(c) : tr('sem layer', 'no layer')}</span><span>${a ? FXN[a.fx] : ''}${oit ? tr(' \u00B7 oitava ', ' · octave ') + (oit > 0 ? '+' : '') + oit : ''}</span>`;
     controles();
   }
 
@@ -457,7 +461,7 @@
     const v = variante();
     const md = MD();
     const [fw, ota, uboot, cfgTool, eq] = await Promise.all([md.dir + v + '.bin', md.dir + 'ota.bin', 'uboot.boot', 'cfg_tool.bin', 'eq_cfg_hw.bin'].map(pega));
-    return { v, md, pkg: FwPkg.build(fw, B.buildBank(pads, ctl, cores), ota, { uboot, cfgTool, eq }, md.prod, md.board) };
+    return { v, md, pkg: FwPkg.build(fw, bancoDe(pads, true), ota, { uboot, cfgTool, eq }, md.prod, md.board) };
   }
   /* instalar pelo navegador: o mesmo pacote, mandado ao teclado pelo protocolo de atualizacao por USB-MIDI da
    * fm1-base (fm1ota.js, MPL-2.0, sem mudanca). O teclado pede os pedacos do arquivo e o site responde. */
@@ -714,7 +718,7 @@
   };
   $('baixar').onclick = () => {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([B.buildBank(pads, ctl, cores)], { type: 'application/octet-stream' }));
+    a.href = URL.createObjectURL(new Blob([bancoDe(pads, true)], { type: 'application/octet-stream' }));
     a.download = 'stage37-banco.plb';
     a.click();
   };

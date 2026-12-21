@@ -9,13 +9,15 @@ enum { FX_NONE, FX_CHORUS, FX_TREMOLO, FX_LESLIE, FX_WIDTH, FX_AMBI, FX_SHIMMER 
 #define S_OFF 255
 #define PK_BLK 32
 #define PKB_MAGIC 0x31424C50u                /* "PLB1" */
+#define PKB_LANG_PT 0x5054u                  /* "PT" nos bits 16..31 de version */
+#define PKB_LANG_EN 0x454Eu                  /* "EN" nos bits 16..31 de version */
 typedef struct {
     char name[12], sub[24];                  /* nome em maiusculas ASCII; descricao em Latin-1 */
     uint8_t type, icon, fx, cor;             /* type 255: pad vazio; cor: a luz do pad (0 verde ... 8, PK_CORES em app.c) */
     uint32_t off, len;                       /* os dados do timbre, a partir do comeco do banco */
 } pkb_slot;
 typedef struct {
-    uint32_t magic, size, version, ctl;      /* ctl: onde esta o mapa do controlador (0: nao tem) */
+    uint32_t magic, size, version, ctl;      /* version: bits 0..15 = formato 1, bits 16..31 = idioma; ctl: onde esta o mapa do controlador (0: nao tem) */
     pkb_slot slot[NSLOT];
 } pkb_head;
 /* O mapa do modo controlador (172 bytes): "PKC3"; 8 botoes giratorios (CC, canal); 4 faders (CC, canal);

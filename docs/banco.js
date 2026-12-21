@@ -438,11 +438,15 @@
     });
     return b;
   }
-  function buildBank(slots, ctl, cores) {   /* slots: 8 timbres ou null; ctl: o mapa do controlador (so no arquivo que vai para o teclado) */
+  /* o idioma vai no campo version do cabecalho: bits 0..15 = formato (1), bits 16..31 = "PT" ou "EN".
+   * O firmware usa isso para recusar um banco externo de outro idioma e manter o banco embutido. */
+  const IDIOMA = { 'pt-BR': 0x5054, en: 0x454E };
+  function buildBank(slots, ctl, cores, lang = 'pt-BR') {   /* slots: 8 timbres ou null; ctl: o mapa do controlador (so no arquivo que vai para o teclado) */
+    if (!Object.prototype.hasOwnProperty.call(IDIOMA, lang)) throw new Error('idioma desconhecido: ' + lang);
     let off = 400;
     const offs = slots.map((s) => { if (!s) return 0; const o = off; off += (s.data.length + 3) & ~3; return o; });
     const b = new Uint8Array(off + (ctl ? 172 : 0)), v = new DataView(b.buffer);
-    v.setUint32(0, 0x31424C50, true); v.setUint32(4, b.length, true); v.setUint32(8, 1, true);
+    v.setUint32(0, 0x31424C50, true); v.setUint32(4, b.length, true); v.setUint32(8, 1 | (IDIOMA[lang] << 16), true);
     if (ctl) { v.setUint32(12, off, true); b.set(ctlBlob(ctl, slots), off); }
     for (let i = 0; i < 8; i++) {
       const o = 16 + i * 48, s = slots[i];
@@ -455,6 +459,7 @@
     }
     return b;
   }
+  const langOfBank = (b) => { const tag = new DataView(b.buffer, b.byteOffset, b.byteLength).getUint32(8, true) >>> 16; return tag === IDIOMA.en ? 'en' : tag === IDIOMA['pt-BR'] ? 'pt-BR' : null; };
   const motorOf = (slots) => Object.keys(MOTOR).reduce((n, t) => n + (slots.some((s) => s && s.type === +t) ? MOTOR[t] : 0), 0);
   const sizeOf = (slots) => 400 + 172 + motorOf(slots) + slots.reduce((n, s) => n + (s ? (s.data.length + 3) & ~3 : 0), 0);
 
@@ -566,7 +571,7 @@
   }
   const PADRAO = ['PIANO', 'DX PIANO', 'ENSEMBLE', 'PAD LOW', 'JAZZ B3', 'FULL ORGAN', 'FLAUTA', 'MINI LEAD'];
 
-  const api = { T, FX, TIPO, BANK_MAX, fmVoice, syxParse, limpa, adpcm, pcm16, bloco8, makeZone, sampleBlob, audioToTimbre, sf2Parse, sf2Zones, sf2Convert, buildBank, sizeOf, MOTOR, motorOf, ctlPadrao, CORES,
+  const api = { T, FX, TIPO, BANK_MAX, IDIOMA, fmVoice, syxParse, limpa, adpcm, pcm16, bloco8, makeZone, sampleBlob, audioToTimbre, sf2Parse, sf2Zones, sf2Convert, buildBank, langOfBank, sizeOf, MOTOR, motorOf, ctlPadrao, CORES,
     library, PADRAO, organ, f32 };
   root.Banco = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -328,6 +328,18 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 void app_panic(void) { pk_panic(); }
 void app_overload(void) { pk_shed(); }
 static uint8_t sem_banco;                    /* nenhum timbre no teclado: a tela avisa */
+/* o banco externo so troca o embutido quando tem o mesmo idioma do firmware; sem idioma (arquivo antigo), fica o embutido */
+static int banco_lang_ok(const void *b)
+{
+    uint32_t lang = ((const pkb_head *)b)->version >> 16;
+    if (!lang)
+        return 0;
+#if STAGE37_EN
+    return lang == PKB_LANG_EN;
+#else
+    return lang == PKB_LANG_PT;
+#endif
+}
 void app_init(void)
 {
     const void *bank = BANCO_PADRAO;
@@ -342,8 +354,11 @@ void app_init(void)
     }
 #endif
     pk_init();
-    if (pk_bank_ext())
-        bank = pk_bank_ext();
+    {
+        const void *ext = pk_bank_ext();
+        if (ext && banco_lang_ok(ext))
+            bank = ext;
+    }
 #ifdef PLAT_HOST
     if (getenv("PALCO_SEM_BANCO"))           /* testa um firmware sem banco nenhum */
         bank = "nada";

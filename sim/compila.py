@@ -1,6 +1,6 @@
 # compila o firmware no Windows com o compilador da JieLi extraido em toolchain/jieli
 # (a base so conhece o de Linux). Sem o SDK AC79 nao monta o pacote .fwsc: so compila, liga e mede.
-import os, subprocess, sys
+import os, re, subprocess, sys
 from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "base" / "tools"))
@@ -22,14 +22,43 @@ def tc(tool, *args):
 build.tc = tc
 build.use_docker = lambda: False
 build.toolchain = lambda: TC
+def lang_esperado():
+    lang = os.environ.get("STAGE37_LANG", "pt-BR")
+    if lang not in ("pt-BR", "en"):
+        raise SystemExit("STAGE37_LANG must be pt-BR or en")
+    return lang
+def banco_lang(path):
+    if not path.exists():
+        return None
+    m = re.search(r'^#define\s+BANCO_PADRAO_LANG\s+"([^"]+)"', path.read_text(errors="replace"), re.M)
+    return m.group(1) if m else None
+def gera_banco(lang):
+    env = dict(os.environ, STAGE37_LANG=lang)
+    r = subprocess.run(["node", str(RAIZ / "app" / "tools" / "gera_banco.js"), str(RAIZ / "docs")],
+                       cwd=RAIZ, env=env, capture_output=True, text=True)
+    if r.returncode:
+        sys.stderr.write(r.stdout[-4000:] + r.stderr[-4000:])
+        raise SystemExit("build: gera_banco.js falhou")
 _gen = build.generate
 def generate():
     _gen()
     import shutil
+    lang = lang_esperado()
+    dest = build.GEN / "banco_padrao.h"
     if SEM_BANCO:                             # o site cola o banco depois da imagem (pk_bank_ext)
-        (build.GEN / "banco_padrao.h").write_text("static const uint8_t BANCO_PADRAO[] __attribute__((aligned(4))) = {0, 0, 0, 0};\n")
+        dest.write_text(f'/* gerado por tools/gera_banco.js lang={lang} */\n'
+                        f'#define BANCO_PADRAO_LANG "{lang}"\n'
+                        f'static const uint8_t BANCO_PADRAO[] __attribute__((aligned(4))) = {{0, 0, 0, 0}};\n')
     else:
-        shutil.copy(RAIZ / "app" / "build" / "gen" / "banco_padrao.h", build.GEN / "banco_padrao.h")   # feito por gera_banco.js (montar.sh)
+        src = RAIZ / "app" / "build" / "gen" / "banco_padrao.h"
+        got = banco_lang(src)
+        if got != lang:                       # banco ausente, antigo ou de outro idioma: refaz com o STAGE37_LANG atual
+            print(f"banco padrao: lang {got!r} != {lang!r}; gerando de novo")
+            gera_banco(lang)
+            got = banco_lang(src)
+        if got != lang:
+            raise SystemExit(f"build: banco_padrao.h tem idioma {got!r}, esperado {lang!r}")
+        shutil.copy(src, dest)
 build.generate = generate
 SDK = os.environ.get("AC79_SDK")
 if not SDK:
