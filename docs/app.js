@@ -737,6 +737,10 @@
   const avisa = (que, r) => window.dispatchEvent(new CustomEvent('stage37', { detail: { que, r } }));
   const trava = (x) => { document.querySelectorAll('#instalar, .enviar, #ofinst, #voinst, .verteclado').forEach((b) => { b.disabled = x || ((b.id === 'ofinst' || b.id === 'voinst') && !ofPkg); }); };
   const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+  /* o aviso ao lado: na primeira instalacao (saindo do firmware da M-VAVE) o Chrome do Windows costuma congelar inteiro
+   * quando o teclado reinicia. Ele precisa estar na tela ANTES do envio, porque a pagina congela junto. So no Windows:
+   * os passos sao os do Gerenciador de Tarefas. Quem ja esta com o Stage 37 nao ve */
+  const aoLado = async (x) => { document.body.classList.toggle('travou', x && /Windows/.test(navigator.userAgent)); if (x) await espera(700); };
   async function acessoMidi(diz) {
     if (!navigator.requestMIDIAccess) { diz('Este navegador não fala com o teclado. Use o Chrome ou o Edge, no computador ou no Android. No iPhone e no iPad não funciona.'); return null; }
     try { return await navigator.requestMIDIAccess({ sysex: true }); } catch (e) { diz('O navegador não deixou usar MIDI. No Google Chrome, clique no ícone ao lado do endereço do site, deixe “Dispositivos MIDI” em Permitir e clique de novo.'); return null; }
@@ -853,7 +857,7 @@
     const midi = await acessoMidi(st);
     if (!midi) { titulo('Nada foi enviado'); return; }
     ocupado = true; trava(true); barra(0);
-    const sai = (t) => { if (t) { st(t); titulo('Nada foi enviado'); } gravando = false; ocupado = false; trava(false); };
+    const sai = (t) => { if (t) { st(t); titulo('Nada foi enviado'); } gravando = false; ocupado = false; trava(false); aoLado(false); };
     try {
       const up = await novoUp(midi);
       st('Procurando o teclado…');
@@ -882,6 +886,7 @@
         if (!ok) { sai('Instalação cancelada. Nada foi enviado.'); return; }
       }
       gravando = true; avisa('gravando');
+      if (s.tipo !== 'stage') await aoLado(true);
       const { pkg } = await pacote();
       const img = new Uint8Array(pkg.length - 20);                     /* o arquivo sem os 20 bytes de identidade */
       for (let i = 0; i < 20; i++) img.set(pkg.subarray(i * 0x30, i * 0x30 + 0x2F), i * 0x2F);
@@ -935,7 +940,7 @@
     const midi = await acessoMidi(st);
     if (!midi) { titulo('Nada foi enviado'); return; }
     ocupado = true; trava(true); barra(0);
-    const sai = (t) => { if (t) { st(t); titulo('Nada foi enviado'); } gravando = false; ocupado = false; trava(false); };
+    const sai = (t) => { if (t) { st(t); titulo('Nada foi enviado'); } gravando = false; ocupado = false; trava(false); aoLado(false); };
     try {
       const up = await novoUp(midi);
       st('Procurando o teclado…');
@@ -958,6 +963,7 @@
       ], volta ? 'Voltar ao original' : 'Instalar o V016', false);
       if (!ok0) { sai('Cancelado. Nada foi enviado.'); return; }
       gravando = true; avisa('gravando');
+      if (s.tipo !== 'stage') await aoLado(true);
       const step = passos(st, barra, Math.ceil(k.image.length / 512));
       const ota = await up.find((id) => /^ota-/i.test(id.model));      /* parado em modo de atualizacao: o V016 termina */
       let ok = true;

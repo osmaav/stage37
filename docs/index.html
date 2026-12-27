@@ -372,6 +372,20 @@
   }
   @media (orientation:landscape) and (max-height:500px) { .topo { position:static; } html { scroll-padding-top:6px; } }   /* celular deitado: a altura toda para o teclado */
   body.fm1 .sosmk, body:not(.fm1) .sofm1 { display:none; }   /* o que so vale para o SMK-37 ou para o FM-1 */
+  /* aviso de travamento: coluna ao lado da pagina durante a instalacao, sem tapar nem bloquear nada */
+  #travou { display:none; position:fixed; z-index:57; right:18px; top:92px; width:352px; max-height:calc(100vh - 104px); overflow:auto; background:#2b1d0a; border:1.5px solid var(--alerta); border-radius:16px; padding:18px 20px; color:#ffe9c4; box-shadow:0 10px 40px #000a; }
+  body.travou #travou { display:block; }
+  #travou h3 { margin:0 0 6px; font-size:19px; line-height:1.25; color:var(--alerta); }
+  #travou p { margin:0 0 10px; font-size:15px; line-height:1.45; }
+  #travou b { color:#fff; }
+  #travou ol { list-style:none; counter-reset:t; margin:0 0 12px; padding:0; }
+  #travou li { counter-increment:t; position:relative; padding:4px 0 4px 34px; font-size:15.5px; line-height:1.4; color:#fff; }
+  #travou li::before { content:counter(t); position:absolute; left:0; top:3px; width:24px; height:24px; border-radius:50%; background:var(--alerta); color:#2b1d0a; font-weight:800; font-size:14px; display:flex; align-items:center; justify-content:center; }
+  #travou li small { display:block; font-size:13.5px; line-height:1.4; color:#ffe9c4; margin-top:2px; }
+  body.fm1 #travou li small { display:none; }
+  #travou .nao { margin:0; padding:10px 12px; border-radius:10px; background:#5a1713; color:#fff; font-weight:700; }
+  @media (min-width:1001px) { body.travou main { margin-right:388px; margin-left:auto; max-width:min(1080px, calc(100vw - 408px)); } body.travou .topo .status { display:none; } body.travou .topo { width:min(1040px, calc(100vw - 60px)); } body.travou #envio { left:calc(50% - 185px); width:min(560px, calc(100% - 420px)); } }
+  @media (max-width:1000px) { #travou { left:12px; right:12px; width:auto; top:12px; max-height:58vh; } }
 </style>
 </head>
 <body>
@@ -1087,6 +1101,20 @@
 
 <p class="rodape">Stage 37 é um firmware não oficial, sem ligação com a M-VAVE, e é software livre (GPL-3.0). O órgão vem do OrganVave e o sintetizador do FMini-1, de Guilherme Ruppert; o piano elétrico vem do Frodhes, de Leonardo Mirabal. <a href="#sobre">Créditos</a> · <a href="LICENSE.txt">Licença</a></p>
 </main>
+<aside id="travou" aria-label="Se o Chrome travar">
+  <h3>O Google Chrome sempre trava na primeira vez</h3>
+  <p>Se a barra parar no começo, até os 6%, travou: esperar não resolve. <b>Tire uma foto destes passos</b> e siga:</p>
+  <ol>
+    <li>Aperte <b>Ctrl + Alt + Del</b></li>
+    <li>Abra o <b>Gerenciador de Tarefas</b></li>
+    <li>Clique com o botão direito em <b>Google Chrome</b></li>
+    <li>Clique em <b>Finalizar tarefa</b></li>
+    <li>Abra o Chrome de novo</li>
+    <li>Abra este mesmo site</li>
+    <li>Recomece da etapa que parou<small class="sosmk">Travou no V016? Continue no V016. Travou no Stage 37? Continue no Stage 37.</small></li>
+  </ol>
+  <p class="nao">Em momento algum desligue ou tire o seu <span class="nm0">SMK-37</span> do USB.</p>
+</aside>
 <div id="envio"><div><b>Enviando para o teclado</b><button id="enviofecha" class="mini">Fechar</button></div><progress id="enviobar" max="100" value="0"></progress><div id="enviotxt" aria-live="polite"></div></div>
 <div id="cfm" class="ovl" hidden>
   <div class="cfbox" role="alertdialog" aria-modal="true" aria-labelledby="cftit" aria-describedby="cfq">
@@ -1110,11 +1138,11 @@
 <script src="oficial.js?v=1322"></script>
 <script src="motor.js?v=1322"></script>
 <script src="painel_fm1.js?v=5"></script>
-<script src="app.js?v=51ee8f"></script>
+<script src="app.js?v=736d5a"></script>
 <script src="guia.js?v=f3e3bc"></script>
 <script src="midisuite.js?v=3"></script>
 <script src="pendrive.js?v=2"></script>
 <script src="video.js?v=1"></script>
-<script src="idioma.js?v=3905fc"></script>
+<script src="idioma.js?v=12edd3"></script>
 </body>
 </html>

@@ -9,6 +9,18 @@
 (function () {
   'use strict';
   const EN = {
+"Se o Chrome travar": "If Chrome freezes",
+"O Google Chrome sempre trava na primeira vez": "Google Chrome always freezes the first time",
+"Se a barra parar no começo, até os 6%, travou: esperar não resolve. Tire uma foto destes passos e siga:": "If the bar stops at the start, up to 6%, it froze: waiting won't help. <b>Take a photo of these steps</b> and follow them:",
+"Aperte Ctrl + Alt + Del": "Press <b>Ctrl + Alt + Del</b>",
+"Abra o Gerenciador de Tarefas": "Open <b>Task Manager</b>",
+"Clique com o botão direito em Google Chrome": "Right-click <b>Google Chrome</b>",
+"Clique em Finalizar tarefa": "Click <b>End task</b>",
+"Abra o Chrome de novo": "Open Chrome again",
+"Abra este mesmo site": "Open this same site",
+"Recomece da etapa que parou": "Start again from the step that stopped",
+"Travou no V016? Continue no V016. Travou no Stage 37? Continue no Stage 37.": "Froze on V016? Continue with V016. Froze on Stage 37? Continue with Stage 37.",
+"Em momento algum desligue ou tire o seu § do USB.": "Never turn off your <span class=\"nm0\">§</span> or unplug it from USB.",
 "(ou já está com o Stage 37). Com versão mais antiga, V013 ou V015, a instalação trava no meio.": "(or it already has Stage 37). With an older version, V013 or V015, the install stops halfway.",
 "(ou já está com o Stage 37). O firmware Open da M-VAVE não aceita esta instalação.": "(or it already has Stage 37). M-VAVE's Open firmware doesn't accept this installation.",
 "1 é o modulation normal": "1 is the normal modulation",
