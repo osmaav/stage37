@@ -223,7 +223,7 @@
 "Confira se ele está ligado e se o cabo está firme. Se estiver tudo certo, troque o cabo ou a porta USB.": "Check that it is on and that the cable is firmly in. If all that is fine, try another cable or USB port.",
 "Conjunto de cordas": "String ensemble",
 "Conte o que aconteceu": "Tell me what happened",
-"Conte para o William": "Tell William",
+"Conte para mim": "Tell me",
 "Controlador": "Controller",
 "Conversor do Midi Suite": "Midi Suite converter",
 "Converter": "Convert",

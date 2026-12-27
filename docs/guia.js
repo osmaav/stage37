@@ -1,36 +1,30 @@
 // SPDX-License-Identifier: GPL-3.0-only
-/* Stage 37: o assistente do site. Um bonequinho (um SMK-37 com rosto) pergunta o que a pessoa quer fazer (instalar pela
+/* Stage 37: o assistente do site. O boneco do William pergunta o que a pessoa quer fazer (instalar pela
  * primeira vez, atualizar, trocar timbres, configurar o controlador, pendrive, resolver um problema) e mostra onde clicar.
  * Nao instala nada sozinho: quem clica e a pessoa, nos mesmos botoes da pagina. Ele so aponta, escuta o que o app.js
  * avisa (evento 'stage37') e escolhe o proximo passo. Textos em portugues; o ingles vem do idioma.js (en_extra.py). */
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const BONECO = '<svg viewBox="0 0 128 92" aria-hidden="true"><g class="gpula">'
-    + '<rect x="8" y="14" width="104" height="58" rx="10" fill="#eef3f0" stroke="#b9c7c0" stroke-width="2"/>'
-    + '<rect x="27" y="20" width="66" height="30" rx="7" fill="#07100b"/>'
-    + '<g class="golho" fill="#2ee670"><rect x="42" y="27" width="8" height="11" rx="4"/><rect x="70" y="27" width="8" height="11" rx="4"/></g>'
-    + '<path d="M53 40 Q60 46 67 40" fill="none" stroke="#2ee670" stroke-width="3" stroke-linecap="round"/>'
-    + '<g fill="#1c2420"><circle cx="18" cy="26" r="4"/><circle cx="18" cy="40" r="4"/><circle cx="102" cy="26" r="4"/><circle cx="102" cy="40" r="4"/></g>'
-    + '<rect x="14" y="54" width="92" height="14" rx="2" fill="#fff" stroke="#b9c7c0"/>'
-    + '<g stroke="#b9c7c0"><path d="M27 54v14M40 54v14M53 54v14M66 54v14M79 54v14M92 54v14"/></g>'
-    + '<g fill="#1c2420"><rect x="24" y="54" width="6" height="8"/><rect x="37" y="54" width="6" height="8"/><rect x="63" y="54" width="6" height="8"/><rect x="76" y="54" width="6" height="8"/><rect x="89" y="54" width="6" height="8"/></g>'
-    + '<path d="M40 72v10M80 72v10" stroke="#b9c7c0" stroke-width="5" stroke-linecap="round"/>'
-    + '<g class="gbraco"><path d="M110 46 Q118 40 114 28" fill="none" stroke="#b9c7c0" stroke-width="5" stroke-linecap="round"/><circle cx="114" cy="26" r="5" fill="#2ee670"/></g>'
-    + '</g></svg>';
+  /* o boneco do William (imagens fora da licenca aberta, veja CREDITOS.md). O rosto muda com o passo: animado, em duvida
+   * quando algo deu errado, comemorando quando deu certo */
+  const DUVIDA = /^(nada|semmidi|estranho|presa|antigofm|antigo|arquivoruim|parou|erro|outroerro|navegador|cheio|outro|volta|b1n|b1m|b3n)$/, FESTA = /^(pronto|v016ok|v016|t3|bfim)$/;
+  const foto = (r) => `assistente-${r}.webp?v=1`;
+  const rosto = (n) => `<img class="gface" src="${foto(DUVIDA.test(n) ? 'duvida' : FESTA.test(n) ? 'festa' : 'oi')}" width="256" height="282" alt="">`;
+  const BONECO = rosto('oi');
   const css = document.createElement('style');
   css.textContent = `
   .gchama { display:flex; gap:18px; align-items:center; background:var(--carta); border:1.5px solid var(--verde); border-radius:16px; padding:16px 20px; margin:26px 0; max-width:860px; }
-  .gchama svg { width:92px; flex:none; }
+  .gface { height:auto; } .gchama .gface { width:96px; flex:none; margin:-8px 0; }
   .gchama b { display:block; color:var(--branco); font-size:19px; line-height:1.3; }
   .gchama p { margin:4px 0 0; font-size:15.5px; }
   .gchama button { margin-left:auto; flex:none; }
   #gluz { position:fixed; z-index:50; border-radius:14px; box-shadow:0 0 0 9999px rgba(0,0,0,.72); border:3px solid var(--verde); pointer-events:none; }
   #gluz::after { content:''; position:absolute; inset:-3px; border-radius:14px; border:3px solid var(--verde); animation:gpulsa 1.4s ease-out infinite; }
   #gluz.nada { border:0; } #gluz.nada::after { display:none; }
-  #gbalao { position:fixed; z-index:55; width:min(460px, calc(100vw - 24px)); background:#17211c; border:1.5px solid var(--verde); border-radius:16px; padding:16px 18px; box-shadow:0 14px 50px rgba(0,0,0,.7); }
+  #gbalao { position:fixed; z-index:55; width:min(484px, calc(100vw - 24px)); background:#17211c; border:1.5px solid var(--verde); border-radius:16px; padding:16px 18px; box-shadow:0 14px 50px rgba(0,0,0,.7); }
   #gbalao .gcab { display:flex; gap:14px; align-items:flex-start; }
-  #gbalao .gcab svg { width:76px; flex:none; margin-top:2px; }
+  #gbalao .gcab .gface { width:88px; flex:none; margin-top:-4px; animation:gpula 1.8s ease-in-out infinite; }
   #gbalao .gtxt { flex:1; min-width:0; }
   #gbalao h4 { margin:0 26px 4px 0; font-size:18px; line-height:1.3; color:var(--branco); }
   #gbalao p { margin:0 0 8px; font-size:15.5px; line-height:1.5; color:var(--texto); }
@@ -38,19 +32,16 @@
   #gbalao p.galerta { color:var(--alerta); }
   #gbalao .gbts { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
   #gbalao .gbts.lista { flex-direction:column; } #gbalao .gbts.lista button { width:100%; text-align:left; padding:11px 14px; }
-  .gchama.mini { padding:8px 14px; margin:14px 0 22px; gap:12px; max-width:560px; border-color:var(--linha); } .gchama.mini svg { width:52px; } .gchama.mini b { font-size:16px; font-weight:600; }
+  .gchama.mini { padding:8px 14px; margin:14px 0 22px; gap:12px; max-width:560px; border-color:var(--linha); } .gchama.mini .gface { width:56px; margin:-4px 0; } .gchama.mini b { font-size:16px; font-weight:600; }
   #gbalao .gx { position:absolute; right:10px; top:8px; background:none; border:0; color:var(--fraco); font-size:22px; line-height:1; padding:6px 8px; }
   #gbalao .gponta { position:absolute; width:16px; height:16px; background:#17211c; border:1.5px solid var(--verde); transform:rotate(45deg); }
   #gbalao .gponta.cima { top:-9px; border-right:0; border-bottom:0; } #gbalao .gponta.baixo { bottom:-9px; border-left:0; border-top:0; }
   #gdica { display:flex; gap:12px; align-items:center; background:#17211c; border:1.5px solid var(--verde); border-radius:12px; padding:10px 14px; margin:0 0 12px; color:var(--branco); font-size:15px; }
-  #gdica svg { width:56px; flex:none; }
-  .gpula { animation:gpula 1.8s ease-in-out infinite; } .golho { animation:gpisca 4.2s infinite; transform-origin:60px 32px; } .gbraco { animation:gacena 1.1s ease-in-out infinite alternate; transform-origin:110px 46px; }
+  #gdica .gface { width:60px; flex:none; }
   @keyframes gpulsa { from { transform:scale(1); opacity:.9; } to { transform:scale(1.08, 1.25); opacity:0; } }
   @keyframes gpula { 50% { transform:translateY(-4px); } }
-  @keyframes gpisca { 0%, 94%, 100% { transform:scaleY(1); } 97% { transform:scaleY(.1); } }
-  @keyframes gacena { to { transform:rotate(18deg); } }
-  @media (max-width:640px) { .gchama { flex-wrap:wrap; } .gchama svg { width:70px; } .gchama > div { flex:1; min-width:180px; } .gchama button { margin-left:0; width:100%; } #gbalao { padding:12px 14px; } #gbalao .gcab svg { width:54px; } #gbalao h4 { font-size:16.5px; } #gbalao p { font-size:14.5px; } }
-  @media (prefers-reduced-motion:reduce) { .gpula, .golho, .gbraco, #gluz::after { animation:none; } }`;
+  @media (max-width:640px) { .gchama { flex-wrap:wrap; } .gchama .gface { width:74px; } .gchama > div { flex:1; min-width:180px; } .gchama button { margin-left:0; width:100%; } #gbalao { padding:12px 14px; } #gbalao .gcab .gface { width:64px; } #gbalao h4 { font-size:16.5px; } #gbalao p { font-size:14.5px; } }
+  @media (prefers-reduced-motion:reduce) { #gbalao .gcab .gface, #gluz::after { animation:none; } }`;
   document.head.append(css);
 
   let passo = '', plano = 'novo', aba = '', luz = null, balao = null, alvo = null, quadro = 0, modelo = '', oficial = false;
@@ -98,7 +89,7 @@
       bts: [['A instalação parou no meio', liga], ['O site não acha o teclado', liga], ['Quero voltar ao firmware original', () => vai('volta')], ['Outro problema', () => vai('outroerro')], ['Voltar', () => vai('menu')]] }),
     volta: () => ({ aba: 'instalar', alvo: '#gvolta', t: 'Voltar ao firmware original', p: ['Siga o que está neste quadro.'], bts: [['Entendi', fecha, 1]] }),
     outroerro: () => ({ aba: 'instalar', alvo: '#gerro', t: 'Procure aqui o que aconteceu', p: ['Este quadro tem os problemas mais comuns e o que fazer em cada um.'], bts: [['Entendi', fecha, 1], ['Não achei, quero contar', () => vai('conta')]] }),
-    conta: () => ({ aba: 'feedback', alvo: '#fbabre', t: 'Conte para o William', p: ['Escolha o aparelho e a versão, e abra o formulário por este botão.'], bts: [['Entendi', fecha, 1]] }),
+    conta: () => ({ aba: 'feedback', alvo: '#fbabre', t: 'Conte para mim', p: ['Escolha o aparelho e a versão, e abra o formulário por este botão.'], bts: [['Entendi', fecha, 1]] }),
     /* instalar */
     navegador: () => ({ t: 'Este navegador não fala com o teclado', p: ['Abra este site no Google Chrome, no computador ou em um celular Android. No iPhone e no iPad não funciona.'],
       bts: [['Copiar o endereço do site', copia, 1], ['Fechar', fecha]] }),
@@ -142,6 +133,7 @@
   function vai(n) {
     passo = n;
     if (!balao) {
+      for (const r of ['duvida', 'festa']) new Image().src = foto(r);   /* ja deixa os outros rostos prontos */
       luz = document.createElement('div'); luz.id = 'gluz';
       balao = document.createElement('div'); balao.id = 'gbalao'; balao.setAttribute('role', 'dialog'); balao.setAttribute('aria-labelledby', 'gtit');
       document.body.append(luz, balao);
@@ -149,7 +141,7 @@
     }
     const d = PASSOS[n]();
     const x = document.createElement('button'); x.className = 'gx'; x.textContent = '×'; x.setAttribute('aria-label', 'Fechar o guia'); x.onclick = fecha;
-    const cab = document.createElement('div'); cab.className = 'gcab'; cab.innerHTML = BONECO;
+    const cab = document.createElement('div'); cab.className = 'gcab'; cab.innerHTML = rosto(n);
     const tx = document.createElement('div'); tx.className = 'gtxt'; tx.setAttribute('aria-live', 'polite');
     const h = document.createElement('h4'); h.id = 'gtit'; h.textContent = d.t; tx.append(h);
     if (d.copia) { const t = limpo(document.querySelector(d.copia)); if (t) tx.append(par(t, 'galerta')); }

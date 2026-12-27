@@ -22,6 +22,7 @@ código-fonte completo, sob a mesma licença.
 | Timbres gravados (`extras.js`): ENSEMBLE, STRINGS GRAV e STRINGS SLOW | Convertidos do GeneralUser GS v2.0.1, de S. Christian Collins | Licença do GeneralUser GS v2.0: uso livre, inclusive em programas, e pode ser modificado. O autor avisa que parte das amostras veio de outros bancos gratuitos e que não consegue garantir a origem de todas |
 | Arquivos de partida do chip que vão dentro de cada pacote (`uboot.boot`, `cfg_tool.bin`, `eq_cfg_hw.bin`) | JieLi AC79 SDK, Copyright (c) JIELI (Zhuhai Jieli Technology Co., Ltd.) | Apache-2.0 |
 | Letras da tela | Barlow Semi Condensed (The Barlow Project Authors) e Terminus (Dimitar Toshkov Zhekov) | SIL OFL 1.1 |
+| Boneco do assistente (`docs/assistente-oi.webp`, `assistente-duvida.webp`, `assistente-festa.webp`) | Personagem com o rosto de William Teclado (@williamteclado) | Todos os direitos reservados: não faz parte da licença aberta. Quem publicar uma versão própria do site troca estas imagens |
 | O resto: motor, camadas, efeitos, telas, modo controlador, site | William Teclado (@williamteclado) | GPL-3.0-only |
 
 As cópias dentro de `app/dsp/gpl/` mantêm os cabeçalhos de direitos autorais dos autores. Mudança feita no Stage 37 em 2026: em `eng_rotary.c`, as tabelas da caixa rotativa podem ficar na memória RAM (`ROT_RAM_SECT`), para o Leslie pesar menos no processador.
