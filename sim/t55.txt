@@ -1,0 +1,66 @@
+# os timbres dos pads com um teclado Bluetooth separado: o do pendrive que um teclado usa nao e tirado pela escolha do outro
+wait 500
+tap SEQ
+wait 400
+tap PLAY
+wait 400
+tappad 2
+wait 200
+tap RIGHT
+tap PLAY
+wait 400
+tappad 0
+wait 400
+tap SEQ
+wait 100
+expect som_pad 0
+tap SAVE
+wait 2900
+tap RIGHT
+tap PLAY
+wait 200
+tap SAVE
+wait 300
+expect tecl_bt 1
+expect dois 1
+expect lado 0
+expect som_pad 0
+# o de la escolhe o pad 3: fica o do banco, e o daqui segue
+tappad 10
+wait 60
+shot em_uso.png
+wait 400
+expect lado 1
+expect main 2
+expect som_pad 0
+midi BLE 90 40 64
+keybed 0 down 100
+wait 100
+expect notas2 1
+expect notas0 1
+expect som_vivas 1
+midi BLE 80 40 00
+keybed 0 up
+wait 300
+# as teclas daqui vao para um pad do banco: o do pendrive fica livre para o de la
+tappad 1
+wait 300
+expect lado 0
+expect som_pad 0
+tappad 11
+wait 200
+tappad 10
+wait 500
+expect lado 1
+expect som_pad 2
+expect som_st 4
+midi BLE 90 40 64
+wait 200
+expect som_vivas 1
+midi BLE 80 40 00
+# o teclado de la sai: nada preso, e as teclas daqui seguem no banco
+expect bt_cai 0
+wait 1500
+expect dois 0
+expect main 1
+expect som_vivas 0

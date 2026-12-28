@@ -2,12 +2,12 @@ wait 500
 expect page 0
 turn PRESET 2
 wait 100
-expect page 1
+expect page 0
 wait 4000
-expect page 1
+expect page 0
 turn SELECT 1
 wait 6000
-expect page 1
+expect page 0
 wait 2500
 expect page 0
 tap FADER_BANK
@@ -34,17 +34,17 @@ wait 100
 expect page 0
 turn ALGO 1
 wait 100
-expect page 1
+expect page 0
 wait 8500
 expect page 0
 master 2000
 wait 200
 master 2100
 wait 200
-expect page 1
+expect page 0
 wait 6000
 master 2130
 wait 6000
-expect page 1
+expect page 0
 wait 2500
 expect page 0

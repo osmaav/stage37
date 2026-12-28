@@ -1,0 +1,31 @@
+# o timbre do pendrive com o layer de um timbre do banco, com a troca de pad no meio e com o panico
+wait 500
+tap SEQ
+wait 400
+tap PLAY
+wait 600
+expect som_st 4
+tap SEQ
+wait 100
+expect main 0
+tappad 1
+wait 100
+expect main 1
+keybed 0 down 100
+wait 200
+expect som_vivas 0
+expect notas0 1
+keybed 0 up
+tappad 0
+wait 100
+expect main 0
+keybed 0 down 100
+wait 200
+expect som_vivas 1
+# troca de pad com a nota segura: ela segue ate soltar
+tappad 2
+wait 300
+expect som_vivas 1
+keybed 0 up
+wait 500
+expect som_vivas 0

@@ -1,0 +1,85 @@
+# todos os pads, para comparar o som de duas versoes
+master 3600
+wait 300
+wav som.wav
+tappad 0
+wait 150
+keybed 5 down 100
+keybed 12 down 80
+keybed 9 down 60
+wait 700
+keybed 5 up
+keybed 12 up
+keybed 9 up
+wait 500
+tappad 1
+wait 150
+keybed 5 down 100
+keybed 12 down 80
+keybed 9 down 60
+wait 700
+keybed 5 up
+keybed 12 up
+keybed 9 up
+wait 500
+tappad 2
+wait 150
+keybed 5 down 100
+keybed 12 down 80
+keybed 9 down 60
+wait 700
+keybed 5 up
+keybed 12 up
+keybed 9 up
+wait 500
+tappad 3
+wait 150
+keybed 5 down 100
+keybed 12 down 80
+keybed 9 down 60
+wait 700
+keybed 5 up
+keybed 12 up
+keybed 9 up
+wait 500
+tappad 4
+wait 150
+keybed 5 down 100
+keybed 12 down 80
+keybed 9 down 60
+wait 700
+keybed 5 up
+keybed 12 up
+keybed 9 up
+wait 500
+tappad 5
+wait 150
+keybed 5 down 100
+keybed 12 down 80
+keybed 9 down 60
+wait 700
+keybed 5 up
+keybed 12 up
+keybed 9 up
+wait 500
+tappad 6
+wait 150
+keybed 5 down 100
+keybed 12 down 80
+keybed 9 down 60
+wait 700
+keybed 5 up
+keybed 12 up
+keybed 9 up
+wait 500
+tappad 7
+wait 150
+keybed 5 down 100
+keybed 12 down 80
+keybed 9 down 60
+wait 700
+keybed 5 up
+keybed 12 up
+keybed 9 up
+wait 500
+wavstop

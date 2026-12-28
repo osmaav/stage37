@@ -3,7 +3,9 @@
  * (unity.c), depois do usb.c novo (app/usbnovo, felucca-bsp 135fe4b com FELUCCA_USB_HOST_MSC): o pendrive e lido pelo
  * leitor da fm1-base (usbdisk.c, MPL-2.0) e o FatFs dela (so leitura), so no laco principal.
  *
- *   pen_liga(1)          a porta USB vira host (o computador deixa de ver o teclado) e procura um pendrive
+ *   pen_liga(1)          a porta USB vira host (o computador deixa de ver o teclado) e procura um pendrive ou um
+ *                        teclado MIDI (direto ou num hub; com os dois no hub, o pendrive). As notas dele chegam pelo
+ *                        plat_midi_in, como as do computador
  *   pen_tarefa()         cada volta do laco principal: a troca de modo, achar o pendrive, montar os arquivos
  *   pen_estado()         PEN_* abaixo
  *   pen_dir_* / pen_arq_*  a pasta de cima e um arquivo aberto
@@ -85,13 +87,14 @@ static void pen_tarefa(void)
     usb_host_task(fm1_ms);                   /* sempre: a volta para o computador tambem e feita aqui */
     if (!pen_on)
         return;
-    if (!usb_msc_ready()) {                  /* nenhum pendrive (ou foi tirado) */
-        if (pen_st != PEN_ESPERA) {
+    if (!usb_msc_ready()) {                  /* nenhum pendrive (ou foi tirado): um teclado MIDI, outra coisa ou nada */
+        uint8_t st = usb_host_connected() ? PEN_TECLADO : uh.tried && !uh.hub_addr ? PEN_OUTRO : PEN_ESPERA;
+        if (pen_st != st) {
             if (pen_aberto)
                 f_close(&pen_f), pen_aberto = 0;
             if (pen_st >= PEN_PRONTO)
                 f_mount(0, "", 0);
-            pen_st = PEN_ESPERA;
+            pen_st = st;
         }
         pen_sessao = 0;
         return;

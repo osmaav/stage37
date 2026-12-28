@@ -163,6 +163,7 @@ void plat_smk_leds(uint32_t lit);      /* their LEDs, bit SB_* (before plat_ligh
 uint64_t plat_keybed(void);            /* keybed keys held: bit k = key k (0 = C3) */
 uint64_t plat_keybed_hits(void);       /* keybed presses since the last call */
 int plat_keybed_vel(int k);            /* key k's last press: its velocity 1..127 (the factory curves); 0 = none yet */
+int plat_analog_raw(int i);           /* what the ADC reads now: 0..3 faders, 4, 5 wheels, 6 the pad furthest above its rest (Stage 37) */
 int plat_battery_raw(void);            /* the SMK-37's battery divider (mux C 7): 0..1023, 0 = not read yet (Stage 37) */
 int plat_pedal_raw(void);              /* the PEDAL jack: the raw reading 0..1023 (polarity is the pedal's), -1 none */
 uint32_t plat_pad_hits(void);          /* SMK_PADS_OWN: pad presses since the last call, bit p = pad p */

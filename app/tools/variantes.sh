@@ -1,16 +1,16 @@
 #!/bin/sh
 # compila tudo o que o site entrega em app/build/variantes: por modelo, as 4 variantes de motor (completo, sem-rhodes,
-# sem-orgao, basico) e, no Pro e no Elite, cada uma com Bluetooth e pendrive (na pasta do modelo) e sem um ou os dois
-# (sem-bt/, sem-pen/, sem-os-dois/). No FM-1, com e sem Bluetooth. Os modelos rodam juntos: cada um tem a sua pasta de saida.
+# sem-orgao, basico). O Pro e o Elite vao com Bluetooth e pendrive, e o FM-1 com Bluetooth. Os modelos rodam juntos: cada
+# um tem a sua pasta de saida. (Ate a 1.2.2 havia tambem as versoes sem Bluetooth ou sem o pendrive.)
 # uso: sh app/tools/variantes.sh [pasta de saida]
 cd "$(dirname "$0")/../.."
 V="${1:-app/build/variantes}"
 um() {   # modelo pasta-da-saida pasta-do-build
     m=$1; d=$2; b=$3; r=0
     p="--model $m"; [ "$m" = fm1 ] && p="--fm1"
-    if [ "$m" = mke ]; then ops="com"; elif [ "$m" = fm1 ]; then ops="com sem-bt"; else ops="com sem-bt sem-pen sem-os-dois"; fi
+    ops="com"
     for o in $ops; do
-        case "$m-$o" in mke-*|*-sem-os-dois|fm1-sem-bt) f="";; fm1-com) f="--ble";; *-com) f="--ble --pendrive";; *-sem-bt) f="--pendrive";; *-sem-pen) f="--ble";; esac
+        case "$m-$o" in mke-*|*-sem-os-dois|fm1-sem-bt) f="";; fm1-com) f="--ble";; fm1-com-pen) f="--ble --pendrive";; fm1-so-pen) f="--pendrive";; *-com) f="--ble --pendrive";; *-sem-bt) f="--pendrive";; *-sem-pen) f="--ble";; esac
         if [ $o = com ]; then s=$d; else s=$d/$o; fi
         mkdir -p "$s"
         for v in completo sem-rhodes sem-orgao basico; do

@@ -1,0 +1,27 @@
+# musicas danificadas (PALCO_PEN=pasta ruim): pedaco com tamanho que volta para tras, que nao anda, dados cortados no meio, e uma boa
+wait 300
+tap SEQ
+wait 400
+expect pen_n 4
+tap PLAY
+wait 600
+expect pen_toca -1
+tap RIGHT
+tap PLAY
+wait 600
+expect pen_toca -1
+shot ruim.png
+tap RIGHT
+tap PLAY
+wait 600
+expect pen_toca 2
+wait 3500
+expect voices 0
+tap SEQ
+wait 100
+tappad 0
+keybed 5 down 100
+wait 300
+expect voices >0
+keybed 5 up
+wait 500

@@ -60,7 +60,14 @@ BLE_API uint8_t ble_gap_name(const uint8_t **p)
 
 BLE_API void ble_init(const uint8_t addr[6], uint8_t addr_random)
 {
+#ifdef BLE_ADV_EXTRA                            /* Stage 37: one more AD structure after the UUID (ble_own.c) */
+    static const uint8_t extra[] = BLE_ADV_EXTRA;
+    uint8_t ad[3 + 18 + sizeof extra], sr[31], n;
+    _Static_assert(sizeof ad <= 31, "the advertising data holds 31 octets");
+    ble_cpy(ad + 21, extra, sizeof extra);
+#else
     uint8_t ad[3 + 18], sr[31], n;
+#endif
     ad[0] = 2;                                 /* flags: LE General Discoverable, BR/EDR not supported */
     ad[1] = 0x01;
     ad[2] = 0x06;

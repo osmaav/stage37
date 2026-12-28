@@ -31,6 +31,9 @@ class Palco extends AudioWorkletProcessor {
       case 'bend': x.w_bend(m[1]); break;
       case 'sus': x.w_sus(m[1]); break;
       case 'alloff': x.w_alloff(); break;
+      case 'pad': x.w_pad(m[1], m[2]); break;
+      case 'padup': x.w_padup(m[1]); break;
+      case 'padoff': x.w_padoff(m[1]); break;
     }
   }
   msg(d) {

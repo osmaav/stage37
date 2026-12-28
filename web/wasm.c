@@ -34,3 +34,7 @@ void EX(w_sus)(int on) { pk_sustain(on); }
 void EX(w_alloff)(void) { pk_all_off(); }
 int EX(w_voices)(void) { return pk_voices(); }
 float EX(w_meter)(int p) { return pk_meter(p); }
+void EX(w_pad)(int s, int v) { pk_pad_on(s, v); }
+void EX(w_padup)(int s) { pk_pad_up(s); }
+void EX(w_padoff)(int s) { pk_pad_off(s); }
+unsigned EX(w_padson)(void) { return pk_pads_on(); }

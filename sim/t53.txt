@@ -1,0 +1,152 @@
+# cada pad lembra o seu timbre do pendrive: a troca de pad abre o dele, o layer, a musica, desligar e ligar de novo
+wait 500
+tap SEQ
+wait 400
+expect pen_n 3
+tap PLAY
+wait 400
+expect som 0
+expect som_pad 0
+# outro timbre no pad 3
+tappad 2
+wait 200
+expect som_pad 0
+tap RIGHT
+tap PLAY
+wait 400
+expect som 1
+expect som_pad 2
+shot pads.png
+tap SEQ
+wait 100
+# a troca abre o do pad, com a porta sempre ligada
+tappad 0
+wait 300
+expect som_st 4
+expect som 0
+expect som_pad 0
+keybed 0 down 100
+wait 200
+expect som_vivas 1
+tappad 2
+wait 300
+expect som_st 4
+expect som 1
+expect som_pad 2
+expect som_vivas 0
+keybed 0 up
+wait 100
+keybed 0 down 100
+wait 200
+expect som_vivas 1
+keybed 0 up
+wait 400
+# um pad sem timbre do pendrive: toca o do banco, e o do pad 3 continua aberto
+tappad 1
+wait 300
+expect som_pad 2
+expect som_st 4
+keybed 0 down 100
+wait 100
+expect som_vivas 0
+expect notas0 1
+keybed 0 up
+wait 300
+# layer: o pad 1 (do pendrive) somado ao pad 2 (do banco) abre; com dois do pendrive, vale o principal
+tappad 8
+wait 400
+expect layer 0
+expect som_pad 0
+keybed 0 down 100
+wait 200
+expect som_vivas 1
+expect notas0 1
+expect notas1 1
+keybed 0 up
+wait 400
+tappad 2
+wait 400
+expect main 2
+expect layer 0
+expect som_pad 2
+keybed 0 down 100
+wait 200
+expect som_vivas 1
+expect notas1 1
+keybed 0 up
+wait 400
+tappad 8
+wait 200
+expect layer 255
+# trocas seguidas, mais depressa do que ele abre: fica o ultimo
+tappad 0
+tappad 2
+tappad 0
+tappad 2
+tappad 0
+wait 500
+expect som_pad 0
+expect som 0
+expect som_st 4
+expect som_faltas 0
+# a musica nao para por causa da troca de pad; quando ela para, o timbre do pad volta
+tap SEQ
+wait 100
+tap RIGHT
+tap RIGHT
+tap PLAY
+wait 300
+expect pen_toca 2
+expect som_st 0
+tap SEQ
+wait 100
+tappad 2
+wait 300
+expect pen_toca 2
+expect som_st 0
+keybed 0 down 100
+wait 100
+expect notas0 1
+expect som_vivas 0
+keybed 0 up
+tap PLAY
+wait 500
+expect pen_toca -1
+expect som_st 4
+expect som_pad 2
+# desligar e ligar: ele lembra, e abre quando a porta e ligada (SEQ)
+wait 4000
+reboot
+wait 500
+expect som_st 0
+tap SEQ
+wait 800
+expect main 2
+expect som 1
+expect som_pad 2
+# PLAY de novo no mesmo: o pad esquece, e so ele
+tap PLAY
+wait 300
+expect som_st 0
+tappad 0
+wait 400
+expect som_pad 0
+tappad 2
+wait 400
+expect som_pad 0
+wait 4000
+reboot
+wait 500
+tap SEQ
+wait 800
+expect som_st 0
+tappad 0
+wait 400
+expect som_pad 0
+# esqueceu todos: fechar a tela devolve a porta ao computador
+tap PLAY
+wait 300
+expect som_st 0
+tap SEQ
+wait 200
+expect pen_est 0

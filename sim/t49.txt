@@ -1,0 +1,39 @@
+# o pendrive sai com notas do timbre soando (PEN_TIRA=3000-6000): elas somem, o pad volta ao timbre dele; de volta, abre de novo
+wait 500
+tap SEQ
+wait 400
+tap PLAY
+wait 600
+expect som_st 4
+tap SEQ
+wait 100
+keybed 0 down 100
+keybed 4 down 100
+wait 700
+expect som_vivas 2
+wait 1000
+expect som_st 0
+expect som_vivas 0
+shot tirou.png
+keybed 7 down 100
+wait 100
+expect notas0 1
+keybed 0 up
+keybed 4 up
+keybed 7 up
+# o pendrive voltou: o timbre do pad abre sozinho, sem mexer em nada
+wait 3500
+expect som_st 4
+expect som_pad 0
+keybed 0 down 100
+wait 300
+expect som_vivas 1
+expect som_faltas 0
+keybed 0 up
+# o modo controlador fecha tudo
+tap SEQ
+wait 100
+tap HOME
+wait 200
+expect som_st 0
+expect pen_est 0

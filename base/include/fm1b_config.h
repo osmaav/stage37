@@ -18,6 +18,9 @@
 #ifndef APP_TAGLINE
 #define APP_TAGLINE ""                   /* under the name on the splash screen */
 #endif
+#ifndef APP_UAC_GAIN
+#define APP_UAC_GAIN(m) ((m) * (m) >> 12)    /* Stage 37: the computer's audio (USB output), 4096 = as sent; an app with its own volume gives it */
+#endif
 #ifndef APP_GAIN
 #define APP_GAIN(m) ((m) * (m) >> 12)    /* the render's gain from MASTER's position: the square, 0..~4096 */
 #endif

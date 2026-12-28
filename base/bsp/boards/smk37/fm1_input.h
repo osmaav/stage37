@@ -439,11 +439,14 @@ static void fm1__frame(void)
 #define SMK_PAD_ON 24u            /* above the baseline: a hit starts */
 #define SMK_PAD_OFF 12u           /* below base + this: released */
 #define SMK_PAD_PEAKN 3u          /* samples (2.4 ms apart) for the peak */
-/* some sustain pedals pull the supply of the pads and faders when pressed (a tester's unit: the pedal changed the sounds
- * and the volumes, nobody near them). After the jack jumps: for SMK_PED_FRAMES only a firm pad hit counts (the reference
- * port asks 300 of every hit) and a lighter one becomes the pad's new baseline; for SMK_FAD_FRAMES the faders are not
- * reported (plat_fader), and the app takes what they read then as their rest. An expression pedal sweeps too slowly */
+/* some sustain pedals pull the supply of the pads and faders when pressed (a tester's 1.3: the pedal changed the sounds
+ * and the volumes, nobody near them). After the jack jumps, for SMK_PED_HARD frames only a firm pad hit counts (the
+ * reference port asks 300 of every hit); then, until SMK_PED_FRAMES, one that rises SMK_PAD_RISE at once (a finger does, in
+ * 5 ms; a supply that settles does not). What does not count becomes the pad's new baseline. For SMK_FAD_FRAMES the faders
+ * are held (plat_fader). An expression pedal sweeps too slowly */
 #define SMK_PAD_FIRM 300u
+#define SMK_PAD_RISE 60u
+#define SMK_PED_HARD 188u         /* 300 ms */
 #define SMK_PED_JUMP 256
 #define SMK_PED_FRAMES 1875u      /* x 1.6 ms = 3 s: the supply may take that long to settle */
 #define SMK_FAD_FRAMES 94u        /* 150 ms */
@@ -497,7 +500,7 @@ static void smk__pad(uint32_t p, uint32_t raw)
             fm1_in.pad_st[p] = (uint8_t)st;
             return;
         }
-        if (fm1_in.ped_guard && fm1_in.pad_peak[p] < SMK_PAD_FIRM) {
+        if (fm1_in.ped_guard && fm1_in.pad_peak[p] < (fm1_in.ped_guard > SMK_PED_FRAMES - SMK_PED_HARD ? SMK_PAD_FIRM : base + SMK_PAD_RISE)) {
             fm1_in.pad_st[p] = 0;
             fm1_in.pad_base[p] = (uint16_t)raw;
             return;

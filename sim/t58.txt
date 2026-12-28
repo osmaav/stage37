@@ -1,0 +1,22 @@
+# a roda de modulacao do segundo teclado (PALCO_TECLADO): o pitch daqui nao cancela a modulacao de la
+wait 500
+tappad 3
+wait 300
+midi USB B0 01 7F
+wait 50
+expect mod100 100
+wheel pitch 90
+wait 50
+expect mod100 100
+wheel pitch 0
+wait 50
+expect mod100 100
+midi USB B0 01 00
+wait 50
+expect mod100 0
+wheel mod 127
+wait 50
+expect mod100 100
+wheel mod 0
+wait 50
+expect mod100 0

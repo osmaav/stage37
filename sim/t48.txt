@@ -1,0 +1,126 @@
+# o timbre que toca do pendrive: abre, toca no lugar do pad, layer com outro, sai; musica e timbre se revezam; arquivos ruins
+wait 500
+tap SEQ
+wait 400
+expect pen_n 5
+shot som1.png
+tap PLAY
+wait 40
+shot som2.png
+wait 600
+expect som_st 4
+expect som 0
+expect som_faltas 0
+shot som3.png
+tap SEQ
+wait 100
+expect pen_est 7
+shot som4.png
+keybed 0 down 100
+keybed 4 down 40
+keybed 7 down 100
+wait 1000
+expect som_vivas 3
+expect notas0 3
+keybed 0 up
+keybed 4 up
+keybed 7 up
+wait 700
+expect som_vivas 0
+expect voices 0
+# o loop (nota 76) dura enquanto a tecla esta apertada
+tap OCT+
+tap OCT+
+keybed 4 down 100
+wait 9000
+expect som_vivas 1
+expect som_faltas 0
+keybed 4 up
+wait 700
+expect som_vivas 0
+tap OCT-
+tap OCT-
+# doze ao mesmo tempo e mais uma: a mais fraca cede o lugar
+keybed 0 down 100
+keybed 2 down 100
+keybed 4 down 100
+keybed 5 down 100
+keybed 7 down 100
+keybed 9 down 100
+keybed 11 down 100
+keybed 12 down 100
+keybed 14 down 100
+keybed 16 down 100
+keybed 17 down 100
+keybed 19 down 100
+wait 400
+expect som_vivas 12
+keybed 21 down 100
+wait 100
+expect som_vivas 12
+expect som_faltas 0
+keybed 0 up
+keybed 2 up
+keybed 4 up
+keybed 5 up
+keybed 7 up
+keybed 9 up
+keybed 11 up
+keybed 12 up
+keybed 14 up
+keybed 16 up
+keybed 17 up
+keybed 19 up
+keybed 21 up
+wait 700
+expect voices 0
+# a musica pede o lugar: o timbre sai e ela toca
+tap SEQ
+wait 100
+tap RIGHT
+tap PLAY
+wait 300
+expect som -1
+expect som_st 0
+expect pen_toca 1
+# e de volta
+tap LEFT
+tap PLAY
+wait 600
+expect pen_toca -1
+expect som_st 4
+# tocando, desliga: a nota some e o pad volta ao timbre dele
+keybed 0 down 100
+wait 100
+expect som_vivas 1
+tap PLAY
+wait 200
+expect som_st 0
+expect som_vivas 0
+keybed 0 up
+wait 100
+# os arquivos com defeito avisam e nao tocam
+tap RIGHT
+tap RIGHT
+tap PLAY
+wait 300
+expect som_st 0
+shot som5.png
+tap RIGHT
+tap PLAY
+wait 300
+expect som_st 0
+shot som6.png
+tap RIGHT
+tap PLAY
+wait 300
+expect som_st 0
+shot som7.png
+tap SEQ
+wait 100
+expect pen_est 0
+keybed 0 down 100
+wait 100
+expect notas0 1
+expect som_vivas 0
+keybed 0 up

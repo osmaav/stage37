@@ -1,19 +1,15 @@
 wait 500
-echo nos timbres: BT so avisa
-press SAVE
-wait 100
+echo nos timbres: BT abre a tela do teclado sem fio (t45), e o PATCH desliga
+tap SAVE
+wait 300
+expect menu 5
+expect ble 1
 shot bt0.png
-release SAVE
-wait 100
-press SAVE
-wait 1500
-release SAVE
-wait 100
-expect ble 0
-leds
 tap HOME
 wait 300
 expect ctrl 1
+expect menu 0
+expect ble 0
 echo toque curto: explica
 tap SAVE
 wait 200

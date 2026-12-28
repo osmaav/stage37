@@ -8,12 +8,9 @@
   const TIPO = ['Piano calculado', 'FM (DX7)', 'Piano elétrico', 'Cordas', 'Órgão', 'Amostra', 'Sintetizador'];
   /* medido na compilacao de 17/12 (sim/compila.py --medir): o firmware tem 605 KB; o motor basico ocupa 182 KB.
    * O Rhodes e o orgao com Leslie sao pecas opcionais do firmware: so entram (e so gastam) se algum pad usar. */
-  const BANK_MAX = 334 * 1024;                 /* o que sobra para os timbres no firmware mais enxuto (fw/elite/basico.bin, com Bluetooth e pendrive: 342.816 B) */
-  /* o mesmo no Pro e no Elite sem uma das funcoes, ou sem as duas (fw/<modelo>/sem-.../basico.bin: 383.240, 363.020 e 400.092 B) */
-  const BANK_MAX_SEM = { 'sem-bt': 370 * 1024, 'sem-pen': 351 * 1024, 'sem-os-dois': 387 * 1024 };
-  const BANK_MAX_MKE = 388 * 1024;             /* o mesmo no MKE-P37, que nao tem Bluetooth nem pendrive (fw/mke/basico.bin: 397.424 B) */
-  const BANK_MAX_FM1 = 326 * 1024;             /* o mesmo no FM-1, com Bluetooth (fw/fm1/basico.bin: 334.140 B) */
-  const BANK_MAX_FM1_SEM = { 'sem-bt': 358 * 1024 };   /* e sem ele (fw/fm1/sem-bt/basico.bin: 367.564 B) */
+  const BANK_MAX = 299500;                     /* o que sobra para os timbres no firmware mais enxuto (fw/elite/basico.bin da v152, com Bluetooth, pendrive, segundo teclado e timbres do pendrive: 299.552 B) */
+  const BANK_MAX_MKE = 378 * 1024;             /* o mesmo no MKE-P37, que nao tem Bluetooth nem pendrive (fw/mke/basico.bin: 387.200 B) */
+  const BANK_MAX_FM1 = 332200;             /* o mesmo no FM-1, com Bluetooth (fw/fm1/basico.bin: 332.284 B) */
   const MOTOR = { 2: 150 * 1024, 4: 65 * 1024 };
 
   const f32 = (...a) => new Uint8Array(new Float32Array(a).buffer);
@@ -444,6 +441,95 @@
         floor: cai ? Math.max(0, ...zones.map((z) => z.floor || 0)) : 0 }) };
   }
 
+  /* ---------------------------------------------------------------- samples dos pads (pkb_spad em palco.h) */
+  /* os tipos de som que se usa nos pads. taxa e fmt: so o que o som precisa (grave puro cabe em pouco, e em 8 bits, que chia menos); modo: 0 ate o fim, 1 enquanto
+   * segura, 2 ate o fim ou ate bater de novo, 3 repete; rev e rt: quanto reverb e qual (0 a sala do teclado, 1 o gigante) */
+  const T_SPAD = 64, SPAD0 = 12, NSPAD = 4;    /* os lugares: pads 13 a 16 (o firmware aceita em qualquer pad do banco 2) */
+  const NSAMP = 8;                             /* cada um desses pads leva dois: o de cima (0 a 3) e o de baixo (4 a 7), que vai junto dele (padJunta) */
+  const padFw = (i) => (i < NSPAD ? SPAD0 : SPAD0 + 8 - NSPAD) + i;     /* o numero do sample i no firmware: 12 a 15 em cima, 20 a 23 embaixo */
+  const SPAD = [
+    ['SUB', { fmt: 2, taxa: 3000, modo: 0, vol: 90, rev: 15, rt: 0, cor: 6 }], ['808', { fmt: 2, taxa: 6000, modo: 0, vol: 85, rev: 20, rt: 0, cor: 1 }],
+    ['LOWS', { fmt: 2, taxa: 5000, modo: 2, vol: 80, rev: 40, rt: 1, cor: 4 }], ['BOOMY', { taxa: 11025, modo: 0, vol: 85, rev: 55, rt: 1, cor: 2 }],
+    ['IMPACT', { taxa: 16000, modo: 0, vol: 85, rev: 60, rt: 1, cor: 1 }], ['RISE', { taxa: 16000, modo: 2, vol: 75, rev: 45, rt: 1, cor: 5 }],
+    ['REVERSE', { taxa: 16000, modo: 2, vol: 75, rev: 45, rt: 1, cor: 5 }], ['CLAP', { taxa: 22050, modo: 0, vol: 80, rev: 60, rt: 1, cor: 3 }],
+    ['SPANKA', { taxa: 22050, modo: 0, vol: 80, rev: 55, rt: 1, cor: 7 }], ['STACK', { taxa: 22050, modo: 0, vol: 80, rev: 55, rt: 1, cor: 8 }],
+    ['MEIA LUA', { taxa: 32000, modo: 0, vol: 65, rev: 35, rt: 1, cor: 3 }], ['CLAVE', { taxa: 22050, modo: 0, vol: 65, rev: 40, rt: 1, cor: 2 }], ['CHIMBAL', { taxa: 32000, modo: 0, vol: 60, rev: 20, rt: 1, cor: 8 }],
+    ['CHIMBAL AB', { taxa: 24000, modo: 0, vol: 58, rev: 12, rt: 1, cor: 3, forca: 70 }], ['BUMBO', { taxa: 16000, modo: 0, vol: 92, rev: 0, rt: 1, cor: 1, forca: 60 }],
+    ['CAIXA', { taxa: 22050, modo: 0, vol: 82, rev: 25, rt: 1, cor: 2, forca: 70 }]];
+  const SPAD_CAB = 24;
+  /* o: { nome, tipo, modo, vol, rev, rt, forca, taxa, ini, fim (em segundos), fmt } -> o sample pronto para o pad */
+  function padSample(pcm, sr, o) {
+    const a = Math.max(0, Math.round((o.ini || 0) * sr)), b = Math.min(pcm.length, o.fim > 0 ? Math.round(o.fim * sr) : pcm.length);
+    let x = Float32Array.from(pcm.subarray(a, Math.max(a + 64, b)));
+    const taxa = Math.min(sr, o.taxa || 22050), n = Math.max(16, Math.floor(x.length * taxa / sr) - 1);
+    x = taxa === sr ? x : resample(x, taxa / sr, n);
+    let m = 0, pk = 0;
+    for (const v of x) m += v / x.length;
+    if (o.modo === 3) {                        /* repete: o fim entra por baixo do comeco, sem estalo na volta */
+      const c = Math.min(Math.round(taxa * 0.04), x.length >> 2), y = x.slice(0, x.length - c);
+      for (let i = 0; i < c; i++) { const w = i / c; y[i] = x[i] * Math.sqrt(w) + x[x.length - c + i] * Math.sqrt(1 - w); }
+      x = y;
+    } else {
+      const f0 = a > 0 ? Math.min(x.length >> 2, Math.round(taxa * 0.002)) : 0, resto = b < pcm.length - sr * 0.01;
+      const f1 = Math.min(x.length >> 1, Math.round(taxa * (resto ? 0.08 : 0.01)));
+      for (let i = 0; i < x.length; i++) x[i] -= m;
+      for (let i = 0; i < f0; i++) x[i] *= i / f0;
+      for (let i = 0; i < f1; i++) x[x.length - 1 - i] *= i / f1;   /* cortado no meio: some em 80 ms, e o reverb segue */
+    }
+    for (const v of x) pk = Math.max(pk, Math.abs(v));
+    if (!(pk > 1e-5)) throw new Error('este pedaço não tem som');
+    for (let i = 0; i < x.length; i++) x[i] *= 0.95 / pk;
+    const fmt = o.fmt || 0, som = fmt === 1 ? pcm16(x) : fmt === 2 ? bloco8(x) : adpcm(x);
+    const d = new Uint8Array(SPAD_CAB + som.length), v = new DataView(d.buffer);
+    d[1] = fmt; v.setUint32(8, fmt === 2 ? Math.min(x.length, som.length / 33 * 32) : x.length, true); v.setFloat32(12, taxa, true); v.setFloat32(16, 0.8, true);
+    d.set(som, SPAD_CAB);
+    return padAjusta({ id: o.nome, name: limpa(o.nome), sub: 'Sample', cat: 'Samples', type: T_SPAD, icon: 5, fx: FX.NONE, data: d }, o);
+  }
+  /* so os ajustes do cabecalho, sem mexer no som: devolve outro objeto (o motor da pagina percebe que mudou) */
+  function padAjusta(t, o) {
+    const d = new Uint8Array(t.data), p = (i, v, a, b) => { if (v !== undefined) d[i] = Math.max(a, Math.min(b, v | 0)); };
+    p(0, o.modo, 0, 3); p(2, o.vol, 0, 100); p(3, o.rev, 0, 100); p(4, o.rt, 0, 1); p(5, o.forca, 0, 100); p(6, o.cor, 0, 15);
+    return Object.assign({}, t, { data: d }, o.nome ? { name: limpa(o.nome), id: limpa(o.nome) } : {});
+  }
+  function padLe(t) {
+    const d = t.data, v = new DataView(d.buffer, d.byteOffset);
+    return { modo: d[0], fmt: d[1], vol: d[2], rev: d[3], rt: d[4], forca: d[5], cor: d[6], len: v.getUint32(8, true), taxa: v.getFloat32(12, true) };
+  }
+  /* o de cima e o de baixo de uma coluna viram um lugar so do banco (pkb_spad.baixo, em palco.h). So o de baixo: o de cima vai com
+   * len 0. O nome do de baixo segue no lugar da descricao; a cor dele, no byte 6 do proprio cabecalho */
+  function padJunta(a, b) {
+    if (!b) return a;
+    const cima = a ? a.data : new Uint8Array(SPAD_CAB), n = (cima.length + 3) & ~3, d = new Uint8Array(n + b.data.length);
+    d.set(cima); d.set(b.data, n);
+    let h = 2166136261;
+    for (const x of b.data) h = Math.imul(h ^ x, 16777619);
+    d[7] = 1 + (h >>> 8) % 255;
+    new DataView(d.buffer).setUint32(20, n, true);
+    return Object.assign({}, a || b, { sub: b.name, data: d });
+  }
+  /* de volta a ondas, para desenhar e cortar de novo quando o arquivo original ja nao esta na pagina */
+  function padPcm(t) {
+    const c = padLe(t), d = t.data.subarray(SPAD_CAB), x = new Float32Array(c.len);
+    let p = 0, ix = 0;
+    for (let i = 0; i < c.len; i++) {
+      if (c.fmt === 1) x[i] = ((d[i * 2] | d[i * 2 + 1] << 8) << 16 >> 16) / 32768;
+      else if (c.fmt === 2) { const b = (i >> 5) * 33; x[i] = (d[b + 1 + (i & 31)] << 24 >> 24) * (1 << d[b]) / 32768; }
+      else {
+        const k = d[i >> 1] >> ((i & 1) * 4) & 15, st = STEP[ix];
+        const df = (st >> 3) + (k & 4 ? st : 0) + (k & 2 ? st >> 1 : 0) + (k & 1 ? st >> 2 : 0);
+        p = Math.max(-32768, Math.min(32767, p + (k & 8 ? -df : df))); ix = Math.max(0, Math.min(88, ix + IDXT[k & 7]));
+        x[i] = p / 32768;
+      }
+    }
+    return { pcm: x, sr: c.taxa };
+  }
+  /* um sample que veio de um arquivo: o cabecalho bate com o tamanho? (o firmware confere a mesma coisa) */
+  function padOk(d) {
+    if (d.length <= SPAD_CAB) return false;
+    const c = padLe({ data: d }), n = d.length - SPAD_CAB;
+    return c.fmt <= 2 && c.modo <= 3 && c.len >= 8 && c.len <= (c.fmt === 1 ? n >> 1 : c.fmt === 2 ? Math.floor(n / 33) * 32 : n * 2) && c.taxa > 100 && c.taxa < 96000;
+  }
+
   /* ---------------------------------------------------------------- o banco */
   function latin1(s, n) {
     const b = new Uint8Array(n);
@@ -499,14 +585,25 @@
   /* com timbre no banco 2 dos pads (9 a 16) o cabecalho tem 16 lugares e a versao 2; sem nenhum, o arquivo e o de sempre, com 8 */
   const doisBancos = (slots) => slots.slice(8).some(Boolean);
   const cabec = (slots) => 16 + (doisBancos(slots) ? 16 : 8) * 48;
-  function buildBank(slots, ctl, cores) {   /* slots: 8 ou 16 timbres ou null; ctl: o mapa do controlador (so no arquivo que vai para o teclado) */
+  /* os presets do controlador: um mapa so ou uma lista de ate 8 ({ nome, ctl }). O primeiro diz quantos sao (byte 893) e os nomes vem no fim */
+  const MAX_CTL = 8;
+  const listaCtl = (c) => (Array.isArray(c) ? c.slice(0, MAX_CTL) : c ? [{ nome: '', ctl: c }] : []);
+  const ctlTam = (n) => (n > 1 ? n * (CTL_N + 12) : CTL_N);
+  function ctlJunta(L, slots) {
+    const b = new Uint8Array(ctlTam(L.length));
+    L.forEach((p, i) => { b.set(ctlBlob(p.ctl, slots), i * CTL_N); if (L.length > 1) b.set(latin1(limpa(p.nome || 'PRESET ' + (i + 1)), 12), L.length * CTL_N + i * 12); });
+    if (L.length > 1) b[893] = L.length;
+    return b;
+  }
+  function buildBank(slots, ctl, cores) {   /* slots: 8 ou 16 timbres ou null; ctl: o mapa do controlador, ou a lista deles (so no arquivo que vai para o teclado) */
+    const mapas = listaCtl(ctl);
     const nsl = doisBancos(slots) ? 16 : 8;
     slots = slots.slice(0, nsl);
     let off = cabec(slots);
     const offs = slots.map((s) => { if (!s) return 0; const o = off; off += (s.data.length + 3) & ~3; return o; });
-    const b = new Uint8Array(off + (ctl ? CTL_N : 0)), v = new DataView(b.buffer);
+    const b = new Uint8Array(off + (mapas.length ? ctlTam(mapas.length) : 0)), v = new DataView(b.buffer);
     v.setUint32(0, 0x31424C50, true); v.setUint32(4, b.length, true); v.setUint32(8, nsl / 8, true);
-    if (ctl) { v.setUint32(12, off, true); b.set(ctlBlob(ctl, slots), off); }
+    if (mapas.length) { v.setUint32(12, off, true); b.set(ctlJunta(mapas, slots), off); }
     for (let i = 0; i < nsl; i++) {
       const o = 16 + i * 48, s = slots[i];
       if (!s) { b[o + 36] = 255; continue; }
@@ -520,16 +617,16 @@
     return b;
   }
   const motorOf = (slots) => Object.keys(MOTOR).reduce((n, t) => n + (slots.some((s) => s && s.type === +t) ? MOTOR[t] : 0), 0);
-  const sizeOf = (slots) => cabec(slots) + CTL_N + motorOf(slots) + slots.reduce((n, s) => n + (s ? (s.data.length + 3) & ~3 : 0), 0);
+  const sizeOf = (slots, nctl = 1) => cabec(slots) + ctlTam(nctl) + motorOf(slots) + slots.reduce((n, s) => n + (s ? (s.data.length + 3) & ~3 : 0), 0);
 
   /* ---------------------------------------------------------------- a biblioteca que ja vem */
   const env = (r1, r2, r3, r4, l1, l2, l3, l4) => ({ r: [r1, r2, r3, r4], l: [l1, l2, l3, l4] });
   const b64 = (t) => (typeof atob === 'function' ? Uint8Array.from(atob(t), (c) => c.charCodeAt(0)) : new Uint8Array(Buffer.from(t, 'base64')));
-  function library(piano, fmini, leve) {
+  function library(piano, fmini, compacto) {
     const L = [];
     const add = (cat, name, sub, type, icon, fx, data) => L.push({ id: name, cat, name, sub, type, icon, fx, data });
     if (piano) add('Pianos', 'PIANO', 'Piano de cauda', T.PIANO, 0, FX.WIDTH, piano);
-    if (leve) add('Pianos', 'PIANO LEVE', 'Piano, meia memória', T.PIANO, 0, FX.WIDTH, leve);
+    if (compacto) add('Pianos', 'PNO COMPACT', 'Piano, meia memória', T.PIANO, 0, FX.WIDTH, compacto);
     /* o piano eletrico do Frodhes: tipo (0 STAGE 77, 1 SUITCASE, 2 EARLY FELT, 3 BELL DYNO), BARK, BELL, TONE, martelo, sustentacao, abafador */
     const rh = (t, bark, bell, tone, ham, dec, rel) => new Uint8Array([t, bark, bell, tone, ham, dec, rel, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
     add('Elétricos', 'RHODES', 'Stage 77, do Frodhes', T.RHODES, 2, FX.TREMOLO, rh(0, 64, 64, 64, 64, 64, 64));
@@ -629,9 +726,10 @@
     return L;
   }
   const PADRAO = ['PIANO', 'DX PIANO', 'MOOG BASS', 'PAD LOW', 'GOSPEL', 'FULL ORGAN', 'FLAUTA', 'MINI LEAD'];   /* 1.1 com Bluetooth e pendrive: MOOG BASS no lugar do ENSEMBLE e GOSPEL no do JAZZ B3 (o banco cabe) */
+  const PADRAO_SMK = ['PNO COMPACT', ...PADRAO.slice(1)];   /* 1.3 no SMK-37 Pro e Elite: com o Bluetooth que procura teclados, o PIANO grande nao cabe junto dos outros sete */
 
-  const api = { T, FX, TIPO, fmFabrica, BANK_MAX, BANK_MAX_SEM, BANK_MAX_MKE, BANK_MAX_FM1, BANK_MAX_FM1_SEM, fmVoice, syxParse, limpa, adpcm, pcm16, bloco8, makeZone, sampleBlob, audioToTimbre, comRelease, sf2Parse, sf2Zones, sf2Convert, buildBank, sizeOf, MOTOR, motorOf, ctlPadrao, CORES, hexBytes,
-    library, PADRAO, organ, f32 };
+  const api = { MAX_CTL, T_SPAD, SPAD0, NSPAD, NSAMP, padFw, padJunta, SPAD, padSample, padAjusta, padLe, padPcm, padOk, T, FX, TIPO, fmFabrica, BANK_MAX, BANK_MAX_MKE, BANK_MAX_FM1, fmVoice, syxParse, limpa, adpcm, pcm16, bloco8, makeZone, sampleBlob, audioToTimbre, comRelease, resample, passaBaixa, sf2Parse, sf2Zones, sf2Convert, buildBank, sizeOf, MOTOR, motorOf, ctlPadrao, CORES, hexBytes,
+    library, PADRAO, PADRAO_SMK, organ, f32 };
   root.Banco = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

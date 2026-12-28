@@ -1,0 +1,61 @@
+# um teclado MIDI na porta USB (PALCO_TECLADO=2000-9000): ele toca os timbres daqui
+wait 300
+midi USB 90 3C 64
+wait 60
+expect voices 1
+midi USB 80 3C 00
+wait 900
+expect tecl_usb 0
+echo SEQ abre a tela e a porta procura
+tap SEQ
+wait 200
+expect pen 1
+expect pen_est 1
+shot t40_1.png
+wait 900
+expect tecl_usb 1
+expect pen_est 2
+shot t40_2.png
+echo fechar a tela nao desliga
+tap SEQ
+wait 100
+expect pen 0
+expect pen_est 2
+expect tecl_usb 1
+wait 1200
+shot t40_3.png
+echo o canal 10 (bateria do ritmo) fica de fora; os outros tocam, tambem com a mesma tecla segura aqui
+out
+midi USB 99 24 64
+wait 60
+expect voices 0
+keybed 0 down 100
+wait 60
+midi USB 90 30 64
+wait 60
+expect voices >0
+midi USB 80 30 00
+keybed 0 up
+wait 60
+echo o teclado de la nao recebe as notas daqui
+out
+midi USB 91 40 64
+midi USB 92 43 64
+wait 60
+expect voices >1
+echo sai com notas presas e o pedal apertado: tudo solta
+midi USB B0 40 7F
+midi USB 91 40 00
+wait 6500
+expect tecl_usb 0
+expect pen_est 1
+expect voices 0
+echo 10 s depois a porta volta ao computador
+wait 9500
+expect pen_est 0
+out
+keybed 0 down 100
+wait 60
+keybed 0 up
+wait 60
+expect_out USB 80 30 00

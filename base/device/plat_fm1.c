@@ -117,6 +117,19 @@ uint64_t plat_keybed_hits(void) { return smk_keybed_edges(); }
 int plat_keybed_vel(int k) { return k >= 0 && k < (int)FM1_NKEY ? fm1_in.key_vel[k] : 0; }
 int plat_pedal_raw(void) { return fm1_in.pedal; }
 int plat_battery_raw(void) { return fm1_in.batt; }
+int plat_analog_raw(int i)
+{
+    int32_t p, d, m = -1023;
+    if (i < 4)
+        return fm1_in.fad_raw[i];
+    if (i < 6)
+        return fm1_in.wheel[i - 4];
+    for (p = 0; p < SMK_NPADS; p++) {
+        d = (int32_t)fm1_in.pad_raw[p] - fm1_in.pad_base[p];
+        m = d > m ? d : m;
+    }
+    return (int)m;
+}
 void plat_smk_pads(int layout)
 {
     smk_pad_grid = (uint8_t)(layout != SMK_PADS_PIANO);
@@ -155,29 +168,52 @@ int32_t plat_k5(int on)                          /* (main loop, as fm1_adc_read)
     return on ? n : 0;
 }
 static uint8_t wh_bad;                       /* plat_wheels: this pedal move shifted the pitch (1), the mod wheel (2) */
+/* A fader after the pedal jumped: a pedal that leaves the supply alone (wh_bad 0) holds it for 80 ms and no more. One that
+ * pulls the supply shifts the reading for as long as it is held: the step goes into an offset, so the volume goes on from
+ * where it was; the offset fades as the fader moves, and is nothing at the two ends */
+#define FAD_ABS(x) ((x) < 0 ? -(x) : (x))
 int plat_fader(int i)
 {
-    static int16_t at[4] = {-1, -1, -1, -1};
-    static uint32_t t[4];
-    int v;
+    static int8_t out[4] = {-1, -1, -1, -1}, off[4], last[4];
+    static uint8_t frz[4], solto[4], t[4];
+    int v, d, o, lim;
     if (fm1_in.frames < 200u || (uint32_t)i > 3u)
         return -1;
     v = fm1_in.fader[i];
-    if (fm1_in.fad_guard)
-        return at[i] = -1;
-    if (at[i] < 0)
-        at[i] = (int16_t)v;
-    if (!wh_bad || !fm1_in.ped_guard)
-        at[i] = (int16_t)v;
-    else if (v - at[i] <= 6 && at[i] - v <= 6) { /* a supply still settling: only a fader that really moves counts */
-        if (fm1_in.frames - t[i] >= 80u) {
-            t[i] = fm1_in.frames;
-            at[i] = (int16_t)(at[i] + (v > at[i]) - (v < at[i]));
+    if (out[i] < 0)
+        out[i] = last[i] = (int8_t)v;
+    if (fm1_in.fad_guard > SMK_FAD_FRAMES - 50u || (fm1_in.fad_guard && wh_bad)) {
+        frz[i] = 1;
+        return out[i];
+    }
+    if (frz[i]) {
+        frz[i] = solto[i] = 0;
+        last[i] = (int8_t)v;
+        if (wh_bad || off[i])
+            off[i] = (int8_t)(out[i] - v);
+        if (FAD_ABS(off[i]) <= 2)
+            off[i] = 0;
+    }
+    d = v + off[i] - out[i];
+    if (wh_bad && !solto[i]) {
+        if (FAD_ABS(d) <= 6) {                   /* the supply still settles, for as long as the pedal is held: only a fader that really moves counts */
+            if (d && (uint8_t)((fm1_in.frames >> 4) - t[i]) >= 5u) {
+                t[i] = (uint8_t)(fm1_in.frames >> 4);
+                off[i] = (int8_t)(off[i] - (d > 0 ? 1 : -1));
+            }
+            last[i] = (int8_t)v;
+            return out[i];
         }
-        return -1;
-    } else
-        at[i] = 2000;                            /* (moved: it counts until the guard ends) */
-    return v;
+        solto[i] = 1;                            /* (it moves: it counts until the pedal's next jump) */
+    }
+    d = FAD_ABS(v - last[i]) / 2;
+    if (d) {
+        last[i] = (int8_t)v;
+        off[i] = (int8_t)(FAD_ABS(off[i]) <= d ? 0 : off[i] - (off[i] > 0 ? d : -d));
+    }
+    lim = 2 * (v < 127 - v ? v : 127 - v);
+    o = off[i] > lim ? lim : off[i] < -lim ? -lim : off[i];
+    return out[i] = (int8_t)(v + o < 0 ? 0 : v + o > 127 ? 127 : v + o);
 }
 void plat_pad_rgb(int pad, uint8_t r, uint8_t g, uint8_t b)
 {

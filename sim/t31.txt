@@ -3,6 +3,8 @@ wait 400
 echo NOTE REPEAT: um clique liga; acorde inteiro a cada 125 ms
 expect fast 0
 tap LFO
+wait 40
+tap LFO
 wait 60
 expect nr_on 1
 expect fast 0
@@ -29,17 +31,15 @@ expect arp_soando 0
 expect_out USB 80 30 00
 expect_out USB 80 34 00
 expect_out USB 80 37 00
-echo segurar 2 s nao abre
+echo segurar 3 s desliga
 press LFO
-wait 2000
+wait 3200
 release LFO
 wait 60
 expect menu 0
 expect nr_on 0
-echo segurar 3 s abre
-press LFO
-wait 3200
-release LFO
+echo um clique liga e abre
+tap LFO
 wait 60
 expect menu 4
 expect nr_on 1
@@ -100,21 +100,23 @@ wait 600
 expect arp_s1 48
 expect arp_soando <3
 echo desligar cala
-tap LFO
+press LFO
+wait 3200
+release LFO
 wait 60
 expect nr_on 0
 expect arp_soando 0
 keybed 0 up
 keybed 4 up
 echo SEGURAR do ARP nao vale no NOTE REPEAT
-press ARP
-wait 3200
-release ARP
+tap ARP
 turn SELECT 1
 wait 60
 expect ar_seg 1
 tap ARP
 wait 60
+tap LFO
+wait 40
 tap LFO
 wait 60
 expect nr_on 1
@@ -124,14 +126,14 @@ keybed 5 up
 wait 60
 expect arp_teclas 0
 expect arp_soando 0
-echo dentro do GLOBE: liga e desliga sem sair
+echo dentro do GLOBE: vai para a tela dele
 tap GLO
 wait 60
 expect menu 1
 tap LFO
 wait 60
-expect menu 1
-expect nr_on 0
+expect menu 4
+expect nr_on 1
 tap GLO
 wait 60
 expect menu 0
@@ -139,6 +141,8 @@ echo controlador
 tap HOME
 wait 200
 expect ctrl 1
+tap LFO
+wait 40
 tap LFO
 wait 60
 expect nr_on 1

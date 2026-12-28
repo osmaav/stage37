@@ -12,6 +12,8 @@ wait 100
 expect_out USB 80 31 00
 echo SCALE: C MAIOR, C# vira C, F# vira F
 tap SEL
+wait 40
+tap SEL
 wait 100
 expect esc_on 1
 leds
@@ -35,6 +37,8 @@ keybed 4 up
 wait 100
 expect_out USB 80 34 00
 echo CHORD com a escala: C E G, D F A, e B D F
+tap ENV
+wait 40
 tap ENV
 wait 100
 expect ac_on 1
@@ -64,7 +68,9 @@ expect_out USB 80 3B 00
 expect_out USB 80 3E 00
 expect_out USB 80 41 00
 echo so o acorde: C maior e D maior
-tap SEL
+press SEL
+wait 3200
+release SEL
 wait 100
 expect esc_on 0
 out
@@ -75,12 +81,12 @@ wait 100
 expect_out USB 80 32 00
 expect_out USB 80 36 00
 expect_out USB 80 39 00
-echo segurar CHORD abre a tela; K3 MENOR e K4 SETIMA
-press ENV
-wait 1500
+echo com o acorde ja ligado, um clique no CHORD so abre a tela; K3 MENOR e K4 SETIMA
 expect menu 0
-wait 1700
+press ENV
+wait 60
 expect menu 2
+wait 1500
 release ENV
 wait 100
 expect menu 2
@@ -189,8 +195,12 @@ expect_out USB 80 3C 00
 echo trocar a escala com a tecla segura: solta as notas que tocou
 keybed 4 down 100
 wait 60
-tap SEL
-tap ENV
+press SEL
+wait 3200
+release SEL
+press ENV
+wait 3200
+release ENV
 wait 100
 expect esc_on 0
 expect ac_on 0
@@ -210,6 +220,8 @@ keybed 33 up
 wait 100
 release SEL
 wait 100
+echo (o atalho nao deixa a tela aberta)
+expect menu 0
 expect esc_on 1
 expect esc_t 9
 echo TOM +2: a escala e a das teclas (A menor vira B menor)
@@ -247,6 +259,8 @@ tap HOME
 wait 200
 expect ctrl 0
 tap ENV
+wait 40
+tap ENV
 wait 100
 keybed 0 down 100
 keybed 12 down 100
@@ -267,19 +281,81 @@ wait 400
 expect esc_t 0
 expect esc_k 0
 expect ac_n 0
-echo um clique liga, outro desliga, mesmo segurando 2 segundos
+echo um clique liga e abre, mesmo segurando 2 segundos; outro sai e continua ligado; 3 segundos desligam
 expect esc_on 0
 press SEL
 wait 60
 expect esc_on 1
+expect menu 2
 wait 2000
 release SEL
 wait 100
+expect menu 2
+expect esc_on 1
+echo CHORD na mesma tela: liga o acorde sem sair; de novo, sai
+tap ENV
+wait 60
+expect menu 2
+expect ac_on 1
+tap ENV
+wait 60
 expect menu 0
+expect ac_on 1
 expect esc_on 1
 press SEL
 wait 2000
+expect menu 2
+expect esc_on 1
 release SEL
 wait 100
+tap SEL
+wait 60
+expect menu 0
+expect esc_on 1
+press SEL
+wait 3200
 expect menu 0
 expect esc_on 0
+expect ac_on 1
+release SEL
+wait 100
+expect esc_on 0
+expect menu 0
+echo segurar com a tela aberta: sai na hora e desliga aos 3 segundos
+tap ENV
+wait 60
+expect menu 2
+press ENV
+wait 60
+expect menu 0
+expect ac_on 1
+wait 3200
+release ENV
+wait 60
+expect menu 0
+expect ac_on 0
+echo SCALE + SC com a tela aberta: escolhe a tonica e sai
+tap SEL
+wait 60
+expect menu 2
+press SEL
+wait 60
+keybed 26 down 100
+wait 60
+keybed 26 up
+wait 60
+release SEL
+wait 60
+expect esc_on 1
+expect esc_t 2
+expect menu 0
+echo um pad de timbre tira da tela e troca o timbre; a escala continua
+tap SEL
+wait 60
+expect menu 2
+tappad 1
+wait 100
+expect menu 0
+expect main 1
+expect esc_on 1
+

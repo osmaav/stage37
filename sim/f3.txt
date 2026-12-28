@@ -1,6 +1,8 @@
 # FM-1 na 1.2: escala, acorde, arpejador e repetir notas nas notas que chegam pela entrada MIDI
 wait 500
 tap REC
+wait 40
+tap REC
 wait 100
 expect ac_on 1
 shot f3_0.png
@@ -8,15 +10,18 @@ midi TRS 90 3C 64
 wait 200
 expect voices 3
 midi TRS 80 3C 00
-tap REC
+press REC
+wait 3200
+release REC
 wait 100
 expect ac_on 0
 wait 2500
 expect voices 0
 press REC
-wait 1200
+wait 100
 shot f3_1.png
-wait 2100
+wait 1200
+shot f3_1b.png
 release REC
 wait 100
 expect menu 2
@@ -31,7 +36,9 @@ tap REC
 wait 100
 expect menu 0
 expect ac_on 1
-tap REC
+press REC
+wait 3200
+release REC
 wait 2500
 expect ac_on 0
 expect voices 0
@@ -48,13 +55,13 @@ wait 100
 expect esc_t 2
 expect voices 0
 shot f3_3.png
-tap PLAY
+press PLAY
+wait 3200
+release PLAY
 wait 100
 expect esc_on 0
 # arpejador
-press ARP
-wait 3300
-release ARP
+tap ARP
 wait 100
 expect menu 3
 shot f3_4.png
@@ -104,6 +111,8 @@ expect arp_teclas 0
 expect voices 0
 # repetir notas desliga o arpejador
 tap SEQ
+wait 40
+tap SEQ
 wait 100
 expect nr_on 1
 expect ar_on 0
@@ -115,15 +124,15 @@ midi TRS 80 3C 00
 midi TRS 80 40 00
 wait 200
 expect arp_teclas 0
-press SEQ
-wait 3300
-release SEQ
+tap SEQ
 wait 100
 expect menu 4
 shot f3_7.png
 tap SEQ
 wait 100
-tap SEQ
+press SEQ
+wait 3200
+release SEQ
 wait 100
 expect nr_on 0
 # canal MIDI: so o 2

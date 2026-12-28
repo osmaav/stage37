@@ -1,0 +1,35 @@
+# gravacoes de 6 e de 8 bits (fmt 5 e 4) lidas com 8 vizinhas: a onda pura sai pura (app/tools/fino_teste.py confere os wav)
+wait 500
+tap SEQ
+wait 400
+tap PLAY
+wait 500
+expect som_st 4
+tap SEQ
+wait 100
+wav fino6.wav
+keybed 7 down 100
+wait 1500
+expect som_vivas 1
+keybed 7 up
+wait 800
+wavstop
+expect som_vivas 0
+expect som_faltas 0
+tap SEQ
+wait 800
+tap RIGHT
+tap PLAY
+wait 500
+expect som_st 4
+tap SEQ
+wait 100
+wav fino8.wav
+keybed 7 down 100
+wait 1500
+expect som_vivas 1
+keybed 7 up
+wait 800
+wavstop
+expect som_vivas 0
+expect som_faltas 0

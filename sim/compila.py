@@ -28,7 +28,8 @@ BLE_NOVO = "--ble" in sys.argv
 if BLE_NOVO:
     sys.argv.remove("--ble")
 # no SMK-37 a versao completa ja nao cabe nos 96 KB: o mesmo mapa de 108 KB que ele usa com Bluetooth
-MAPA_NOVO = "--fm1" not in sys.argv
+# e no FM-1 com o pendrive
+MAPA_NOVO = "--fm1" not in sys.argv or "--pendrive" in sys.argv
 NOVA = RAIZ / "app" / "radio" / "fm1-base"           # (copia de ref/fm1-base-smksynth: app/radio/fm1-base/ORIGEM.md)
 def ble_unidade():
     import shutil
@@ -78,7 +79,7 @@ def tc_pen(tool, *args):
     if PENDRIVE and tool in ("cc", "pi32v2/bin/clang") and any(str(x).replace("\\", "/").endswith("device/unity.c") for x in args):
         a = list(args)
         i = next(k for k, x in enumerate(a) if str(x).startswith("-I"))
-        a[i:i] = ["-DFELUCCA_USB_HOST=1", "-DFELUCCA_USB_HOST_MSC=1", "-DFELUCCA_USB_HOST_MIDI=0", "-DFELUCCA_USB_HOST_RAW=0", "-DSTAGE_PENDRIVE=1",
+        a[i:i] = ["-DFELUCCA_USB_HOST=1", "-DFELUCCA_USB_HOST_MSC=1", "-DFELUCCA_USB_HOST_MIDI=1", "-DFELUCCA_USB_HOST_RAW=0", "-DSTAGE_PENDRIVE=1",
                   "-Iapp/usbnovo"]
         if MEDE:
             a[i:i] = ["-DSTAGE_PEN_MEDE=1"]
@@ -91,6 +92,18 @@ if BLE_NOVO:
     build.CFLAGS = build.CFLAGS + ["-DSTAGE_BLE=1"]
 if "mke" not in sys.argv and "--fm1" not in sys.argv:   # no Pro e no Elite, os botoes do que ficou de fora avisam (app.c)
     build.CFLAGS = build.CFLAGS + ([] if BLE_NOVO else ["-DSTAGE_SEM_BT=1"]) + ([] if PENDRIVE else ["-DSTAGE_SEM_PEN=1"])
+if (PENDRIVE or BLE_NOVO) and "--fm1" not in sys.argv:  # dois teclados com dois timbres cada: o outro na porta USB ou sem fio (palco.h)
+    build.CFLAGS = build.CFLAGS + ["-DPK_NP=4"]
+if BLE_NOVO and PENDRIVE and not {"--fm1", "--sem-rhodes", "--sem-orgao"} & set(sys.argv):   # tudo junto: as duas areas de memoria no limite (palco.c)
+    build.CFLAGS = build.CFLAGS + ["-DSTAGE_TROCA_RAM=1"]
+if PENDRIVE and "--fm1" not in sys.argv:       # o timbre que toca do pendrive (palco.h, TEM_PENT)
+    build.CFLAGS = build.CFLAGS + ["-DSTAGE_PENT=1"]
+if "--dois" in sys.argv:                                 # so para medir no emulador: os dois teclados ligados desde o comeco
+    sys.argv.remove("--dois")
+    build.CFLAGS = build.CFLAGS + ["-DSTAGE_TESTE_DOIS=1"]
+if "--radio-emu" in sys.argv:                            # so para o emulador: liga o radio sem conferir as tensoes. NUNCA num teclado
+    sys.argv.remove("--radio-emu")
+    build.CFLAGS = build.CFLAGS + ["-DSTAGE_TESTE_RADIO=1"]
 build.use_docker = lambda: False
 build.toolchain = lambda: TC
 _gen = build.generate

@@ -1,0 +1,165 @@
+# dois teclados, dois timbres cada (PALCO_TECLADO=0-9000): pads de cima para as teclas daqui, os de baixo para o teclado USB
+wait 200
+echo antes: o layer daqui (o pad de baixo)
+tappad 10
+wait 60
+expect layer 2
+tap SEQ
+wait 200
+expect tecl_usb 1
+expect dois 1
+expect lado 0
+shot t43_1.png
+tap SEQ
+wait 200
+shot t43_2.png
+echo cada teclado so toca os seus: aqui PIANO + MOOG BASS, la PIANO sozinho
+keybed 10 down 100
+wait 60
+expect notas0 1
+expect notas1 1
+expect notas2 0
+midi USB 90 40 64
+wait 60
+expect notas2 1
+expect notas3 0
+keybed 10 up
+wait 60
+expect notas0 0
+expect notas1 0
+expect notas2 1
+midi USB 80 40 00
+wait 60
+expect notas2 0
+echo pad de baixo: o timbre de la; dois juntos: o layer de la. Nada muda aqui
+tappad 11
+wait 60
+expect lado 1
+expect main 3
+expect layer 255
+expect u0 0
+expect u1 2
+pad 11 down
+wait 80
+tappad 14
+wait 60
+pad 11 up
+wait 80
+expect main 3
+expect layer 6
+shot t43_3.png
+midi USB 90 40 64
+wait 60
+expect notas2 1
+expect notas3 1
+expect notas0 0
+midi USB 80 40 00
+wait 60
+echo um toque no pad do proprio timbre: so ele
+tappad 11
+wait 60
+expect layer 255
+expect main 3
+echo a oitava e dos daqui ou dos de la, conforme a tela
+tap OCT+
+wait 60
+expect moct 1
+tap LEFT
+wait 60
+expect lado 0
+expect moct 0
+expect main 0
+expect layer 2
+tap RIGHT
+wait 60
+expect lado 1
+expect moct 1
+tap OCT-
+echo o layer daqui, com dois pads de cima
+pad 1 down
+wait 80
+tappad 3
+wait 60
+pad 1 up
+wait 80
+expect lado 0
+expect main 1
+expect layer 3
+expect u0 3
+shot t43_4.png
+echo o orgao e um motor so: nao fica nos dois
+tappad 13
+wait 60
+expect main 5
+expect lado 1
+tappad 5
+wait 60
+expect lado 0
+expect main 1
+echo os quatro volumes nos faders
+fader 0 100
+wait 60
+fader 3 60
+wait 60
+fader 2 127
+wait 60
+expect u2 100
+expect u3 47
+shot t43_5.png
+echo cada teclado com o seu pedal: o de la nao segura as notas daqui
+tappad 11
+wait 60
+midi USB B0 40 7F
+midi USB 90 40 64
+keybed 10 down 100
+wait 60
+keybed 10 up
+midi USB 80 40 00
+wait 60
+expect notas0 0
+expect notas2 1
+midi USB B0 40 00
+wait 60
+expect notas2 0
+echo JUNTOS e SEPARADOS na tela, com nota segura: nada fica preso
+midi USB 90 40 64
+wait 60
+tap SEQ
+wait 100
+tap RIGHT
+wait 100
+expect junto 1
+expect dois 0
+expect lado 0
+shot t43_6.png
+midi USB 80 40 00
+wait 60
+expect notas2 0
+midi USB 90 40 64
+wait 60
+expect notas0 1
+expect notas1 1
+tap RIGHT
+wait 100
+expect dois 1
+midi USB 80 40 00
+wait 60
+expect notas0 0
+expect notas1 0
+expect u0 3
+tap SEQ
+wait 60
+echo o teclado sai com nota presa e a tela nele: tudo daqui volta como estava
+tap RIGHT
+wait 60
+expect lado 1
+midi USB 90 40 64
+wait 6000
+expect tecl_usb 0
+expect dois 0
+expect lado 0
+expect main 1
+expect layer 3
+expect notas2 0
+wait 4000
+expect voices 0

@@ -1,0 +1,158 @@
+# a tela FX em quatro partes
+master 3600
+wait 300
+tap FX
+wait 100
+expect fz 1
+expect fzp 0
+shot f1.png
+turn K1 5
+wait 60
+expect tone 60
+turn K4 -5
+wait 60
+expect lmain 75
+tap RIGHT
+wait 60
+expect fzp 1
+shot f2.png
+turn K1 1
+wait 60
+shot f3.png
+tap RIGHT
+wait 60
+turn K1 3
+turn K2 -4
+wait 60
+expect eq0 3
+expect eq1 -4
+shot f4.png
+tap RIGHT
+wait 60
+expect fzp 0
+tappad 2
+wait 200
+expect main 2
+shot f5.png
+expect zq1 >0
+turn K2 10
+wait 60
+shot f6.png
+tap RIGHT
+wait 60
+shot f7.png
+tap LEFT
+wait 60
+tappad 5
+wait 200
+shot f8.png
+turn K4 -3
+wait 100
+shot f9.png
+tap RIGHT
+tap RIGHT
+wait 100
+shot f10.png
+turn K2 1
+wait 60
+expect zq1 >0
+echo guarda no pad 6 (segurar 3 s) e volta depois de trocar
+pad 5 down
+wait 3400
+pad 5 up
+wait 200
+tappad 0
+wait 200
+tappad 5
+wait 200
+tap FX
+wait 100
+expect fz 0
+shot f11.png
+echo segurar o FX: panico, e a tela nao abre
+press FX
+wait 1200
+expect panico 1
+release FX
+wait 100
+expect fz 0
+shot f12.png
+tap FX
+wait 100
+tap GLO
+wait 200
+shot f13.png
+tap GLO
+wait 200
+expect fz 1
+shot f14.png
+tap FX
+wait 5000
+reboot
+wait 500
+tappad 5
+wait 200
+expect main 5
+
+echo toques curtos em varios instantes: nunca contam como segurar
+press FX
+wait 20
+expect panico 0
+release FX
+wait 41
+press FX
+wait 21
+expect panico 0
+release FX
+wait 42
+press FX
+wait 22
+expect panico 0
+release FX
+wait 43
+press FX
+wait 23
+expect panico 0
+release FX
+wait 44
+press FX
+wait 24
+expect panico 0
+release FX
+wait 45
+press FX
+wait 25
+expect panico 0
+release FX
+wait 46
+press FX
+wait 26
+expect panico 0
+release FX
+wait 47
+press FX
+wait 27
+expect panico 0
+release FX
+wait 48
+press FX
+wait 28
+expect panico 0
+release FX
+wait 49
+press FX
+wait 29
+expect panico 0
+release FX
+wait 50
+press FX
+wait 30
+expect panico 0
+release FX
+wait 51
+press FX
+wait 31
+expect panico 0
+release FX
+wait 52
+expect fz 0

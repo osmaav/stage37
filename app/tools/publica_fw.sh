@@ -3,7 +3,7 @@
 # carregador de atualizacao e os 3 arquivos do SDK AC79 (Apache-2.0) que todo pacote leva
 set -e
 cd "$(dirname "$0")/../.."
-[ -f local.env ] && . ./local.env                 # opcional: STAGE37_SITE=pasta do site (padrao: docs)
+[ -z "$STAGE37_SITE" ] && [ -f local.env ] && . ./local.env   # opcional: STAGE37_SITE=pasta do site (padrao: docs)
 S="${STAGE37_SITE:-docs}/fw"
 mkdir -p "$S"
 cp app/build/variantes/completo.bin app/build/variantes/sem-rhodes.bin app/build/variantes/sem-orgao.bin app/build/variantes/basico.bin app/build/variantes/ota.bin "$S/"
@@ -13,16 +13,6 @@ for m in elite mke fm1; do
     mkdir -p "$S/$m"
     cp app/build/variantes/$m/completo.bin app/build/variantes/$m/sem-rhodes.bin app/build/variantes/$m/sem-orgao.bin app/build/variantes/$m/basico.bin app/build/variantes/$m/ota.bin "$S/$m/"
 done
-# o Pro e o Elite sem o Bluetooth, sem o pendrive ou sem os dois (app/tools/variantes.sh): o site oferece quando os timbres nao cabem
-for d in "" elite/; do
-    for o in sem-bt sem-pen sem-os-dois; do
-        mkdir -p "$S/$d$o"
-        for v in completo sem-rhodes sem-orgao basico; do cp "app/build/variantes/$d$o/$v.bin" "$S/$d$o/"; done
-    done
-done
-# o FM-1 sem o Bluetooth
-mkdir -p "$S/fm1/sem-bt"
-for v in completo sem-rhodes sem-orgao basico; do cp "app/build/variantes/fm1/sem-bt/$v.bin" "$S/fm1/sem-bt/"; done
 cp toolchain/ac79-sdk/cpu/wl82/tools/uboot.boot toolchain/ac79-sdk/cpu/wl82/tools/cfg_tool.bin toolchain/ac79-sdk/cpu/wl82/tools/cfg/eq_cfg_hw.bin "$S/"
 cp base/LICENSES/Apache-2.0.txt "$S/LICENSE-Apache-2.0.txt"
 ls -laR "$S"

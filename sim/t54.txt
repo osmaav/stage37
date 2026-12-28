@@ -1,0 +1,69 @@
+# os arquivos com defeito nao ficam no pad, o PATCH fecha e a volta reabre, e a tela fechada segue com a porta ligada
+wait 500
+tap SEQ
+wait 400
+tap PLAY
+wait 500
+expect som_pad 0
+# no pad 3 um arquivo com defeito: avisa, o pad nao o guarda, e o do pad 1 volta quando ele e escolhido
+tappad 2
+wait 200
+tap RIGHT
+tap RIGHT
+tap PLAY
+wait 400
+expect som_st 0
+tappad 0
+wait 500
+expect som_st 4
+expect som 0
+tappad 2
+wait 400
+expect som_pad 0
+# cortado: o mesmo
+tap RIGHT
+tap RIGHT
+tap RIGHT
+tap PLAY
+wait 600
+expect som_st 0
+tappad 1
+tappad 0
+wait 500
+expect som 0
+expect som_st 4
+# ao escolher para o pad 1 outro que tem defeito, ele perde o que tinha
+tap SEQ
+wait 100
+# PATCH: tudo fecha; de volta, SEQ abre o timbre do pad de novo
+tap HOME
+wait 300
+expect som_st 0
+expect pen_est 0
+tap HOME
+wait 300
+expect som_st 0
+tap SEQ
+wait 600
+expect som_st 4
+expect som_pad 0
+tap SEQ
+wait 12000
+# mais de 10 s num pad sem timbre do pendrive: a porta continua ligada, e voltar abre na hora
+expect pen_est 7
+tappad 1
+wait 12000
+expect som_pad 0
+keybed 0 down 100
+wait 100
+expect notas0 1
+expect som_vivas 0
+keybed 0 up
+wait 300
+tappad 0
+wait 300
+keybed 0 down 100
+wait 200
+expect som_vivas 1
+expect som_faltas 0
+keybed 0 up

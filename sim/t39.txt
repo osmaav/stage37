@@ -1,0 +1,94 @@
+# samples nos pads 13 a 16 (banco 2): rodar com PALCO_BANCO=banco de app/tools/banco_teste_samples.js
+master 3600
+wait 300
+expect main 0
+echo no banco 1 os pads sao so timbres
+tappad 4
+wait 60
+expect main 4
+expect sp_on 0
+tappad 0
+wait 60
+expect main 0
+press KNOB_BANK
+press FADER_BANK
+wait 60
+release KNOB_BANK
+release FADER_BANK
+wait 60
+expect tbank 1
+shot sp1.png
+leds
+echo o pad toca o sample e o timbre das teclas continua o mesmo
+keybed 12 down 100
+wait 300
+expect voices 1
+pad 4 down
+wait 30
+expect sp_on 4096
+expect main 0
+expect voices 1
+leds
+pad 4 up
+wait 300
+expect sp_on 4096
+expect voices 1
+echo o de baixo para
+tappad 12
+wait 120
+expect sp_on 0
+expect voices 1
+expect layer 255
+echo quatro juntos
+tappad 4
+tappad 5
+tappad 6
+wait 20
+expect sp_on 28672
+echo o rise: bater de novo para
+tappad 6
+wait 100
+expect sp_on 12288
+echo o clap esta no modo enquanto segura
+pad 7 down
+wait 40
+expect sp_on 45056
+pad 7 up
+wait 80
+expect sp_on 12288
+echo um timbre do banco 2 continua trocando
+tappad 1
+wait 60
+expect main 9
+keybed 12 up
+echo FX para tudo
+tap FX
+wait 60
+press FX
+wait 1200
+release FX
+wait 200
+expect sp_on 0
+tap FX
+wait 100
+echo segurar o pad e girar: K1 volume, K2 reverb
+expect sp_vol 90
+expect sp_rev 15
+expect tone 50
+pad 4 down
+wait 700
+turn K1 -5
+wait 60
+turn K2 5
+wait 60
+shot sp2.png
+pad 4 up
+wait 60
+expect sp_vol 80
+expect sp_rev 25
+expect tone 50
+wait 4500
+reboot
+wait 300
+expect sp_vol 80
+expect sp_rev 25

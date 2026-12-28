@@ -1,0 +1,84 @@
+# presets do controlador (PALCO_BANCO=sim/b_pres.plb)
+master 3600
+wait 300
+tap HOME
+wait 200
+expect ctrl 1
+expect cpre 0
+expect cknob0 20
+shot p1.png
+echo muda a oitava e o canal dos knobs neste preset
+tap OCT+
+wait 100
+expect octave 1
+tap GLO
+wait 100
+turn K3 4
+wait 100
+tap GLO
+wait 200
+expect ch_knob 5
+tap RIGHT
+wait 200
+expect cpre 1
+expect cknob0 21
+expect octave 0
+expect ch_knob 1
+expect ch_fader 4
+shot p2.png
+out
+turn K1 3
+wait 60
+expect_out USB B0 15 46
+tap RIGHT
+wait 200
+expect cpre 2
+expect cknob0 22
+expect ch_fader 6
+shot p3.png
+tap RIGHT
+wait 200
+expect cpre 0
+expect octave 1
+expect ch_knob 5
+echo fica guardado ao desligar
+wait 4500
+reboot
+wait 500
+expect ctrl 1
+expect cpre 0
+expect octave 1
+expect ch_knob 5
+tap RIGHT
+wait 200
+tap LEFT
+wait 200
+expect ch_knob 5
+echo as duas setas 3 s: como no site
+press LEFT
+press RIGHT
+wait 3300
+release LEFT
+release RIGHT
+wait 200
+expect cpre 0
+expect octave 0
+expect ch_knob 1
+shot p4.png
+echo instalou um banco com um preset so
+expect tira_banco 1
+tap RIGHT
+wait 4500
+reboot
+wait 500
+expect cpre 0
+expect cknob0 74
+tap RIGHT
+wait 100
+expect cpre 0
+shot p5.png
+tap HOME
+wait 200
+tap FX
+wait 100
+expect fz 1

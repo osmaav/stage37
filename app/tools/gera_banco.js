@@ -5,8 +5,8 @@ const R = path.resolve(__dirname, '../..'), SITE = process.argv[2];
 const B = require(path.join(SITE, 'banco.js'));
 const piano = new Uint8Array(fs.readFileSync(path.join(R, 'sim/piano.bin')));
 const jsv = (f) => JSON.parse(fs.readFileSync(path.join(SITE, f), 'utf8').replace(/^window\.[A-Z_]+=/, '').replace(/;\s*$/, ''));
-const leve = fs.existsSync(path.join(R, 'sim/piano_leve.bin')) ? new Uint8Array(fs.readFileSync(path.join(R, 'sim/piano_leve.bin'))) : null;
-const lib = B.library(piano, fs.existsSync(path.join(SITE, 'fmini.js')) ? jsv('fmini.js') : null, leve);
+const compacto = fs.existsSync(path.join(R, 'sim/piano_compacto.bin')) ? new Uint8Array(fs.readFileSync(path.join(R, 'sim/piano_compacto.bin'))) : null;
+const lib = B.library(piano, fs.existsSync(path.join(SITE, 'fmini.js')) ? jsv('fmini.js') : null, compacto);
 if (fs.existsSync(path.join(SITE, 'extras.js')))
   for (const e of JSON.parse(fs.readFileSync(path.join(SITE, 'extras.js'), 'utf8').replace(/^window\.PALCO_EXTRAS=/, '').replace(/;\s*$/, '')))
     lib.push({ id: e.name, cat: e.cat, name: e.name, sub: e.sub, type: B.T.SAMPLE, icon: e.icon, fx: e.fx, data: new Uint8Array(Buffer.from(e.b64, 'base64')) });
@@ -19,6 +19,6 @@ if (!process.argv[3]) {
   fs.mkdirSync(path.join(R, 'app/build/gen'), { recursive: true });
   fs.writeFileSync(path.join(R, 'app/build/gen/banco_padrao.h'), h + '};\n');
   fs.writeFileSync(path.join(SITE, 'piano.js'), 'window.PIANO_B64="' + Buffer.from(piano).toString('base64') + '";\n');
-  if (leve) fs.writeFileSync(path.join(SITE, 'piano_leve.js'), 'window.PIANO_LEVE_B64="' + Buffer.from(leve).toString('base64') + '";\n');
+  if (compacto) fs.writeFileSync(path.join(SITE, 'piano_compacto.js'), 'window.PIANO_COMPACTO_B64="' + Buffer.from(compacto).toString('base64') + '";\n');
 }
 console.log('banco', bank.length, 'bytes:', pick.map((t) => t ? t.name : '-').join(' | '));

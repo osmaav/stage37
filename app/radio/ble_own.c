@@ -12,17 +12,13 @@
  * No FM-1 (STAGE_MODULO) e o contrario: ele e o modulo de som e recebe as notas. Um celular ou computador se conecta nele,
  * ou ele procura um teclado com Bluetooth MIDI e se conecta (um dos dois por vez). O som fica mudo no primeiro segundo
  * do radio (stage_ble_mudo): a calibracao puxa corrente e o que se le da flash nessa hora pode vir errado (radio.c). */
-#if defined(BOARD_SMK37) && BOARD_SMK37
-#define STAGE_MODULO 0
-#else
-#define STAGE_MODULO 1
-#endif
+#define STAGE_MODULO 1                           /* recebe notas e procura teclados: o FM-1 sempre, o SMK-37 no modo dos timbres */
 #define FM1B_BLE 1
 #define FM1B_BLE_OWN 1
 #define FM1B_WIFI 0
 #define SHIM_WIFI 0
 #define BLE_DIAG 0
-#if STAGE_MODULO
+#if !(defined(BOARD_SMK37) && BOARD_SMK37)
 #define FM1B_BLE_CENTRAL 1
 #ifndef BLE_CENTRAL
 #define BLE_CENTRAL 1                            /* com pareamento (ha teclado que so fala depois de parear); 3: sem */
@@ -30,9 +26,17 @@
 #define BLE_DEVICE_NAME "Stage 37 FM-1"
 #else
 #define PLAT_SMK37 1
+#define FM1B_BLE_CENTRAL 1                       /* nos timbres, um teclado sem fio (app.c) */
+#ifndef BLE_CENTRAL
+#define BLE_CENTRAL 1
+#endif
 #define BLE_DEVICE_NAME "Stage 37"
 #endif
 #define BLE_NAME_HEX 0
+/* a marca que o firmware de fabrica do SMK-37 e do FM-1 poe no anuncio (dados do fabricante, 0xFF: "sinco"), lida no
+ * V016 do Pro e do Elite no emulador. A chave USB do adaptador MS1 da M-VAVE se conecta sozinha aos aparelhos da marca
+ * e ignora os outros: sem isto ela nao via o Stage 37 */
+#define BLE_ADV_EXTRA {6, 0xFF, 's', 'i', 'n', 'c', 'o'}
 /* cada mensagem com o seu byte de status: sem isto a pilha omite o repetido quando varias vao no mesmo pacote (um acorde).
  * O padrao permite, mas o Android entrega os bytes como chegam e ha aplicativo que nao entende e embaralha as notas */
 #define BLE_MIDI_RUNNING_STATUS 0
@@ -105,6 +109,9 @@ static void sb_energia(void)
     }
     fm1_power_stock();
     sb_trilhos = fm1_vdc14() == 7 && fm1_sysvdd() == 15 && fm1_clock_is_stock();
+#ifdef STAGE_TESTE_RADIO
+    sb_trilhos = 1;                          /* so no emulador, que nao imita as tensoes (compila.py --radio-emu) */
+#endif
     plat_unlock(s);
 }
 

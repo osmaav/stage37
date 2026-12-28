@@ -128,6 +128,7 @@ uint64_t plat_keybed(void) { return hsmk_bed; }
 int plat_keybed_vel(int k) { return k >= 0 && k < SMK_NKEYBED ? hsmk_bed_vel[k] : 0; }
 int plat_pedal_raw(void) { return hsmk_pedal; }
 int plat_battery_raw(void) { return hsmk_batt; }
+int plat_analog_raw(int i) { return i < 4 ? (hsmk_fad[i] < 0 ? 0 : hsmk_fad[i] * 8) : i < 6 ? 535 : 0; }
 uint64_t plat_keybed_hits(void)
 {
     uint64_t h = hsmk_bed_hit;
@@ -928,6 +929,10 @@ static int hsmk_cmd(const char *cmd, const char *a, const char *b, const char *c
         i = atoi(a);
         if (i < 0 || i > 3)
             return 0;
+        if (!strcmp(b, "off"))                   /* (not reported: the pedal has just moved) */
+            return hsmk_fad[i] = -1, 1;
+        if (b[0] == '=')                         /* (and back, where it now reads) */
+            return hsmk_fad[i] = atoi(b + 1), 1;
         if (hsmk_fad[i] < 0)                     /* (the device's first readings: where it rests) */
             hsmk_fad[i] = atoi(b) ? 0 : 1, run_ms(20);
         hsmk_fad[i] = atoi(b) < 0 ? 0 : atoi(b) > 127 ? 127 : atoi(b);

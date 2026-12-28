@@ -1,0 +1,20 @@
+# o pendrive no SMK-37 (PALCO_PEN=pasta com 4 .wav): segue como antes do teclado USB
+wait 200
+tap SEQ
+wait 200
+expect pen 1
+expect pen_n 4
+expect tecl_usb 0
+shot t42_1.png
+tap PLAY
+wait 500
+expect pen_toca 0
+tap SEQ
+wait 200
+expect pen 0
+wait 1500
+expect pen_toca 0
+tap PLAY
+wait 300
+expect pen_toca -1
+expect pen_est 0

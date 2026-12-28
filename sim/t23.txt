@@ -24,3 +24,16 @@ expect medetem 0
 tap KNOB_BANK
 wait 100
 expect edit 1
+# com musica tocando, KNOB BANK para a musica e mede
+tap KNOB_BANK
+wait 100
+tap SEQ
+wait 400
+shot rodape.png
+tap PLAY
+wait 300
+expect pen_toca 0
+tap KNOB_BANK
+wait 300
+expect pen_toca -1
+expect mede 1

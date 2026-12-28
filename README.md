@@ -1,6 +1,6 @@
 # Stage 37
 
-*In English:* Stage 37 is a free, open-source (GPL-3.0) stage-keyboard firmware for the **M-VAVE SMK-37 Pro** (also built for the SMK-37 Elite and the MKE-P37, the same keyboard under other names; those two builds are new and still being tested on real devices): up to 16 sounds on the top pads, in two banks (acoustic piano, DX piano, electric piano, organ with Leslie, strings, pads, synth leads), a second sound layered from the bottom pads, and scale, chord, arpeggiator and note repeat, and a MIDI controller mode on the PATCH button. There is also a version for the **M-VAVE FM-1**, new and still being tested, that turns it into a sound module: 16 sounds on the white keys, played from another keyboard over MIDI IN, USB or Bluetooth MIDI. You choose the sounds and install over USB on the project page, https://williamteclado.github.io/stage37/ (in Portuguese). Unofficial, not affiliated with M-VAVE.
+*In English:* Stage 37 is a free, open-source (GPL-3.0) stage-keyboard firmware for the **M-VAVE SMK-37 Pro** (also built for the SMK-37 Elite and the MKE-P37, the same keyboard under other names; those two builds are new and still being tested on real devices): up to 16 sounds on the top pads, in two banks (acoustic piano, DX piano, electric piano, organ with Leslie, strings, pads, synth leads), a second sound layered from the bottom pads, and scale, chord, arpeggiator and note repeat, and a MIDI controller mode on the PATCH button. There is also a version for the **M-VAVE FM-1**, new and still being tested, that turns it into a sound module: 16 sounds on the white keys, played from another keyboard over MIDI IN, USB or Bluetooth MIDI. The site currently installs **1.3.0 beta 7, a test version**; 1.2.2 is the last stable release. You choose the sounds and install over USB on the project page, https://williamteclado.github.io/stage37/ (in Portuguese and English). Unofficial, not affiliated with M-VAVE.
 
 ---
 
@@ -26,8 +26,22 @@ nova e ainda está em teste.
 - Cada tecla branca é um timbre: são 16 lugares, 8 já vêm prontos. Duas teclas juntas ligam o layer.
 - Bluetooth: segurar a primeira tecla preta por 1 segundo procura os aparelhos de Bluetooth MIDI ligados por perto e mostra a lista na tela. O FM-1 também aceita a conexão de um celular ou computador.
 - Arpejador, repetição de notas, escala, acorde, equalizador e Program Change de 1 a 16.
-- Se os timbres não couberem, o site oferece instalar sem o Bluetooth e ganhar 33 KB.
 - A primeira instalação sai do firmware original V15 ou V16 da M-VAVE. O modo controlador e o pendrive são só do SMK-37.
+
+## Versão 1.3.0 beta 7, em teste
+
+É a versão que o site instala agora. Pode ter defeito: não use no show nem no culto. A última estável é a 1.2.2, na aba Versões antigas do site e em Releases.
+
+- Segundo teclado ligado no SMK-37, por USB ou Bluetooth, com timbre próprio (SMK-37 Pro e Elite).
+- Timbres grandes tocando direto do pendrive, e cada pad lembra o seu.
+- Samples nos pads: um kit de worship nos pads de cima do banco 2 e bateria nos de baixo. Dá para trocar por áudios seus.
+- Botão FX com filtro, efeitos, reverb e shimmer em quatro telas.
+- Até 8 presets no modo controlador, trocados pelas setas.
+- ARP, NOTE REPEAT, SCALE e CHORD: um clique liga e abre os ajustes, segurar 3 segundos desliga.
+- Bluetooth: o anúncio agora traz o mesmo campo de fabricante do firmware original, para o adaptador MS1 da M-VAVE encontrar o teclado. Falta testar com o adaptador de verdade.
+- PNO COMPACT, HONKY-TONK, GRAND e UPRIGHT 2 na biblioteca, e um editor de timbres no site.
+- O firmware vai sempre completo. As versões sem Bluetooth ou sem o pendrive saíram.
+- No FM-1 e no MKE-P37 a 1.3 ainda não rodou em aparelho de verdade.
 
 ## Versão 1.2.2
 

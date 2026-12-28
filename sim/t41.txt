@@ -1,0 +1,17 @@
+# PALCO_TECLADO=0-60000: SEQ PLAY na tela desliga; PATCH (controlador) tambem devolve a porta
+wait 200
+tap SEQ
+wait 200
+expect tecl_usb 1
+tap PLAY
+wait 200
+expect pen 0
+expect pen_est 0
+expect tecl_usb 0
+tap SEQ
+wait 200
+expect tecl_usb 1
+tap HOME
+wait 200
+expect pen_est 0
+expect tecl_usb 0

@@ -146,6 +146,9 @@
   #smk .dp small { display:block; font-weight:600; font-size:9px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #smk .dp.tem { background:#a9dcbc; border-color:#86c9a0; color:#1d4a30; }
   #smk .dp.baixo.tem { background:#bfe3e6; border-color:#9dcfd4; color:#1e4a50; }
+  #smk .dp.smp { background:#e6d9b8; border-color:#cdbd92; color:#4d3f16; } #smk .dp.smp.baixo { opacity:.6; }
+  #samples canvas { width:100%; height:130px; display:block; margin:16px 0 8px; background:var(--fundo); border:1px solid var(--linha); border-radius:10px; cursor:ew-resize; touch-action:none; }
+  #sp_pads { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); } #sp_pads .catb { min-width:0; } @media (max-width:560px) { #sp_pads { gap:6px; } #sp_pads .catb { padding:8px 7px; } #sp_pads .catb b { font-size:13px; } #sp_pads .catb span { font-size:11px; } } #samples .linha { margin-top:12px; } #samples .edgr { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px; margin-top:18px; } #samples input[type=text] { padding:7px 8px; background:var(--carta); color:var(--branco); border:1px solid var(--linha); border-radius:7px; font:inherit; font-size:14px; } #samples input[type=checkbox] { width:auto; } #sp_pads { margin-bottom:16px; }
   #smk .dp.on { background:var(--verde); border-color:#fff; color:#03170a; box-shadow:0 0 14px var(--verde); }
   #smk .dp.baixo.on { background:#bffff0; box-shadow:0 0 14px #bffff0; color:#06302a; }
   #smk .faders { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
@@ -168,6 +171,17 @@
   #ctlpanel input { width:52px; }
   #ctlpanel .par { display:inline-flex; gap:5px; align-items:center; }
   #ctlpanel select.cor { color:#04120a; font-weight:700; width:86px; }
+  #editor[hidden], #ed_dentro[hidden], #sp_bat[hidden] { display:none; }
+  #ed_nota:empty { display:none; }
+  #ed_nome { width:150px; margin-left:8px; padding:8px 10px; border-radius:8px; border:1px solid var(--linha); background:var(--fundo); color:var(--branco); font:inherit; text-transform:uppercase; }
+  #ed_corpo { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:14px; margin-top:14px; }
+  .edcard { background:var(--fundo); border:1px solid var(--linha); border-radius:12px; padding:16px 18px; }
+  .edcard h4 { margin:0 0 10px; font-size:16px; color:var(--verde); }
+  .edc { display:block; margin:10px 0; font-size:14px; }
+  .edc > span { display:flex; justify-content:space-between; gap:8px; margin-bottom:4px; } .edc b { color:var(--branco); }
+  .edc input, .edc select { width:100%; box-sizing:border-box; }
+  .edc select { padding:7px 8px; background:var(--carta); color:var(--branco); border:1px solid var(--linha); border-radius:7px; font:inherit; font-size:14px; }
+  #ctl_pres { gap:8px; margin:10px 0; } #ctl_pres .mini.on { background:var(--verde); color:#04120a; border-color:var(--verde); } #ctl_pres .mini b { font-weight:800; }
   #ctl_bancos { gap:8px; margin:14px 0 10px; }
   #ctl_bancos .sub { margin-left:8px; }
   #bancos { margin:0 0 16px; } #bancos .linha { margin:0 0 8px; } #bancos p { margin:0; max-width:760px; }
@@ -270,7 +284,7 @@
   .espaco.falta p.tit { color:var(--alerta); }
   .espaco p.peq { color:var(--fraco); font-size:14px; margin:10px 0 0; }
   .espaco .linha { gap:10px; flex-wrap:wrap; }
-  .semaviso { color:var(--alerta); }
+  .faixabeta { background:#ffc93c; color:#111; padding:10px 16px; text-align:center; border-radius:10px; line-height:1.4; } .faixabeta a { color:#111; text-decoration:underline; }
   .cuidado { background:#33200a; border-left:4px solid var(--alerta); border-radius:10px; padding:16px 20px; color:#ffe9c4; margin:4px 0 22px; }
   .cuidado b { color:var(--alerta); }
   details.dobra { background:var(--carta); border:1px solid var(--linha); border-radius:16px; margin:14px 0; }
@@ -390,10 +404,11 @@
 </head>
 <body>
 <main>
+  <div class="faixabeta"><b>Versão 1.3.0 beta 7, de teste.</b> Pode ter defeito: não use no show nem no culto. A última estável é a 1.2.2, em <a href="#versoes">Versões antigas</a>.</div>
   <header class="topo">
-    <a class="logo" href="#inicio"><b>STAGE 37</b> <small>v1.2.2</small></a>
+    <a class="logo" href="#inicio"><b>STAGE 37</b> <small>1.3.0 beta 7</small></a>
     <div class="qual" role="group" aria-label="Qual é o seu aparelho?"><button type="button" data-ap="smk">SMK-37</button><button type="button" data-ap="fm1">FM-1</button></div>
-    <nav id="abas"><a href="#inicio">Início</a><a href="#instalar">Instalar</a><a href="#timbres">Timbres</a><a class="sosmk" href="#controlador">Controlador</a><a class="sosmk" href="#midisuite">Midi Suite</a><a class="sosmk" href="#pendrive">Pendrive</a><a href="#manual">Manual</a><a href="#feedback">Feedback</a><a href="#sobre">Sobre</a></nav>
+    <nav id="abas"><a href="#inicio">Início</a><a href="#instalar">Instalar</a><a href="#timbres">Timbres</a><a class="sosmk" href="#controlador">Controlador</a><a class="sosmk" href="#midisuite">Midi Suite</a><a class="sosmk" href="#pendrive">Pendrive</a><a href="#manual">Manual</a><a href="#feedback">Feedback</a><a href="#versoes">Versões antigas</a><a href="#sobre">Sobre</a></nav>
     <div class="som fica"><button class="forte" id="ligar">Conectar teclado</button><div class="status" id="status">Nenhum teclado conectado</div></div>
   </header>
 
@@ -408,11 +423,14 @@
       <p class="sosmk sub" style="margin-top:18px">A primeira instalação precisa do firmware original V016 da M-VAVE. A aba Instalar confere isso para você.</p><p class="sofm1 sub" style="margin-top:18px">A primeira instalação precisa do firmware original V15 ou V16 da M-VAVE. A aba Instalar confere isso para você.</p>
     </div>
     <div class="gchama"><div><b>Precisa de ajuda? Eu te mostro.</b><p class="sosmk">Instalar, atualizar, trocar os timbres, configurar o controlador: eu aponto onde clicar.</p><p class="sofm1">Instalar, trocar os timbres, resolver um problema: eu aponto onde clicar.</p></div><button class="forte">Começar</button></div>
+    <div class="gchama sosmk" data-g="b0"><div><b>Vai testar a beta 7?</b><p>Eu te levo em cada teste: outro teclado, filtros, timbres do pendrive e drum pads.</p></div><button class="forte">Quero testar</button></div>
+    <div class="linha sosmk" id="manualpdf" style="margin:-10px 0 30px"><a class="botao" href="manual/Stage37-1.3.0-beta7-manual-PT.pdf" download>Manual em português (PDF)</a><a class="botao" href="manual/Stage37-1.3.0-beta7-manual-EN.pdf" download>Manual em inglês (PDF)</a></div>
     <div class="sosmk atualiza">
-      <b>Já usa o Stage 37? Atualize para a 1.2.2</b>
-      <p>Se você montou os seus timbres neste mesmo celular ou computador, eles já estão aqui. É só conectar o teclado e enviar de novo: o que você salvou no teclado (volume, reverb, release e oitava de cada timbre) continua lá.</p>
+      <b>Já usa o Stage 37? Instale a beta 7 por cima</b>
+      <p>Se você montou os seus timbres neste mesmo celular ou computador, eles já estão aqui. O que você salvou no teclado (volume, reverb, release e oitava de cada timbre) continua lá.</p>
+      <p>A 1.3 tem um pouco menos de espaço para timbres que a 1.2.2. Se os seus não couberem, o site avisa e mostra o que trocar.</p>
       <p>Trocou de aparelho ou de navegador? Abra o seu arquivo .stage37 ou escolha os timbres de novo na aba Timbres. O site não consegue ler os timbres de dentro do teclado.</p>
-      <div class="linha"><button id="atuvai" class="forte">Atualizar com os meus timbres</button><button id="atuabre">Abrir meu arquivo .stage37</button></div>
+      <div class="linha"><button id="atuvai" class="forte">Instalar com estes timbres</button><button id="atuabre">Abrir meu arquivo .stage37</button></div>
       <p class="sub noteclado"></p>
     </div>
     <p class="olho">O que vem nele</p>
@@ -429,7 +447,7 @@
     <p class="sosmk olho">Veja funcionando</p>
     <div id="video" class="sosmk"></div>
     <p class="sosmk sub">Um passeio pelo painel inteiro, controle por controle, em 9 minutos.</p>
-    <p class="aviso">Firmware não oficial, sem ligação com a M-VAVE. As versões do SMK-37 Elite, do MKE-P37 e do FM-1 são novas e ainda estão em teste. Esta é a versão 1.2.2: em layer, as combinações mais pesadas (como órgão com piano) ainda podem dar pequenos estalos.</p>
+    <p class="aviso">Firmware não oficial, sem ligação com a M-VAVE. Esta é a versão 1.3.0 beta 7, de teste: ela ainda não rodou no FM-1 nem no MKE-P37 de verdade. Em layer, as combinações mais pesadas (como órgão com piano) ainda podem dar pequenos estalos.</p>
   </section>
 
   <div data-aba="timbres controlador">
@@ -479,6 +497,17 @@
     <label style="display:none">Layer para testar: <select id="camada"></select></label>
   </div>
   <div data-aba="timbres"><div id="espaco" class="espaco" hidden></div></div>
+  <div data-aba="timbres"><div id="editor" class="passo" hidden>
+    <div class="linha" style="justify-content:space-between"><h3 style="margin:0">Editor: <span id="ed_tit" translate="no"></span></h3><button id="ed_abre">Editar este timbre</button></div>
+    <div id="ed_dentro" hidden>
+      <p class="sub">Mexa e ouça na hora. A mudança vale para o timbre deste lugar; o da biblioteca fica como é. Para o teclado receber, envie de novo no fim da página.</p>
+      <div class="linha"><label class="sub">Nome na tela <input type="text" id="ed_nome" maxlength="11"></label>
+        <label class="sub"><input type="checkbox" id="ed_toca" checked> Tocar um acorde quando eu mexer</label></div>
+      <p class="sub" id="ed_nota"></p>
+      <div id="ed_corpo"></div>
+      <div class="linha" style="margin-top:16px"><button id="ed_guarda">Guardar na biblioteca</button><button id="ed_volta" class="mini">Voltar ao timbre original</button></div>
+    </div>
+  </div></div>
   <details class="dobra" data-aba="timbres" style="margin-top:20px">
     <summary class="fica">Como tocar e mexer neste teclado da tela</summary>
     <div class="dentro"><ul class="lista">
@@ -490,6 +519,14 @@
   <div id="ctlpanel">
     <div class="linha" style="justify-content:space-between"><h3>O que cada controle manda</h3><button class="mini" id="ctlpad">Voltar ao mapa inicial do site</button></div>
     <p class="sub">Clique em um pad, knob, fader ou nas rodas de pitch e modulation no desenho e ajuste aqui, como no Midi Suite. No teclado, o botão <b>PATCH</b> entra e sai deste modo; o som interno fica mudo e o teclado manda MIDI pelo USB e pelo MIDI OUT.</p>
+    <p class="rotulo">Presets</p>
+    <p class="sub">Monte até 8, um para cada teclado, módulo ou programa que você controla.</p>
+    <div class="linha" id="ctl_pres"></div>
+    <div class="linha" style="margin:12px 0 6px">
+      <input type="text" id="mapanome" placeholder="Nome do preset (ex.: XPS-10)" maxlength="40" style="flex:1; min-width:200px; padding:10px 14px; border-radius:9px; border:1px solid var(--linha); background:var(--fundo); color:var(--branco); font:inherit">
+      <button class="mini" id="ctl_copia">Copiar este</button><button class="mini" id="ctl_apaga">Apagar este</button>
+    </div>
+    <p class="sub">No teclado, as setas <b>&lt;</b> e <b>&gt;</b> trocam o preset no modo controlador e a tela mostra o nome (até 11 letras). Cada um guarda sozinho os canais e a oitava que você mudar por lá. As duas setas juntas por 3 segundos voltam o preset ao que você montou aqui.</p>
     <div class="linha" id="ctl_bancos"></div>
     <div class="ms">
       <div class="msq" id="ctl_ed"></div>
@@ -514,14 +551,13 @@
         <li><b>Custom:</b> manda a mensagem que você escrever em hexadecimal, até 16 bytes (por exemplo um SysEx: F0 7F 7F 06 02 F7).</li>
       </ul></div>
     </details>
-    <p class="rotulo">Seus mapas</p>
+    <p class="rotulo">Guardar no computador</p>
     <div class="linha" style="margin:0 0 10px">
-      <input type="text" id="mapanome" placeholder="Nome do mapa (ex.: XPS-10)" maxlength="40" style="flex:1; min-width:200px; padding:10px 14px; border-radius:9px; border:1px solid var(--linha); background:var(--fundo); color:var(--branco); font:inherit">
-      <button id="mapasalvar" class="forte">Salvar mapa</button>
-      <button id="mapaabrir">Abrir mapa</button>
+      <button id="mapasalvar" class="forte">Salvar este preset</button>
+      <button id="mapaabrir">Abrir em cima deste</button>
       <input type="file" id="f_mapa" style="display:none">
     </div>
-    <p class="sub">Salve um mapa para cada teclado, módulo ou programa que você controla. O mapa que estiver aqui na hora de instalar é o que vai para o teclado.</p>
+    <p class="sub">O arquivo leva só o preset que está na tela. Para guardar todos com os timbres, use <b>Salvar configuração</b> na aba Timbres.</p>
     <div class="linha" style="margin-top:26px"><button class="forte grande enviar">Enviar para o teclado</button><span class="sub noteclado"></span></div>
   </div>
   <div class="ctl" data-aba="timbres">
@@ -555,6 +591,7 @@
       <b>SoundFont (.sf2)</b>
       <p class="sub">O site encolhe o timbre para caber no teclado. Órgãos, pads, cordas e sintetizadores ficam bons.</p>
       <input type="file" id="f_sf2" accept=".sf2,.SF2">
+      <p class="sub"><a href="https://drive.google.com/drive/folders/1o4dq_DZgNuYoHNfDuKe5i7Mj4dvpbhy2" target="_blank" rel="noopener">Baixar SF2 gratuitos</a></p>
       <div id="sf2box">
         <input type="search" id="sf2busca" placeholder="Procurar timbre">
         <select id="sf2lista" size="7"></select>
@@ -563,7 +600,6 @@
         <input type="range" id="sf2kb" min="20" max="415" step="5" value="120" style="width:100%">
         <div class="barra mem"><i id="sf2uso"></i><i id="sf2novo"></i></div>
         <div class="sub" id="sf2mem"></div>
-        <div id="sf2espaco" class="espaco" hidden></div>
         <div class="sub" style="margin-top:10px">Fim do som ao soltar a tecla:</div>
         <div class="tam fim" id="sf2fim"><button data-t="0" class="on">Como no SF2</button><button data-t="0.06">Médio</button><button data-t="0.025">Curto</button></div>
         <div class="linha" style="margin-top:8px"><button id="sf2conv" class="forte">Converter</button><button id="sf2max">Usar todo o espaço livre</button></div>
@@ -577,6 +613,19 @@
       <div class="tam fim" id="aufim"><button data-t="0" class="on">Normal</button><button data-t="0.06">Médio</button><button data-t="0.025">Curto</button></div>
       <input type="file" id="f_au" accept="audio/*,.wav,.mp3,.flac,.ogg">
     </div>
+  </div>
+
+  <div class="sosmk">
+  <h2 id="samplestit">Samples nos pads</h2>
+  <p class="sub">Os pads 13 a 16 podem tocar um áudio seu: sub, rise, clap, bumbo, caixa, chimbal. São até 8 sons, 4 nos pads de cima e 4 nos de baixo. Eles soam por cima do que você está tocando e não mudam o timbre das teclas.</p>
+  <div class="passo" id="samples">
+    <div class="cats" id="sp_pads"></div>
+    <div class="linha" id="sp_bat" style="margin:4px 0 14px" hidden><button id="sp_batb">Pôr a bateria nos pads de baixo</button></div>
+    <div id="sp_ed"></div>
+  </div>
+  <div id="sp_troca" class="espaco" hidden><p>Precisa de espaço para os samples? O PNO COMPACT é o mesmo piano na metade da memória.</p><div class="linha"><button id="sp_trocab"></button></div></div>
+  <p class="sub">No teclado, eles ficam no banco 2: aperte <b>KNOB BANK</b> e <b>FADER BANK</b> juntos. Segurando o pad, o <b>knob 1</b> muda o volume dele e o <b>knob 2</b> muda o reverb.</p>
+  <p class="sub">Você escolhe em cada coluna, do 13 ao 16. Com um timbre em cima, o pad de baixo é o layer dele. Com um sample em cima, o de baixo toca outro sample ou, se ficar vazio, para o de cima.</p>
   </div>
 
   <h2>Suas configurações</h2>
@@ -646,9 +695,9 @@
       <h3><i>3</i>Instale</h3>
       <div class="cuidado"><b>Durante a gravação, não mexa no cabo e não desligue o seu <span class="nm0">SMK-37</span>.</b> Deixe esta aba aberta até aparecer “Pronto”. Leva alguns minutos.</div>
       <div class="linha sosmk"><label class="modelobox">Meu teclado: <select class="modelo"><option value="pro">SMK-37 Pro</option><option value="elite">SMK-37 Elite</option><option value="mke">MKE-P37</option></select></label><span class="sub">Se o teclado ligado for outro modelo, o site troca sozinho.</span></div>
-      <p class="sub semaviso" hidden></p>
       <div class="linha" style="margin-top:22px"><button id="instalar" class="forte grande">Instalar no teclado</button><progress id="instbar" max="100" value="0" style="flex:1; min-width:180px; height:14px"></progress></div>
       <p id="inststatus" aria-live="polite" style="color:var(--branco); margin-top:14px">Pronto para instalar.</p>
+      <p class="sofm1 sub">A 1.3 ainda não foi testada num FM-1 de verdade. Se você precisa do seu FM-1 para tocar, fique na 1.2.2, que está em <a href="#versoes">Versões antigas</a>.</p>
       <p class="sosmk sub">O teclado recebe 8 timbres prontos nos pads. Depois você troca quantas vezes quiser, na aba Timbres.</p><p class="sofm1 sub">O FM-1 recebe 8 timbres prontos, nas teclas 1 a 8. Depois você troca quantas vezes quiser, na aba Timbres.</p>
     </div>
 
@@ -770,7 +819,7 @@
 
     <div class="passo" id="pen3">
       <h3><i>3</i>Ligue no teclado</h3>
-      <p class="sub">Use um cabo OTG em Y: USB-C no teclado, entrada USB-A para o pendrive e entrada para o carregador. Cabo ou hub de USB-C para USB-C não funciona.</p>
+      <p class="sub">Use um adaptador OTG com alimentação: USB-C no teclado, entrada USB-A para o pendrive e entrada para o carregador. Um cabo OTG em Y também serve. Cabo ou hub de USB-C para USB-C não funciona.</p>
     </div>
 
     <div class="passo" id="pen4">
@@ -783,6 +832,69 @@
       </table>
       <p class="sub">Os timbres tocam normalmente junto com a música. Enquanto a tela do pendrive está aberta, o computador não enxerga o teclado: feche a tela (SEQ) para usar o USB de novo.</p>
     </div>
+
+    <div class="passo" id="pensom">
+      <h3>Timbre que toca do pendrive (em teste)</h3>
+      <p class="sub">Um timbre grande, com gravações longas e mais de uma força de toque, fica no pendrive em vez de ocupar a memória do teclado. Ele toca no lugar do timbre do pad que estiver escolhido, com os mesmos knobs, efeitos e layer.</p>
+      <p class="rotulo">Um piano pronto</p>
+      <p class="sub">Piano de cauda com notas longas e duas forças de toque.</p>
+      <div class="linha"><a class="botao" id="penpiano" href="som/GRAND%20PIANO.s37" download="GRAND PIANO.s37">Baixar o GRAND PIANO (3,2 MB)</a></div>
+      <p class="rotulo">Ou faça de um SoundFont (.sf2)</p>
+      <p class="sub">Escolha o arquivo, depois o timbre da lista. O site converte no seu aparelho, sem enviar nada para a internet, e baixa um arquivo .s37.</p>
+      <input type="file" id="f_pensf2">
+      <p class="rotulo">Não tem nenhum SF2?</p>
+      <p class="sub">Separei 28 timbres gratuitos, de piano, órgão, pads, strings, metais e baixos, mais um pacote com 309. Baixe o que quiser e escolha o arquivo aqui em cima.</p>
+      <div class="linha"><a class="botao" id="sf2gratis" href="https://drive.google.com/drive/folders/1o4dq_DZgNuYoHNfDuKe5i7Mj4dvpbhy2" target="_blank" rel="noopener">Abrir os SF2 gratuitos</a></div>
+      <p class="sub">São do FreePats e da MuseScore, com licença que permite copiar e mudar. Os créditos estão no arquivo LEIA-ME da pasta.</p>
+      <div id="pensf2" hidden style="margin-top:10px">
+        <input type="search" id="pensfbusca" placeholder="Procurar timbre">
+        <select id="pensflista" size="7" style="width:100%;margin:8px 0"></select>
+        <div class="linha"><button id="pensfaz" class="forte">Fazer o arquivo</button></div>
+      </div>
+      <div class="sub" id="pensftxt" role="status" style="margin-top:8px"></div>
+      <div id="pensfpronto" class="linha" style="flex-direction:column;align-items:flex-start;gap:4px"></div>
+      <p class="rotulo">No teclado</p>
+      <table class="tab">
+        <tr><td>Copiar</td><td>O arquivo .s37 vai solto no pendrive, fora de pastas, junto com as músicas.</td></tr>
+        <tr><td>SEQ</td><td>Abre a tela do pendrive. Os timbres aparecem na lista com a palavra timbre ao lado.</td></tr>
+        <tr><td>SEQ PLAY</td><td>Guarda o timbre escolhido no pad selecionado, e ele já toca. No mesmo timbre, SEQ PLAY tira ele do pad.</td></tr>
+        <tr><td>Outro pad</td><td>Toque no pad, escolha outro timbre na lista e aperte SEQ PLAY. A tela mostra em que pad está cada um.</td></tr>
+        <tr><td>Trocar</td><td>Feche a tela com SEQ e toque nos pads: cada um abre o seu timbre do pendrive. Os pads sem timbre do pendrive tocam o de sempre.</td></tr>
+      </table>
+      <p class="sub">Só um timbre do pendrive fica aberto por vez. Na troca, as notas dele param, e até o novo abrir o pad toca o timbre de sempre: troque entre as músicas, não no meio de uma frase. No layer dá para somar um timbre do pendrive com um do teclado, mas não dois do pendrive.</p>
+      <p class="sub">Os pads lembram os timbres mesmo depois de desligar. Ao ligar o teclado, abra a tela com SEQ uma vez para ele procurar o pendrive. Se você mudar o nome do arquivo, escolha de novo.</p>
+      <p class="sub">O pendrive fica ligado enquanto algum pad tiver um timbre dele, e nesse tempo o computador não enxerga o teclado: tire o pendrive ou aperte PATCH para usar o USB. Tocam até 12 gravações ao mesmo tempo, e a música e o timbre do pendrive não tocam juntos: um desliga o outro.</p>
+    </div>
+
+    <div class="passo" id="tecusb">
+      <h3>Outro teclado tocando os timbres daqui (em teste)</h3>
+      <p class="sub">Ligue um segundo teclado no SMK-37, pelo cabo USB ou pelo Bluetooth. Você toca nele e o som sai do SMK-37, com a força do toque, o pedal e as rodas dele.</p>
+      <p class="rotulo">Pelo USB</p>
+      <table class="tab" id="segusb">
+        <tr><td>Ligar</td><td>Se o outro teclado tem USB-C e energia própria, tente primeiro um cabo USB-C direto entre os dois (funcionou com o Synido W25 Play). Se não ligar, use o adaptador OTG do pendrive, com o carregador, e o cabo USB do outro teclado na entrada USB-A.</td></tr>
+        <tr><td>SEQ</td><td>Abre a tela da porta USB. Quando aparecer TECLADO USB LIGADO, é só tocar. Feche a tela com SEQ: ele continua tocando.</td></tr>
+        <tr><td>SEQ PLAY</td><td>Com a tela aberta, desliga o outro teclado e devolve a porta ao computador.</td></tr>
+      </table>
+      <p class="sub">A porta USB faz uma coisa por vez: com o teclado ligado nela, o pendrive e o computador ficam de fora. Depois de ligar o SMK-37, a porta começa sempre no computador.</p>
+      <p class="rotulo">Pelo Bluetooth</p>
+      <table class="tab" id="segbt">
+        <tr><td>BT</td><td>Fora do modo controlador, um toque abre a tela e o SMK-37 procura os teclados com Bluetooth MIDI ligados por perto. O som some por cerca de 1 segundo enquanto o rádio liga.</td></tr>
+        <tr><td>&lt; &gt; e SEQ PLAY</td><td>As setas escolhem o teclado na lista e SEQ PLAY conecta. BT fecha a tela e ele continua conectado.</td></tr>
+        <tr><td>Desligar</td><td>Abra a tela de novo com BT e escolha a última linha da lista.</td></tr>
+      </table>
+      <p class="sub">Pelo Bluetooth a porta USB fica livre para o computador ou o pendrive.</p>
+      <p class="rotulo">Um timbre para cada teclado</p>
+      <table class="tab" id="segsep">
+        <tr><td>Pads de cima</td><td>O timbre das teclas do SMK-37.</td></tr>
+        <tr><td>Pads de baixo</td><td>O timbre do outro teclado.</td></tr>
+        <tr><td>Dois pads da mesma fileira</td><td>Segure um e aperte o outro: os dois viram um layer naquele teclado. Tocar só o pad do timbre tira o layer.</td></tr>
+        <tr><td>Setas &lt; e &gt;</td><td>Escolhem qual teclado aparece na tela e responde aos knobs, ao OCTAVE e ao FX. O nome dele fica verde no topo.</td></tr>
+        <tr><td>Faders 1 e 2</td><td>Volume do timbre e do layer do SMK-37.</td></tr>
+        <tr><td>Faders 3 e 4</td><td>Volume do timbre e do layer do outro teclado. O reverb de cada um fica na tela FX.</td></tr>
+        <tr><td>Tudo igual nos dois</td><td>Na tela do SEQ, as setas trocam entre SEPARADOS e JUNTOS. Na tela do BT, é a primeira linha da lista. Em JUNTOS, os pads voltam ao normal.</td></tr>
+      </table>
+      <p class="sub">O arpejador, a escala e o acorde valem só para as teclas do SMK-37. O órgão e o Rhodes tocam em um teclado por vez. Entrar no modo controlador desliga o outro teclado. O canal 10, da bateria dos ritmos, não toca.</p>
+    </div>
   </section>
 
   <section data-aba="manual" class="coluna">
@@ -790,11 +902,14 @@
     <h1 class="titulo">Manual rápido</h1>
     <p class="lead">O que cada controle faz no Stage 37.</p>
     <div class="sosmk">
+    <div class="passo"><h3>Manual da beta 7 para baixar</h3><p class="sub">Tem as novidades com desenhos, a ficha de teste e o que fazer quando algo dá errado.</p><div class="linha"><a class="botao" href="manual/Stage37-1.3.0-beta7-manual-PT.pdf" download>Manual em português (PDF)</a><a class="botao" href="manual/Stage37-1.3.0-beta7-manual-EN.pdf" download>Manual em inglês (PDF)</a></div></div>
     <div class="passo"><h3>Pads</h3>
     <table class="tab">
       <tr><td>Pads de cima</td><td>Escolhem o timbre.</td></tr>
       <tr><td>Pads de baixo</td><td>Ligam o layer: somam aquele timbre ao principal. Apertar de novo desliga.</td></tr>
       <tr><td>KNOB BANK e FADER BANK juntos</td><td>Trocam o banco dos pads: timbres 1 a 8 ou 9 a 16. O banco 2 vem vazio, e você monta na aba Timbres.</td></tr>
+      <tr><td>Pads com sample (13 a 16)</td><td>Tocam o som por cima, e as teclas continuam no timbre em que estavam. O de baixo toca outro sample ou, se estiver vazio, para o de cima.</td></tr>
+      <tr><td>Segurar um pad com sample</td><td>Knob 1: volume dele. Knob 2: reverb dele. O teclado guarda sozinho.</td></tr>
       <tr><td>Segurar o pad do timbre por 3 segundos</td><td>Salva os ajustes daquele timbre (cutoff, ataque, efeito, reverb, release, oitava e volume). O visor mostra AJUSTES SALVOS.</td></tr>
       <tr><td>Segurar as duas setas por 3 segundos</td><td>Apaga o que foi salvo no timbre atual e ele volta ao padrão de fábrica.</td></tr>
     </table>
@@ -820,7 +935,7 @@
       <tr><td>Knob 7</td><td>Agudo do equalizador, de −12 a +12 dB.</td></tr>
       <tr><td>Knob 8</td><td>Volume master, igual ao banco A.</td></tr>
     </table>
-    <p class="sub">O equalizador vale para o som todo (timbre e layer juntos), como o de uma mesa de som, e fica guardado quando você desliga o teclado. Voltar o timbre ao padrão de fábrica não mexe no equalizador: para tirar o efeito dele, deixe os três em 0. Mexer nos knobs 5 a 8 mostra os valores deles na tela por 8 segundos; para deixar esses valores fixos, aperte <b>FADER BANK</b>.</p>
+    <p class="sub">O equalizador vale para o som todo (timbre e layer juntos), como o de uma mesa de som, e fica guardado quando você desliga o teclado. Voltar o timbre ao padrão de fábrica não mexe no equalizador: para tirar o efeito dele, deixe os três em 0. Os knobs 5 a 8 funcionam sempre, mas os valores deles só aparecem na tela com o botão aceso: aperte <b>FADER BANK</b>.</p>
     </div>
     <div class="passo"><h3>Faders</h3>
     <table class="tab">
@@ -832,24 +947,37 @@
     </div>
     <div class="passo"><h3>Botões</h3>
     <table class="tab">
-      <tr><td>Setas &lt; e &gt;</td><td>Segurando as duas por 3 segundos, o timbre volta ao de fábrica.</td></tr>
+      <tr><td>Setas &lt; e &gt;</td><td>Trocam a página da tela FX e, no modo controlador, o preset. Segurando as duas por 3 segundos, o timbre (ou o preset) volta ao que veio do site.</td></tr>
       <tr><td>OCTAVE − e +</td><td>Oitava só do timbre ou do layer, o que estiver escolhido no KNOB BANK (de −2 a +2); o botão fica aceso enquanto a oitava estiver alterada. Todo timbre vem na oitava normal: para um timbre abrir sempre em outra oitava, ajuste e segure o pad dele por 3 segundos. No modo controlador, a oitava das teclas.</td></tr>
       <tr><td>KNOB BANK</td><td>Banco A (o timbre) ou banco B (o layer nos knobs 1 a 4 e o equalizador nos knobs 5 a 7).</td></tr>
       <tr><td>FADER BANK</td><td>Escolhe quais knobs ficam na tela: 1 a 4 (apagado) ou 5 a 8 (aceso).</td></tr>
       <tr><td>PATCH</td><td>Entra e sai do modo controlador.</td></tr>
       <tr><td>GLOBE</td><td>Abre os ajustes de canais MIDI, pedal e sensibilidade das teclas. Aperte de novo para sair.</td></tr>
-      <tr><td>SCALE</td><td>Liga e desliga a escala. Segurar 3 segundos abre os ajustes.</td></tr>
-      <tr><td>CHORD</td><td>Liga e desliga o acorde com uma tecla só. Segurar 3 segundos abre os ajustes.</td></tr>
-      <tr><td>ARP</td><td>Liga e desliga o arpejador. Segurar 3 segundos abre os ajustes.</td></tr>
-      <tr><td>SEQ</td><td>Abre e fecha a tela do pendrive.</td></tr>
-      <tr><td>FX</td><td>Pânico: solta todas as notas presas.</td></tr>
-      <tr><td>NOTE REPEAT</td><td>Liga e desliga a repetição das notas que você segura. Segurar 3 segundos abre os ajustes.</td></tr>
-      <tr><td>BT</td><td>Segurar 1 segundo liga e desliga o Bluetooth, no modo controlador.</td></tr>
+      <tr><td>SCALE</td><td>Um clique liga a escala e abre os ajustes. Outro clique sai, e ela continua ligada. Segurar 3 segundos desliga.</td></tr>
+      <tr><td>CHORD</td><td>Um clique liga o acorde com uma tecla só e abre os ajustes. Outro clique sai, e ele continua ligado. Segurar 3 segundos desliga.</td></tr>
+      <tr><td>ARP</td><td>Um clique liga o arpejador e abre os ajustes. Outro clique sai, e ele continua ligado. Segurar 3 segundos desliga.</td></tr>
+      <tr><td>SEQ</td><td>Abre e fecha a tela da porta USB: pendrive ou outro teclado.</td></tr>
+      <tr><td>FX</td><td>Um toque abre e fecha a tela FX. Segurar 1 segundo é o pânico: solta todas as notas presas. No modo controlador, um toque já é o pânico.</td></tr>
+      <tr><td>NOTE REPEAT</td><td>Um clique liga a repetição das notas que você segura e abre os ajustes. Outro clique sai, e ela continua ligada. Segurar 3 segundos desliga.</td></tr>
+      <tr><td>BT</td><td>Um toque procura um teclado sem fio para tocar os timbres daqui. No modo controlador, segurar 1 segundo liga e desliga o Bluetooth.</td></tr>
       <tr><td>Roda de modulação</td><td>Vibrato. Nos pads e strings, também abre o filtro. No órgão, lá em cima, acelera o Leslie.</td></tr>
     </table>
     </div>
+    <div class="passo" id="mfx"><h3>Tela FX: os efeitos e o timbre em 4 partes</h3>
+    <p class="sub">Aperte <b>FX</b>. A tela se divide em quatro, com letras grandes, uma parte para cada knob de 1 a 4. As setas <b>&lt;</b> e <b>&gt;</b> trocam a página. O <b>KNOB BANK</b> escolhe se você mexe no timbre ou no layer. Aperte <b>FX</b> de novo para sair.</p>
+    <table class="tab">
+      <tr><td>Sintetizador</td><td>Filtro (cutoff, ressonância, contorno e decay) e LFO (rapidez, vibrato, filtro e tremolo).</td></tr>
+      <tr><td>Órgão</td><td>As nove barras, a percussão, o vibrato e o Leslie.</td></tr>
+      <tr><td>Rhodes</td><td>Cutoff, bark, bell e martelo.</td></tr>
+      <tr><td>DX e FM</td><td>Cutoff, feedback, vibrato e a rapidez dele.</td></tr>
+      <tr><td>Piano e os outros</td><td>Cutoff, ataque, release e volume.</td></tr>
+      <tr><td>Efeitos (todos)</td><td>O tipo do efeito (chorus, tremolo, ambiente, shimmer), a quantidade, o reverb e a sala. O órgão fica sempre com o Leslie.</td></tr>
+      <tr><td>Equalizador (todos)</td><td>Grave, médio, agudo e o volume geral.</td></tr>
+    </table>
+    <p class="sub">Gostou do resultado? Segure o pad do timbre por 3 segundos para guardar. Para mexer mais a fundo, use o editor na aba <a href="#timbres">Timbres</a>.</p>
+    </div>
     <div class="passo"><h3>Escala e acorde</h3>
-    <p class="sub">Com a escala ligada, uma tecla fora dela toca a nota vizinha de baixo. Com o acorde ligado, uma tecla toca o acorde inteiro. Um clique em <b>SCALE</b> ou <b>CHORD</b> liga e outro desliga. Segurar 3 segundos abre os ajustes; um clique no mesmo botão sai deles e a função continua ligada.</p>
+    <p class="sub">Com a escala ligada, uma tecla fora dela toca a nota vizinha de baixo. Com o acorde ligado, uma tecla toca o acorde inteiro. Um clique em <b>SCALE</b> ou <b>CHORD</b> liga a função e abre os ajustes. Outro clique sai, e ela continua ligada. Segurar 3 segundos desliga.</p>
     <table class="tab">
       <tr><td>Knob 1</td><td>Tônica da escala. Atalho: segure SCALE e toque a nota na última oitava do teclado.</td></tr>
       <tr><td>Knob 2</td><td>Escala: 14 opções, entre elas maior, menor, dórica, pentatônica e blues.</td></tr>
@@ -858,7 +986,7 @@
     </table>
     </div>
     <div class="passo"><h3>Arpejador e NOTE REPEAT</h3>
-    <p class="sub">O arpejador toca uma por uma as notas que você segura. O NOTE REPEAT repete essas notas juntas. Os botões <b>ARP</b> e <b>NOTE REPEAT</b> funcionam como o SCALE: um clique liga, outro desliga, e segurar 3 segundos abre os ajustes. Ligar um desliga o outro.</p>
+    <p class="sub">O arpejador toca uma por uma as notas que você segura. O NOTE REPEAT repete essas notas juntas. Os botões <b>ARP</b> e <b>NOTE REPEAT</b> funcionam como o SCALE: um clique liga e abre os ajustes, outro sai e deixa ligado, e segurar 3 segundos desliga. Ligar um desliga o outro.</p>
     <table class="tab">
       <tr><td>Knob 1</td><td>Andamento, de 40 a 240 BPM.</td></tr>
       <tr><td>Knob 2</td><td>Divisão, de 1/4 a 1/32, com tercinas. Cada um guarda a sua.</td></tr>
@@ -904,7 +1032,7 @@
       <tr><td>Desligar o Bluetooth</td><td>É a última linha da lista.</td></tr>
     </table>
     <p class="sub">A lista só mostra aparelhos de Bluetooth MIDI. Fone, caixa de som e celular comum não aparecem.</p>
-    <p class="sub">O som some por cerca de 1 segundo quando o Bluetooth liga. Ele começa desligado toda vez que você liga o FM-1, e é preciso escolher o aparelho de novo. Se você instalou sem o Bluetooth, para caberem mais timbres, a tela mostra NÃO INSTALADO.</p>
+    <p class="sub">O som some por cerca de 1 segundo quando o Bluetooth liga. Ele começa desligado toda vez que você liga o FM-1, e é preciso escolher o aparelho de novo.</p>
     </div>
     <div class="passo"><h3>Teclas</h3>
     <table class="tab">
@@ -930,10 +1058,10 @@
     </div>
     <div class="passo"><h3>Botões</h3>
     <table class="tab">
-      <tr><td>ARP</td><td>Liga e desliga o arpejador. Segurar 3 segundos abre os ajustes.</td></tr>
-      <tr><td>SEQ</td><td>Liga e desliga a repetição das notas que você segura. Segurar 3 segundos abre os ajustes.</td></tr>
-      <tr><td>PLAY</td><td>Liga e desliga a escala. Segurar 3 segundos abre os ajustes.</td></tr>
-      <tr><td>REC</td><td>Liga e desliga o acorde com uma tecla só. Segurar 3 segundos abre os ajustes.</td></tr>
+      <tr><td>ARP</td><td>Um clique liga o arpejador e abre os ajustes. Outro clique sai, e ele continua ligado. Segurar 3 segundos desliga.</td></tr>
+      <tr><td>SEQ</td><td>Um clique liga a repetição das notas que você segura e abre os ajustes. Outro clique sai, e ela continua ligada. Segurar 3 segundos desliga.</td></tr>
+      <tr><td>PLAY</td><td>Um clique liga a escala e abre os ajustes. Outro clique sai, e ela continua ligada. Segurar 3 segundos desliga.</td></tr>
+      <tr><td>REC</td><td>Um clique liga o acorde com uma tecla só e abre os ajustes. Outro clique sai, e ele continua ligado. Segurar 3 segundos desliga.</td></tr>
       <tr><td>GLO</td><td>Abre os ajustes gerais. Aperte de novo para sair.</td></tr>
       <tr><td>SEL</td><td>Os knobs da página Timbre e a oitava passam a ajustar o layer (aceso) ou o timbre principal.</td></tr>
       <tr><td>OCTAVE − e +</td><td>Oitava do timbre ou do layer, de −2 a +2.</td></tr>
@@ -974,13 +1102,17 @@
     <p class="sub">O layer soma dois timbres, e isso dobra o trabalho do processador do teclado. Piano com strings, pads ou flauta toca bem. O <b>órgão com Leslie</b> é o timbre mais pesado: sozinho vai tranquilo, mas somado a piano ou DX, com acordes cheios ou pedal, pode dar pequenos estalos. Nesses casos, toque menos notas ao mesmo tempo ou use o órgão sozinho.</p>
     </div>
     <div class="passo sosmk"><h3>Modo controlador</h3>
+    <p class="sub">As setas <b>&lt;</b> e <b>&gt;</b> trocam o preset, se você montou mais de um na aba Controlador. A oitava e os canais que você mudar no teclado ficam guardados em cada preset, e continuam lá depois de desligar.</p>
     <p class="sub">O botão PATCH entra e sai. O som interno fica mudo e o teclado manda MIDI pelo USB e pelo MIDI OUT. São dois bancos: <b>KNOB BANK</b> troca os knobs 1 a 8 pelos 9 a 16, <b>FADER BANK</b> troca os faders 1 a 4 pelos 5 a 8, e os dois juntos trocam os pads 1 a 16 pelos 17 a 32 (os botões ficam acesos no banco 2). Cada pad pode ser Note, Momentary, Toggle, Program ou Custom, com os valores e a cor que você escolher na aba Controlador; knobs e faders mandam o CC que você escolher, na faixa de mínimo e máximo. Os canais também mudam no próprio teclado, nos ajustes do GLOBE.</p>
     </div>
     <div class="passo sosmk"><h3>Bluetooth</h3>
-    <p class="sub">No SMK-37 Pro e Elite, o Bluetooth funciona no modo controlador: o teclado manda MIDI sem fio para o celular, o tablet ou o computador. Entre no modo controlador (PATCH) e segure o botão <b>BT</b> por 1 segundo: ele pisca enquanto procura e fica aceso quando conecta. Segure de novo para desligar. No aparelho, procure <b>Stage 37</b> no app de música (não nos ajustes de Bluetooth do sistema). O topo da tela mostra BT quando está conectado. O Bluetooth começa desligado toda vez que você liga o teclado. Se você instalou sem o Bluetooth, para caberem mais timbres, o visor mostra NÃO INSTALADO.</p>
+    <p class="sub">No SMK-37 Pro e Elite, o Bluetooth funciona no modo controlador: o teclado manda MIDI sem fio para o celular, o tablet ou o computador. Entre no modo controlador (PATCH) e segure o botão <b>BT</b> por 1 segundo: ele pisca enquanto procura e fica aceso quando conecta. Segure de novo para desligar. No aparelho, procure <b>Stage 37</b> no app de música (não nos ajustes de Bluetooth do sistema). O topo da tela mostra BT quando está conectado. O Bluetooth começa desligado toda vez que você liga o teclado.</p>
+    <p class="sub"><b>Adaptador MS1 da M-VAVE:</b> a chave USB dele vai no computador, e a peça de 5 pinos fica desligada. No SMK-37, entre no modo controlador (PATCH) e segure <b>BT</b> por 1 segundo. O firmware original já liga o Bluetooth sozinho; no Stage 37 é você quem liga.</p>
+    <p class="sub">Algumas pessoas não conseguiram conectar o MS1 nas versões anteriores. A beta 7 traz uma correção para isso, que ainda não foi testada com o adaptador de verdade. Se você tem um, <a href="#feedback">conte como foi</a>.</p>
+    <p class="sub">Fora do modo controlador, o Bluetooth faz o contrário: o SMK-37 procura um teclado sem fio e toca o que chega dele. O passo a passo está na aba <a href="#pendrive">Pendrive</a>.</p>
     </div>
     <div class="passo sosmk"><h3>Pendrive</h3>
-    <p class="sub">SEQ abre a tela do pendrive, para tocar músicas e bases junto com os timbres. Tudo sobre o cabo, os arquivos e a conversão está na aba <a href="#pendrive">Pendrive</a>.</p>
+    <p class="sub">SEQ abre a tela da porta USB, para tocar músicas e bases do pendrive junto com os timbres, ou para ligar outro teclado MIDI. Tudo sobre o cabo, os arquivos e a conversão está na aba <a href="#pendrive">Pendrive</a>.</p>
     </div>
   </section>
 
@@ -988,11 +1120,12 @@
     <p class="olho">Feedback</p>
     <h1 class="titulo">Conte o que aconteceu</h1>
     <p class="lead">Achou um problema ou tem uma ideia? Escreva para mim. É pelo que vocês contam que eu sei o que arrumar primeiro.</p>
+    <div class="gchama mini sosmk" data-g="b0"><div><b>Ainda não testou? Eu te mostro como.</b></div><button>Me mostra</button></div>
     <div class="passo">
       <h3><i>1</i>Seu aparelho e a versão</h3>
       <div class="linha">
         <label class="modelobox">Aparelho: <select id="fbap"><option value="pro">SMK-37 Pro</option><option value="elite">SMK-37 Elite</option><option value="mke">MKE-P37</option><option value="fm1">FM-1</option></select></label>
-        <label class="modelobox">Stage 37: <select id="fbver"><option>1.2.2</option><option>1.2.1</option><option>1.2.0</option><option>1.1</option><option>1.0</option><option value="Ainda não instalei">Ainda não instalei</option><option value="Não sei">Não sei</option></select></label>
+        <label class="modelobox">Stage 37: <select id="fbver"><option>1.3.0 beta 7</option><option>1.3.0 beta 6</option><option>1.3.0 beta 5</option><option>1.3.0 beta 4</option><option>1.3.0 beta 3</option><option>1.3.0 beta 2</option><option value="1.3.0 beta 1">1.3.0 (primeiro teste)</option><option>1.2.2</option><option>1.2.1</option><option>1.2.0</option><option>1.1</option><option>1.0</option><option value="Ainda não instalei">Ainda não instalei</option><option value="Não sei">Não sei</option></select></label>
       </div>
       <p class="sub">A versão aparece na tela quando o aparelho liga.</p>
     </div>
@@ -1005,14 +1138,35 @@
     <p class="sub">O e-mail só serve para eu responder. Você pode enviar sem nome e sem e-mail. Se preferir, abra um relato no <a href="https://github.com/williamteclado/stage37/issues" target="_blank" rel="noopener">GitHub do projeto</a>.</p>
   </section>
 
+  <section data-aba="versoes" class="coluna">
+    <p class="olho">Versões antigas</p>
+    <h1 class="titulo">Baixar uma versão antiga</h1>
+    <p class="lead">A 1.3 ainda é de teste. Se você prefere a estável, ou se algo deu errado na beta, a 1.2.2 está aqui.</p>
+    <p class="sub">Os arquivos trazem o firmware completo com os timbres de fábrica. Não dá para trocar os timbres deles por este site.</p>
+    <div class="passo"><h3>1.2.2, a última estável</h3>
+    <p class="sub">Corrige o pedal de sustain, que trocava o timbre em alguns casos, e a leitura do pendrive, que parava sozinha.</p>
+    <div class="linha"><a class="botao forte" href="https://github.com/williamteclado/stage37/releases/download/v1.2.2/Stage37-v1.2.2-SMK37Pro.fwsc" download>SMK-37 Pro</a><a class="botao forte" href="https://github.com/williamteclado/stage37/releases/download/v1.2.2/Stage37-v1.2.2-SMK37Elite.fwsc" download>SMK-37 Elite</a><a class="botao" href="https://github.com/williamteclado/stage37/releases/download/v1.2.2/Stage37-v1.2.2-MKEP37.fwsc" download>MKE-P37</a><a class="botao" href="https://github.com/williamteclado/stage37/releases/download/v1.2.2/Stage37-v1.2.2-FM1.fwsc" download>FM-1</a></div></div>
+    <div class="passo"><h3>1.1</h3>
+    <p class="sub">A primeira com Bluetooth, música do pendrive, equalizador e o modo controlador novo. Alguns timbres de sintetizador podem ficar sem som, o que foi corrigido depois.</p>
+    <div class="linha"><a class="botao" href="https://github.com/williamteclado/stage37/releases/download/v1.1/Stage37-v1.1-SMK37Pro.fwsc" download>SMK-37 Pro</a><a class="botao" href="https://github.com/williamteclado/stage37/releases/download/v1.1/Stage37-v1.1-SMK37Elite.fwsc" download>SMK-37 Elite</a></div></div>
+    <div class="passo"><h3>1.0</h3>
+    <p class="sub">A primeira de todas, com 8 timbres, layer e modo controlador. Só existe para o SMK-37 Pro e não tem Bluetooth nem pendrive.</p>
+    <div class="linha"><a class="botao" href="https://github.com/williamteclado/stage37/releases/download/v1.0/Stage37-v1.0-SMK37Pro.fwsc" download>SMK-37 Pro</a></div></div>
+    <div class="passo"><h3>Como instalar o arquivo</h3>
+    <ol class="passos">
+      <li>Baixe o arquivo do seu modelo, que está escrito no aparelho.</li>
+      <li>Ligue o aparelho no computador pelo USB e abra o <b>M-Flasher</b>.</li>
+      <li>Clique em <b>DOWNLOAD MODE</b> e depois em <b>BACKUP FULL FLASH</b>. Guarde esse backup.</li>
+      <li>Clique em <b>FLASH FIRMWARE</b>, escolha o arquivo <b>.fwsc</b> e depois em <b>REVIEW &amp; FLASH</b>. Não mexa no cabo até terminar.</li>
+    </ol></div>
+  </section>
+
   <section data-aba="sobre" class="coluna">
     <p class="olho">Sobre</p>
     <h1 class="titulo">Sobre o Stage 37</h1>
     <p class="lead">Criado por <b>William Teclado</b> (@williamteclado), músico e criador de conteúdo sobre teclados, para ter no SMK-37 os timbres que um tecladista usa no palco.</p>
     <p class="sub">Achou um problema ou tem uma ideia? Conte na aba <a href="#feedback">Feedback</a>.</p>
     <div class="sofm1">
-    <h2>Versão 1.2.2</h2>
-    <p class="sub">Esta correção é dos teclados SMK-37 e MKE-P37. No FM-1 nada muda: quem já está na 1.2.1 não precisa atualizar.</p>
     <h2>Versão 1.2.1</h2>
     <p class="sub">Correção da 1.2.0. Vale a pena atualizar:</p>
     <div class="passo"><table class="tab">
@@ -1032,6 +1186,51 @@
     <p class="sub"><b>Limitação conhecida:</b> um timbre por vez é o mais leve para o processador. Em layer, as combinações mais pesadas, como órgão com Leslie e piano, podem dar pequenos estalos.</p>
     </div>
     <div class="sosmk">
+    <h2>O que mudou na beta 7</h2>
+    <p class="sub">Se você testou a anterior, instale de novo e <a href="#feedback">conte como ficou</a>.</p>
+    <div class="passo"><table class="tab">
+      <tr><td>ARP, NOTE REPEAT, SCALE e CHORD</td><td>Um clique liga e já abre a tela dos ajustes. Outro clique sai, e a função continua ligada. Para desligar, segure o botão por 3 segundos.</td></tr>
+      <tr><td>Adaptador MS1 da M-VAVE</td><td>O Bluetooth do Stage 37 agora se apresenta como o do firmware original, para a chave USB do MS1 encontrar o teclado. Falta testar com o adaptador de verdade.</td></tr>
+      <tr><td>Uma versão só</td><td>O firmware vai sempre completo, com o Bluetooth e o pendrive. Se os timbres não couberem, os maiores podem tocar do pendrive.</td></tr>
+    </table></div>
+    <h2>Mudou na beta 6</h2>
+    <div class="passo"><table class="tab">
+      <tr><td>Bateria nos pads de baixo</td><td>No banco 2, os quatro últimos pads de baixo tocam bumbo, caixa, chimbal fechado e chimbal aberto. Os de cima continuam com SUB, RISE, CLAP e CLAVE.</td></tr>
+      <tr><td>Até 8 samples</td><td>Cada um dos oito pads pode tocar um áudio seu. Você troca na aba Timbres, em Samples nos pads.</td></tr>
+      <tr><td>Bater de novo no pad</td><td>Você escolhe, som por som: recomeça ou corta. Na bateria ele recomeça, e o RISE corta.</td></tr>
+    </table></div>
+    <h2>Mudou na beta 5</h2>
+    <div class="passo"><table class="tab">
+      <tr><td>Modulação do segundo teclado</td><td>A roda dele não acelerava o Leslie nos timbres de órgão. E mexer no pitch do SMK-37 cancelava a modulação do outro teclado.</td></tr>
+      <tr><td>Som do computador pelo USB</td><td>O volume dele seguia o knob 5, que é a sala do reverb. Agora segue o volume geral, no knob 8.</td></tr>
+    </table></div>
+    <h2>Mudou na beta 4</h2>
+    <div class="passo"><table class="tab">
+      <tr><td>Nota presa na troca de timbre</td><td>Se você segurava um pad, strings ou synth e trocava para o RHODES, a nota não parava mais. E o pânico não calava o órgão depois de uma troca.</td></tr>
+      <tr><td>Pé no pedal</td><td>Com o pé no pedal, os toques leves nos pads não valiam e o volume travava e depois pulava. Agora os pads respondem e o volume anda junto com o fader.</td></tr>
+      <tr><td>PIANO</td><td>O Ré, o Ré sustenido e o Mi agudos soavam mais fracos que as teclas vizinhas.</td></tr>
+      <tr><td>Pendrive</td><td>Uma música danificada podia travar o teclado. E, depois de uma falha de leitura, os timbres do pendrive ficavam muito tempo com menos notas.</td></tr>
+    </table></div>
+    <h2>Mudou na beta 3</h2>
+    <div class="passo"><table class="tab">
+      <tr><td>Um timbre do pendrive em cada pad</td><td>Cada pad lembra o seu timbre do pendrive e abre sozinho quando você toca nele. O passo a passo está na aba Pendrive.</td></tr>
+    </table></div>
+    <h2>Mudou na beta 2</h2>
+    <div class="passo"><table class="tab">
+      <tr><td>Shimmer</td><td>O efeito soava como um ruído digital agudo. A oitava agora sobe limpa e afinada, e a cauda dura mais.</td></tr>
+      <tr><td>Timbre pelo pendrive, mais limpo</td><td>Alguns timbres tinham um chiado agudo. Instale a beta 2 e converta de novo os timbres que chiavam.</td></tr>
+      <tr><td>Versão na tela</td><td>Ao ligar, o teclado mostra a versão embaixo do logotipo.</td></tr>
+    </table></div>
+    <h2>Versão 1.3.0, em teste</h2>
+    <div class="passo"><table class="tab">
+      <tr><td>Tela FX</td><td>O botão FX abre os ajustes do timbre e dos efeitos em quatro partes grandes. O pânico passou para segurar o FX por 1 segundo.</td></tr>
+      <tr><td>Presets do controlador</td><td>Até 8 presets no teclado, trocados pelas setas, cada um com o seu nome, a sua oitava e os seus canais.</td></tr>
+      <tr><td>Samples nos pads</td><td>Os pads 13 a 16 tocam um áudio seu por cima do timbre das teclas, com volume e reverb próprios. Você importa e corta na aba Timbres.</td></tr>
+      <tr><td>PNO COMPACT</td><td>O piano grande na metade da memória, para sobrar espaço. Nesta versão de teste ele vem no lugar do PIANO grande, que continua na biblioteca: para usá-lo, ponha menos timbres.</td></tr>
+      <tr><td>Outro teclado, com timbre próprio</td><td>Ligue um segundo teclado pelo USB (SEQ) ou pelo Bluetooth (BT). Os pads de cima escolhem o timbre do SMK-37 e os de baixo, o do outro.</td></tr>
+      <tr><td>Timbre pelo pendrive</td><td>Timbres grandes tocam direto do pendrive, sem ocupar a memória do teclado. O site faz o arquivo a partir de um SoundFont, na aba Pendrive.</td></tr>
+      <tr><td>Editor de timbres</td><td>Na aba Timbres do site: osciladores, filtro, barras do órgão, operadores do DX7 e mais, ouvindo na hora.</td></tr>
+    </table></div>
     <h2>Versão 1.2.2</h2>
     <p class="sub">Correção da 1.2.1. Vale a pena atualizar:</p>
     <div class="passo"><table class="tab">
@@ -1056,7 +1255,7 @@
       <tr><td>Arpejador e NOTE REPEAT</td><td>O arpejador e a repetição de notas têm andamento, divisão e swing. O Leslie, que ficava no NOTE REPEAT, agora está no knob 4 e na roda de modulação.</td></tr>
       <tr><td>Ajustes no GLOBE</td><td>Um toque abre os ajustes e outro sai. Dá para mudar no teclado os canais das teclas, pads, knobs, faders, pitch e modulação.</td></tr>
       <tr><td>Conversor do Midi Suite</td><td>Quem já tem pads, knobs e faders configurados no Midi Suite traz tudo para o modo controlador, na aba Midi Suite.</td></tr>
-      <tr><td>Mais espaço para timbres</td><td>Quem não usa o Bluetooth ou o pendrive pode instalar sem eles e ganhar memória. O site oferece isso quando os timbres não cabem.</td></tr>
+      <tr><td>Mais espaço para timbres</td><td>Dava para instalar sem o Bluetooth ou sem o pendrive e ganhar memória. A 1.3 não tem mais essa escolha.</td></tr>
       <tr><td>Bluetooth no botão BT</td><td>O Bluetooth agora liga e desliga segurando o botão BT, no modo controlador (só no SMK-37 Pro e Elite).</td></tr>
     </table></div>
     <h2>Versão 1.1</h2>
@@ -1070,7 +1269,7 @@
       <tr><td>Pendrive</td><td>Toca músicas e bases em WAV do pendrive junto com os timbres, com volume próprio no knob 1. O site converte MP3 e outros formatos para WAV (só no SMK-37).</td></tr>
       <tr><td>Pedal</td><td>Sustain normal ou invertido, ou pedal de expressão.</td></tr>
       <tr><td>Outros</td><td>Bateria na tela, botão FX para soltar notas presas, e no site o fim do som dos timbres de SF2 e de áudio (curto, médio ou como no arquivo). O site agora tem versão em inglês.</td></tr>
-      <tr><td>Teclas e tela</td><td>As teclas vêm de fábrica no modo pesado (o knob 6 muda). Os valores dos knobs 5 a 8 ficam 8 segundos na tela, e o FADER BANK deixa eles fixos.</td></tr>
+      <tr><td>Teclas e tela</td><td>As teclas vêm de fábrica no modo pesado (o knob 6 muda). Os valores dos knobs 5 a 8 só aparecem na tela com o FADER BANK aceso.</td></tr>
     </table></div>
     <h2>Versão 1.0</h2>
     <p class="sub">Primeira versão pública. Traz 8 timbres nos pads com layer, ajustes salvos por timbre, reverb com tamanho de sala, transpose, oitava separada para o layer, modo controlador com Program Change e cores nos pads, e este site para montar os timbres e instalar o firmware.</p>
@@ -1089,7 +1288,7 @@
       <tr><td>Pendrive</td><td>USB host da felucca-bsp (Kerem Kilic, Adrien Tibi, Leo Kuroshita e outros), leitor de pendrive da fm1-base e FatFs, de ChaN.</td></tr>
       <tr><td>Conferência do V016 e instalação pelo navegador</td><td>Protocolo de atualização da fm1-base; leitura do arquivo oficial adaptada do Felucca / SLOOP, de Leo Kuroshita, e a regra do V016 vem da página SMK37 do genkigenki.</td></tr>
       <tr><td>Piano acústico (gravações)</td><td>Salamander Grand Piano, de Alexander Holm.</td></tr>
-      <tr><td>Piano UPRIGHT (gravações)</td><td>VCSL, da Versilian Studios.</td></tr>
+      <tr><td>Piano UPRIGHT (gravações)</td><td>VCSL, da Versilian Studios.</td></tr><tr><td>Pianos GRAND e HONKY-TONK, em teste (gravações)</td><td>Splendid Grand Piano (sfzinstruments) e VCSL.</td></tr>
       <tr><td>Timbres “FM de fábrica”</td><td>Os 128 timbres de FM que a M-VAVE publicou no código aberto do SMK-37, sob a licença Apache 2.0.</td></tr>
       <tr><td>Timbres gravados de strings</td><td>GeneralUser GS, de S. Christian Collins.</td></tr>
       <tr><td>Reverb</td><td>Reverb do Clouds, de Émilie Gillet (Mutable Instruments), na versão Oliverb do Parasites, de Matthias Puech.</td></tr>
@@ -1126,23 +1325,27 @@
   </div>
 </div>
 <div id="msg"></div>
-<script src="piano.js?v=1322"></script>
-<script src="piano_leve.js?v=1322"></script>
-<script src="motor_wasm.js?v=1402"></script>
-<script src="pianos.js?v=2"></script>
+<script src="piano.js?v=d4e59d"></script>
+<script src="piano_compacto.js?v=1541"></script>
+<script src="motor_wasm.js?v=68af4a"></script>
+<script src="pianos.js?v=4"></script>
 <script src="extras.js?v=1322"></script>
 <script src="fmini.js?v=1322"></script>
 <script src="fm_fabrica.js?v=1"></script>
-<script src="banco.js?v=1410"></script>
+<script src="banco.js?v=5cbde5"></script>
 <script src="fwpkg.js?v=1322"></script>
 <script src="oficial.js?v=1322"></script>
-<script src="motor.js?v=1322"></script>
+<script src="motor.js?v=1510"></script>
 <script src="painel_fm1.js?v=5"></script>
-<script src="app.js?v=736d5a"></script>
-<script src="guia.js?v=8e561a"></script>
+<script src="samples_padrao.js?v=2"></script>
+<script src="app.js?v=676754"></script>
+<script src="editor.js?v=1"></script>
+<script src="samples.js?v=7"></script>
+<script src="guia.js?v=f48c3e"></script>
 <script src="midisuite.js?v=3"></script>
-<script src="pendrive.js?v=2"></script>
+<script src="pendrive_som.js?v=2"></script>
+<script src="pendrive.js?v=3"></script>
 <script src="video.js?v=1"></script>
-<script src="idioma.js?v=5da12c"></script>
+<script src="idioma.js?v=03ddb2"></script>
 </body>
 </html>

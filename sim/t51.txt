@@ -1,0 +1,347 @@
+# acordes de 6 notas trocando a cada 250 ms com um pendrive lento (PEN_LENTO=2): nenhuma nota sem som
+wait 500
+tap SEQ
+wait 400
+tap PLAY
+wait 600
+expect som_st 4
+tap SEQ
+wait 100
+keybed 15 down 50
+keybed 34 down 120
+keybed 8 down 100
+keybed 23 down 70
+keybed 30 down 70
+keybed 4 down 120
+wait 200
+keybed 15 up
+keybed 34 up
+keybed 8 up
+keybed 23 up
+keybed 30 up
+keybed 4 up
+wait 50
+keybed 34 down 70
+keybed 35 down 120
+keybed 30 down 50
+keybed 25 down 50
+keybed 9 down 70
+keybed 14 down 50
+wait 200
+keybed 34 up
+keybed 35 up
+keybed 30 up
+keybed 25 up
+keybed 9 up
+keybed 14 up
+wait 50
+keybed 19 down 120
+keybed 1 down 120
+keybed 17 down 70
+keybed 30 down 100
+keybed 24 down 50
+keybed 27 down 50
+wait 200
+keybed 19 up
+keybed 1 up
+keybed 17 up
+keybed 30 up
+keybed 24 up
+keybed 27 up
+wait 50
+keybed 8 down 120
+keybed 31 down 120
+keybed 13 down 100
+keybed 16 down 120
+keybed 27 down 70
+keybed 19 down 100
+wait 200
+keybed 8 up
+keybed 31 up
+keybed 13 up
+keybed 16 up
+keybed 27 up
+keybed 19 up
+wait 50
+keybed 1 down 100
+keybed 17 down 100
+keybed 10 down 50
+keybed 20 down 50
+keybed 6 down 120
+keybed 13 down 120
+wait 200
+keybed 1 up
+keybed 17 up
+keybed 10 up
+keybed 20 up
+keybed 6 up
+keybed 13 up
+wait 50
+keybed 5 down 100
+keybed 22 down 120
+keybed 4 down 120
+keybed 26 down 50
+keybed 9 down 50
+keybed 1 down 50
+wait 200
+keybed 5 up
+keybed 22 up
+keybed 4 up
+keybed 26 up
+keybed 9 up
+keybed 1 up
+wait 50
+keybed 24 down 100
+keybed 21 down 50
+keybed 17 down 50
+keybed 32 down 50
+keybed 15 down 50
+keybed 2 down 70
+wait 200
+keybed 24 up
+keybed 21 up
+keybed 17 up
+keybed 32 up
+keybed 15 up
+keybed 2 up
+wait 50
+keybed 26 down 100
+keybed 18 down 100
+keybed 16 down 70
+keybed 9 down 120
+keybed 2 down 120
+keybed 21 down 120
+wait 200
+keybed 26 up
+keybed 18 up
+keybed 16 up
+keybed 9 up
+keybed 2 up
+keybed 21 up
+wait 50
+keybed 33 down 70
+keybed 24 down 100
+keybed 6 down 120
+keybed 32 down 100
+keybed 17 down 100
+keybed 27 down 100
+wait 200
+keybed 33 up
+keybed 24 up
+keybed 6 up
+keybed 32 up
+keybed 17 up
+keybed 27 up
+wait 50
+keybed 0 down 50
+keybed 26 down 100
+keybed 20 down 120
+keybed 1 down 100
+keybed 24 down 100
+keybed 8 down 100
+wait 200
+keybed 0 up
+keybed 26 up
+keybed 20 up
+keybed 1 up
+keybed 24 up
+keybed 8 up
+wait 50
+keybed 31 down 120
+keybed 1 down 100
+keybed 3 down 100
+keybed 35 down 70
+keybed 23 down 100
+keybed 16 down 70
+wait 200
+keybed 31 up
+keybed 1 up
+keybed 3 up
+keybed 35 up
+keybed 23 up
+keybed 16 up
+wait 50
+keybed 20 down 50
+keybed 23 down 70
+keybed 16 down 100
+keybed 19 down 70
+keybed 24 down 100
+keybed 6 down 70
+wait 200
+keybed 20 up
+keybed 23 up
+keybed 16 up
+keybed 19 up
+keybed 24 up
+keybed 6 up
+wait 50
+keybed 20 down 100
+keybed 11 down 70
+keybed 27 down 120
+keybed 6 down 70
+keybed 33 down 50
+keybed 36 down 100
+wait 200
+keybed 20 up
+keybed 11 up
+keybed 27 up
+keybed 6 up
+keybed 33 up
+keybed 36 up
+wait 50
+keybed 13 down 70
+keybed 28 down 100
+keybed 17 down 70
+keybed 14 down 100
+keybed 7 down 100
+keybed 2 down 50
+wait 200
+keybed 13 up
+keybed 28 up
+keybed 17 up
+keybed 14 up
+keybed 7 up
+keybed 2 up
+wait 50
+keybed 22 down 100
+keybed 8 down 120
+keybed 26 down 100
+keybed 18 down 120
+keybed 17 down 120
+keybed 29 down 50
+wait 200
+keybed 22 up
+keybed 8 up
+keybed 26 up
+keybed 18 up
+keybed 17 up
+keybed 29 up
+wait 50
+keybed 26 down 70
+keybed 9 down 50
+keybed 12 down 120
+keybed 0 down 100
+keybed 30 down 100
+keybed 27 down 70
+wait 200
+keybed 26 up
+keybed 9 up
+keybed 12 up
+keybed 0 up
+keybed 30 up
+keybed 27 up
+wait 50
+keybed 4 down 70
+keybed 18 down 120
+keybed 7 down 50
+keybed 15 down 50
+keybed 2 down 120
+keybed 32 down 50
+wait 200
+keybed 4 up
+keybed 18 up
+keybed 7 up
+keybed 15 up
+keybed 2 up
+keybed 32 up
+wait 50
+keybed 10 down 50
+keybed 32 down 50
+keybed 19 down 100
+keybed 15 down 70
+keybed 1 down 100
+keybed 26 down 120
+wait 200
+keybed 10 up
+keybed 32 up
+keybed 19 up
+keybed 15 up
+keybed 1 up
+keybed 26 up
+wait 50
+keybed 3 down 70
+keybed 22 down 70
+keybed 14 down 100
+keybed 12 down 70
+keybed 7 down 50
+keybed 32 down 120
+wait 200
+keybed 3 up
+keybed 22 up
+keybed 14 up
+keybed 12 up
+keybed 7 up
+keybed 32 up
+wait 50
+keybed 36 down 120
+keybed 25 down 50
+keybed 3 down 120
+keybed 17 down 100
+keybed 15 down 50
+keybed 33 down 50
+wait 200
+keybed 36 up
+keybed 25 up
+keybed 3 up
+keybed 17 up
+keybed 15 up
+keybed 33 up
+wait 50
+keybed 8 down 50
+keybed 2 down 50
+keybed 7 down 120
+keybed 3 down 100
+keybed 4 down 70
+keybed 30 down 100
+wait 200
+keybed 8 up
+keybed 2 up
+keybed 7 up
+keybed 3 up
+keybed 4 up
+keybed 30 up
+wait 50
+keybed 4 down 100
+keybed 22 down 70
+keybed 24 down 100
+keybed 34 down 120
+keybed 19 down 50
+keybed 23 down 70
+wait 200
+keybed 4 up
+keybed 22 up
+keybed 24 up
+keybed 34 up
+keybed 19 up
+keybed 23 up
+wait 50
+keybed 35 down 100
+keybed 0 down 120
+keybed 24 down 120
+keybed 5 down 50
+keybed 11 down 120
+keybed 2 down 50
+wait 200
+keybed 35 up
+keybed 0 up
+keybed 24 up
+keybed 5 up
+keybed 11 up
+keybed 2 up
+wait 50
+keybed 23 down 50
+keybed 31 down 70
+keybed 20 down 70
+keybed 26 down 100
+keybed 33 down 50
+keybed 29 down 120
+wait 200
+keybed 23 up
+keybed 31 up
+keybed 20 up
+keybed 26 up
+keybed 33 up
+keybed 29 up
+wait 50
+expect som_faltas 0
+wait 300

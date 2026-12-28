@@ -1,0 +1,40 @@
+# ajustes: vindos da 1.2.1, e de um timbre editado no site
+master 3600
+wait 300
+tappad 2
+wait 100
+turn K1 10
+wait 100
+pad 2 down
+wait 3300
+pad 2 up
+wait 4500
+expect tone 70
+echo como a 1.2.1 gravava: nada se perde
+expect grava_121 1
+reboot
+wait 300
+expect main 2
+expect tone 70
+expect zq1 40
+tap FX
+wait 100
+turn K2 10
+wait 60
+expect zq1 60
+wait 4500
+reboot
+wait 300
+tap FX
+wait 100
+expect tone 70
+expect zq1 60
+echo o site editou este timbre: vale o do site
+wait 4500
+expect editou 1
+reboot
+wait 300
+tap FX
+wait 100
+expect tone 50
+expect zq1 40

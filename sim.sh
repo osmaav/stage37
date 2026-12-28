@@ -2,7 +2,7 @@
 # compila o simulador e roda um roteiro: sim.sh ROTEIRO PASTA_DE_SAIDA
 set -e
 cd "$(dirname "$0")"
-[ -f local.env ] && . ./local.env                 # opcional: STAGE37_SITE=pasta do site (padrao: docs)
+[ -z "$STAGE37_SITE" ] && [ -f local.env ] && . ./local.env   # opcional: STAGE37_SITE=pasta do site (padrao: docs)
 S="${STAGE37_SITE:-docs}"
 export PATH="$PWD/venv/Scripts:$PATH" PYTHONUTF8=1 X0X_FONTSET=terminus
 mkdir -p app/build/gen sim

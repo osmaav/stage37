@@ -26,7 +26,7 @@
 !/sim/nota.c
 !/sim/dump_piano.c
 !/sim/piano.bin
-!/sim/piano_leve.bin
+!/sim/piano_compacto.bin
 !/sim/piano_upright.bin
 !/sim/t[0-9]*.txt
 !/sim/f[2-7].txt

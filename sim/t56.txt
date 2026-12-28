@@ -1,0 +1,83 @@
+# nota segura na troca para o RHODES solta (tecla e pedal); orgao seguro + troca + panico cala. Banco: banco_rhodes.plb (pad 1 RHODES, 4 PAD LOW)
+wait 500
+# a1
+tappad 3
+wait 200
+expect main 3
+keybed 5 down 100
+wait 400
+expect voices >0
+tappad 0
+wait 300
+expect main 0
+keybed 5 up
+wait 12000
+expect voices 0
+midi USB B0 7B 00
+pedal 1000
+wait 1500
+# d1
+tappad 3
+wait 200
+pedal 1000
+wait 600
+pedal 0
+wait 300
+keybed 5 down 100
+wait 100
+keybed 5 up
+wait 300
+expect voices >0
+tappad 0
+wait 300
+pedal 1000
+wait 9000
+expect voices 0
+midi USB B0 7B 00
+pedal 1000
+wait 1500
+# e1
+tappad 3
+wait 200
+keybed 5 down 100
+wait 400
+tappad 0
+wait 300
+keybed 5 up
+wait 3000
+midi USB B0 7B 00
+wait 9000
+expect voices 0
+midi USB B0 7B 00
+pedal 1000
+wait 1500
+# c1
+tappad 4
+wait 200
+keybed 5 down 100
+wait 400
+expect voices >0
+tappad 1
+wait 300
+midi USB B0 7B 00
+wait 8000
+expect voices 0
+midi USB B0 7B 00
+pedal 1000
+wait 1500
+# c2
+tappad 4
+wait 200
+keybed 5 down 100
+wait 400
+expect voices >0
+tappad 1
+wait 300
+midi USB B0 7B 00
+wait 300
+keybed 5 up
+wait 8000
+expect voices 0
+midi USB B0 7B 00
+pedal 1000
+wait 1500

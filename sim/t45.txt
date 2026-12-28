@@ -1,0 +1,118 @@
+# um teclado sem fio (Bluetooth) tocando os timbres: BT abre a tela, < > escolhe, PLAY conecta; depois vale o mesmo dos dois teclados USB
+wait 300
+expect ble 0
+echo BT nos timbres abre a tela e ja procura
+tap SAVE
+wait 300
+expect menu 5
+expect ble 1
+expect bt_ap 1
+shot t45_1.png
+wait 2600
+expect bt_sel 0
+shot t45_2.png
+tap RIGHT
+wait 60
+expect bt_sel 1
+shot t45_3.png
+echo tocar com a tela aberta e com o radio ligado
+keybed 10 down 100
+wait 100
+expect notas0 1
+keybed 10 up
+wait 100
+tap PLAY
+wait 200
+expect bt_ap 4
+expect tecl_bt 1
+expect dois 1
+shot t45_4.png
+echo BT fecha a tela, o teclado continua
+tap SAVE
+wait 300
+expect menu 0
+expect bt_ap 4
+expect dois 1
+shot t45_5.png
+midi BLE 90 40 64
+wait 60
+expect notas2 1
+expect notas0 0
+echo o computador na porta USB continua tocando o timbre daqui
+midi USB 90 43 64
+wait 60
+expect notas0 1
+expect notas2 1
+midi USB 80 43 00
+midi BLE 80 40 00
+wait 60
+expect notas0 0
+expect notas2 0
+echo pad de baixo escolhe o timbre de la
+tappad 11
+wait 60
+expect lado 1
+expect main 3
+shot t45_6.png
+echo juntos: os dois tocam o mesmo som
+tap SAVE
+wait 200
+expect menu 5
+tap PLAY
+wait 200
+expect junto 1
+expect dois 0
+shot t45_7.png
+midi BLE 90 40 64
+wait 60
+expect notas0 1
+midi BLE 80 40 00
+wait 60
+expect notas0 0
+tap PLAY
+wait 200
+expect dois 1
+tap SAVE
+wait 200
+echo o teclado some com nota e pedal seguros: nada preso, o daqui volta ao de sempre
+midi BLE B0 40 7F
+midi BLE 90 40 64
+midi BLE 80 40 00
+midi BLE 90 45 64
+wait 80
+expect notas2 >0
+expect bt_cai 0
+wait 1500
+expect tecl_bt 0
+expect dois 0
+expect lado 0
+expect notas0 0
+expect notas2 0
+echo no controlador o Bluetooth dos timbres desliga
+tap HOME
+wait 300
+expect ctrl 1
+expect ble 0
+expect menu 0
+tap HOME
+wait 300
+expect ble 0
+echo ligar e desligar pela tela
+tap SAVE
+wait 300
+expect ble 1
+tap RIGHT
+tap RIGHT
+tap RIGHT
+wait 60
+shot t45_8.png
+wait 2600
+tap RIGHT
+tap RIGHT
+tap RIGHT
+tap RIGHT
+wait 60
+tap PLAY
+wait 300
+expect ble 0
+expect menu 0

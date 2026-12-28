@@ -1,0 +1,23 @@
+# a medicao do pendrive com um acorde segurado e uma leitura que falha no meio (PEN_FALHA=60): conta a queda e segue
+wait 500
+tap SEQ
+wait 300
+tap KNOB_BANK
+wait 100
+expect mede 1
+keybed 0 down 100
+keybed 4 down 100
+keybed 7 down 100
+wait 4600
+shot queda1.png
+wait 14000
+expect mede 1
+expect medequedas 1
+expect medetem 15
+shot queda2.png
+keybed 0 up
+keybed 4 up
+keybed 7 up
+wait 17000
+expect medequedas 1
+shot queda3.png

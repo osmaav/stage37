@@ -1,0 +1,88 @@
+# samples tambem nos pads de baixo (13 a 16 do banco 2): banco com SUB,RISE,CLAP,CLAVE em cima e BUMBO,CAIXA e CHIMBAL embaixo; o 16 fica sem o de baixo
+master 3600
+wait 300
+press KNOB_BANK
+press FADER_BANK
+wait 60
+release KNOB_BANK
+release FADER_BANK
+wait 60
+expect tbank 1
+leds
+shot bat1.png
+keybed 12 down 100
+wait 100
+expect voices 1
+echo o de baixo toca o sample dele, sem mexer no timbre nem no layer
+pad 12 down
+wait 30
+expect sp_on 1048576
+expect main 0
+expect layer 255
+leds
+pad 12 up
+wait 600
+expect sp_on 0
+echo cima e baixo juntos: um nao corta o outro
+tappad 4
+wait 20
+tappad 12
+wait 20
+expect sp_on 1052672
+echo bater de novo no bumbo recomeca, nao corta
+tappad 12
+wait 20
+expect sp_on 1052672
+echo o rise: bater de novo corta
+tappad 5
+wait 200
+expect sp_on 12288
+tappad 5
+wait 100
+expect sp_on 4096
+echo embaixo do 16 nao tem sample: esse para o de cima
+wait 3000
+expect sp_on 0
+tappad 7
+wait 10
+expect sp_on 32768
+tappad 15
+wait 60
+expect sp_on 0
+echo segurar o de baixo e girar mexe so nele
+expect sb_vol 92
+expect sb_rev 0
+pad 12 down
+wait 700
+turn K1 -5
+wait 60
+turn K2 5
+wait 60
+shot bat2.png
+pad 12 up
+wait 60
+expect sb_vol 82
+expect sb_rev 10
+expect sp_vol 90
+expect sp_rev 15
+expect tone 50
+expect voices 1
+echo no banco 1 os de baixo continuam sendo layer
+keybed 12 up
+press KNOB_BANK
+press FADER_BANK
+wait 60
+release KNOB_BANK
+release FADER_BANK
+wait 60
+expect tbank 0
+tappad 12
+wait 60
+expect sp_on 0
+expect layer 4
+wait 4500
+reboot
+wait 300
+expect sb_vol 82
+expect sb_rev 10
+expect sp_vol 90

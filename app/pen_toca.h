@@ -1,18 +1,19 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Stage 37: tocar musica (WAV) de um pendrive no SMK-37, junto com os timbres. Incluido pelo app.c.
+/* Stage 37: tocar musica (WAV) de um pendrive no SMK-37 e no FM-1, junto com os timbres. Incluido pelo app.c.
  *
  * O laco principal le o arquivo em pedacos de PEN_PEDACO bytes para um anel (PEN_ANEL, na area grande) e o audio tira
  * dele amostra por amostra (um escreve, o outro le: nada e travado). WAV PCM de 16 bits a 44100 Hz, mono ou estereo, o
  * que o conversor do site entrega; o resto e recusado com um aviso. No aparelho o pendrive e o da fm1-base
  * (usbnovo/pen_dev.h); no simulador, uma pasta (PALCO_PEN=pasta). */
-#if STAGE_SMK && (defined(STAGE_PENDRIVE) || defined(PLAT_HOST))
+#if defined(STAGE_PENDRIVE) || defined(PLAT_HOST)
 #define PEN 1
 #else
 #define PEN 0
 #endif
 
 #if PEN
-enum { PEN_DESLIGADO, PEN_ESPERA, PEN_LENDO, PEN_SEM_FAT, PEN_ERRO, PEN_PRONTO };   /* PEN_PRONTO por ultimo */
+enum { PEN_DESLIGADO, PEN_ESPERA, PEN_TECLADO, PEN_OUTRO, PEN_LENDO, PEN_SEM_FAT, PEN_ERRO, PEN_PRONTO };   /* PEN_PRONTO por ultimo.
+                                              * PEN_TECLADO: no lugar do pendrive, um teclado MIDI; PEN_OUTRO: nem um nem outro */
 
 #ifdef PLAT_HOST
 #include <dirent.h>
@@ -32,7 +33,16 @@ static void pen_liga(int on)
     pen_on = (uint8_t)on;
     pen_st = !on ? PEN_DESLIGADO : pen_pasta() ? PEN_PRONTO : PEN_ESPERA;
 }
-static void pen_tarefa(void) {}
+static void pen_tarefa(void)                 /* PALCO_TECLADO=inicio-fim (ms): um teclado MIDI ligado na porta nesse tempo */
+{
+    const char *p = getenv("PALCO_TECLADO");
+    unsigned a, b;
+    if (pen_on && p && sscanf(p, "%u-%u", &a, &b) == 2)
+        pen_st = plat_ms() >= a && plat_ms() < b ? PEN_TECLADO : PEN_ESPERA;
+    p = getenv("PEN_TIRA");                  /* PEN_TIRA=inicio-fim (ms): o pendrive tirado nesse tempo */
+    if (pen_on && p && sscanf(p, "%u-%u", &a, &b) == 2)
+        pen_st = plat_ms() >= a && plat_ms() < b ? PEN_ESPERA : PEN_PRONTO;
+}
 static int pen_estado(void) { return pen_st; }
 static int pen_dir_abre(void) { return pen_st == PEN_PRONTO && (pen_dd = opendir(pen_pasta())) != 0; }
 static int pen_dir_le(char *nome, uint32_t n, uint32_t *tam)
@@ -70,13 +80,19 @@ static int32_t pen_bruto(uint32_t lba, void *buf, uint32_t k)
 {
     (void)lba;
     memset(buf, 0, k * 512u);
+    {
+        static int falha = -1, n;            /* PEN_FALHA=N: a N-esima leitura falha (so ela) */
+        const char *e = falha < 0 ? getenv("PEN_FALHA") : 0;
+        if (falha < 0) falha = e ? atoi(e) : 0;
+        if (falha && ++n == falha) return -1;
+    }
     return (int32_t)(1300u + k * 520u);
 }
 #else
 #include "usbnovo/pen_dev.h"
 #endif
 
-#define PEN_N 64u                            /* quantos .wav a lista mostra (os primeiros da pasta de cima) */
+#define PEN_N 64u                            /* quantos arquivos a lista mostra (os primeiros da pasta de cima) */
 #define PEN_NOME 34u                         /* o nome na tela (o arquivo e aberto pela posicao, nao pelo nome) */
 #define PEN_PEDACO 4096u
 #if defined(STAGE_PEN_ANEL_CURTO)                /* (sim/compila.py --pendrive, sem --sem-rhodes nem --sem-orgao) */
@@ -88,7 +104,7 @@ static uint8_t pen_anel[PEN_ANEL] PLAT_POOL __attribute__((aligned(4)));
 static char pen_nomes[PEN_N][PEN_NOME] PLAT_POOL;
 static volatile uint32_t pa_w, pa_r;         /* bytes postos (laco principal) e tirados (audio) desde o comeco */
 static struct {
-    uint8_t n, sel, lido, toca, can;         /* lido: a lista desta conexao ja foi lida; toca: o audio tira do anel */
+    uint8_t n, ns, sel, lido, toca, can;         /* lido: a lista desta conexao ja foi lida; toca: o audio tira do anel */
     volatile uint8_t parar, parou;           /* parar: o laco pede, o audio desce o volume e responde parou */
     uint8_t vol;                             /* o volume da musica, 0..100 (K1 na tela do pendrive) */
     int8_t atual;                            /* a musica tocando (-1: nenhuma) */
@@ -97,12 +113,17 @@ static struct {
     uint32_t faltou;                         /* blocos em que o anel secou (o pendrive nao acompanhou) */
 } pen = {.vol = 80, .atual = -1};
 
-static int pen_eh_wav(const char *s)
+static uint8_t pen_tipo[PEN_N] PLAT_POOL;     /* 1: musica (.wav); 2: timbre (.s37, pen_som.h) */
+static int pen_eh(const char *s)
 {
     uint32_t n = 0;
     while (s[n]) n++;
     if (n < 5 || (s[0] == '.' && s[1] == '_'))   /* os "._" do Mac */
         return 0;
+#if TEM_PENT
+    if (s[n - 4] == '.' && (s[n - 3] | 32) == 's' && s[n - 2] == '3' && s[n - 1] == '7')
+        return 2;
+#endif
     return s[n - 4] == '.' && (s[n - 3] | 32) == 'w' && (s[n - 2] | 32) == 'a' && (s[n - 1] | 32) == 'v';
 }
 /* o nome (UTF-8) para a letra da tela (Latin-1): acentos de 2 bytes viram o seu; o resto, '?'. Sem o ".wav" */
@@ -129,12 +150,14 @@ static void pen_lista(void)                  /* os .wav da pasta de cima, na ord
 {
     char nm[256];
     uint32_t tam;
-    pen.n = 0;
+    pen.n = pen.ns = 0;
     if (!pen_dir_abre())
         return;
     while (pen.n < PEN_N && pen_dir_le(nm, sizeof nm, &tam))
-        if (pen_eh_wav(nm))
+        if ((pen_tipo[pen.n] = (uint8_t)pen_eh(nm)) != 0) {
+            pen.ns += pen_tipo[pen.n] == 2u;
             pen_nome_tela(pen_nomes[pen.n++], nm, PEN_NOME);
+        }
     pen_dir_fecha();
 }
 static int pen_abre_n(int idx)               /* o idx-esimo .wav, procurado de novo pela pasta (nomes longos inteiros) */
@@ -145,7 +168,7 @@ static int pen_abre_n(int idx)               /* o idx-esimo .wav, procurado de n
     if (!pen_dir_abre())
         return 0;
     while (pen_dir_le(nm, sizeof nm, &tam))
-        if (pen_eh_wav(nm) && i++ == idx) {
+        if (pen_eh(nm) && i++ == idx) {
             ok = 1;
             break;
         }
@@ -157,10 +180,10 @@ static uint32_t le32(const uint8_t *p) { return (uint32_t)p[0] | (uint32_t)p[1] 
 static const char *pen_wav(void)
 {
     uint8_t h[24];
-    uint32_t pos = 12, fmt = 0;
+    uint32_t pos = 12, fmt = 0, n;
     if (pen_arq_le(h, 12) != 12 || le32(h) != 0x46464952u || le32(h + 8) != 0x45564157u)   /* RIFF ... WAVE */
         return "N\xC3O \xC9 WAV";
-    for (;;) {
+    for (n = 0; n < 64u; n++) {              /* (um arquivo danificado pode ter pedacos sem fim, ou que voltam para tras) */
         uint32_t id, sz;
         if (!pen_arq_vai(pos) || pen_arq_le(h, 8) != 8)
             return "WAV SEM DADOS";
@@ -186,6 +209,7 @@ static const char *pen_wav(void)
         }
         pos += 8u + sz + (sz & 1u);
     }
+    return "WAV ESTRANHO";
 }
 /* laco principal: completa o anel (no maximo dois pedacos por volta, para a tela seguir respondendo) */
 static void pen_enche(void)
@@ -198,11 +222,12 @@ static void pen_enche(void)
             pen.resta = 0;
             break;
         }
-        pen.resta -= (uint32_t)got;
+        /* menos do que pediu: o arquivo acabou antes da hora (danificado). Nao le mais, e o anel fica em quadros inteiros */
+        pen.resta = (uint32_t)got < n ? 0u : pen.resta - n;
 #ifndef PLAT_HOST
         RING_PUBLISH();
 #endif
-        pa_w = pa_w + ((uint32_t)got & ~1u);
+        pa_w = pa_w + (uint32_t)got / (pen.can * 2u) * (pen.can * 2u);
     }
 }
 static void pen_para(void)                   /* laco principal: desce o volume e solta o arquivo */

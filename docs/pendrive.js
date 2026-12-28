@@ -111,6 +111,60 @@
     e.target.value = '';
   }
 
-  function inicio() { const i = $('f_pen'); if (i) i.addEventListener('change', escolheu); }
+  /* ---- timbre que toca do pendrive: um SF2 vira .s37 (pendrive_som.js) ---- */
+  let sf = null, fazendo = false;
+  const diz = (s) => { $('pensftxt').textContent = s; };
+  function lista() {
+    const q = $('pensfbusca').value.toLowerCase(), L = $('pensflista');
+    L.innerHTML = '';
+    for (const p of sf.presets) {
+      if (!p.name.toLowerCase().includes(q)) continue;
+      const o = document.createElement('option');
+      o.value = p.i; o.textContent = String(p.bank).padStart(3, '0') + ':' + String(p.preset).padStart(3, '0') + '  ' + p.name;
+      L.appendChild(o);
+    }
+    if (L.options.length) L.selectedIndex = 0;
+  }
+  async function abriu(e) {
+    const f = e.target.files[0];
+    if (!f) return;
+    sf = null; $('pensf2').hidden = true;
+    diz(T(`Lendo ${f.name}…`, `Reading ${f.name}…`));
+    try {
+      sf = window.Banco.sf2Parse(await f.arrayBuffer());
+      $('pensfbusca').value = '';
+      lista();
+      $('pensf2').hidden = false;
+      diz(T(`${sf.presets.length} timbres em ${f.name}.`, `${sf.presets.length} sounds in ${f.name}.`));
+    } catch (err) {
+      diz(T(`Não consegui ler ${f.name}: não é um SoundFont .sf2, está danificado ou é grande demais para este aparelho.`, `Couldn't read ${f.name}: it isn't an .sf2 SoundFont, it is damaged, or it is too large for this device.`));
+    }
+    e.target.value = '';
+  }
+  async function faz() {
+    const v = $('pensflista').value;
+    if (!sf || fazendo) return;
+    if (v === '') { diz(T('Escolha um timbre da lista.', 'Choose a sound from the list.')); return; }
+    fazendo = true; $('pensfaz').disabled = true;
+    try {
+      const r = await window.PendriveSom.sf2(sf, +v, {}, (x) => { diz(T(`Fazendo o arquivo: ${Math.round(x * 100)}%`, `Making the file: ${Math.round(x * 100)}%`)); return new Promise((ok) => setTimeout(ok)); });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([r.dados], { type: 'application/octet-stream' }));
+      a.download = r.nome.trim() + '.s37';
+      a.textContent = '⬇ ' + a.download + ' (' + (r.dados.length / 1048576).toFixed(1) + ' MB)';
+      $('pensfpronto').appendChild(a);
+      a.click();
+      diz(T(`Pronto: ${a.download}. Copie para o pendrive.`, `Done: ${a.download}. Copy it to the flash drive.`));
+    } catch (err) {
+      diz(T('Não consegui converter este timbre: ', "Couldn't convert this sound: ") + (err && err.message || err));
+    }
+    fazendo = false; $('pensfaz').disabled = false;
+  }
+
+  function inicio() {
+    const i = $('f_pen');
+    if (i) i.addEventListener('change', escolheu);
+    if ($('f_pensf2')) { $('f_pensf2').addEventListener('change', abriu); $('pensfbusca').addEventListener('input', lista); $('pensfaz').addEventListener('click', faz); }
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inicio); else inicio();
 })();
