@@ -25,15 +25,16 @@ nova e ainda está em teste.
 
 - Cada tecla branca é um timbre: são 16 lugares, 8 já vêm prontos. Duas teclas juntas ligam o layer.
 - Bluetooth: segurar a primeira tecla preta por 1 segundo procura os aparelhos de Bluetooth MIDI ligados por perto e mostra a lista na tela. O FM-1 também aceita a conexão de um celular ou computador.
+- Pendrive (novo na 1.3, ainda sem teste em aparelho): segurar a segunda tecla preta por 1 segundo abre a lista. Toca músicas em WAV junto com os timbres e guarda um timbre grande em cada tecla. O pendrive ocupa a porta USB, então o outro teclado entra pelo MIDI IN ou pelo Bluetooth.
 - Arpejador, repetição de notas, escala, acorde, equalizador e Program Change de 1 a 16.
-- A primeira instalação sai do firmware original V15 ou V16 da M-VAVE. O modo controlador e o pendrive são só do SMK-37.
+- A primeira instalação sai do firmware original V15 ou V16 da M-VAVE. O modo controlador é só do SMK-37.
 
 ## Versão 1.3.0 beta 7, em teste
 
 É a versão que o site instala agora. Pode ter defeito: não use no show nem no culto. A última estável é a 1.2.2, na aba Versões antigas do site e em Releases.
 
 - Segundo teclado ligado no SMK-37, por USB ou Bluetooth, com timbre próprio (SMK-37 Pro e Elite).
-- Timbres grandes tocando direto do pendrive, e cada pad lembra o seu.
+- Timbres grandes tocando direto do pendrive, e cada pad lembra o seu. No FM-1, cada tecla branca lembra o seu.
 - Samples nos pads: um kit de worship nos pads de cima do banco 2 e bateria nos de baixo. Dá para trocar por áudios seus.
 - Botão FX com filtro, efeitos, reverb e shimmer em quatro telas.
 - Até 8 presets no modo controlador, trocados pelas setas.
@@ -105,8 +106,8 @@ que não fazem parte deste repositório; `base/README.md` explica o que a plataf
 ```sh
 python sim/compila.py --sem-banco      # gera app/build/smk37/stage37.bin (SMK-37 Pro)
 python sim/compila.py --sem-banco --model elite   # SMK-37 Elite (ou --model mke: MKE-P37)
-python sim/compila.py --sem-banco --ble --pendrive  # com Bluetooth e pendrive, como o site entrega no Pro e no Elite
-python sim/compila.py --sem-banco --fm1 --ble       # FM-1, com Bluetooth (sem --ble: sem ele)
+python sim/compila.py --sem-banco --ble --pendrive  # com Bluetooth e pendrive, como o site entrega no Pro, no Elite e no FM-1
+python sim/compila.py --sem-banco --fm1 --ble --pendrive  # FM-1, com Bluetooth e pendrive
 sh sim.sh sim/t2.txt saida             # compila o simulador e roda um roteiro de teste
 ```
 

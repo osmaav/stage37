@@ -7,7 +7,7 @@
  *   const P = PainelFM1.cria(caixa, { mapa: true })        so o mapa
  *   const P = PainelFM1.cria(caixa, { ao: (nome) => {}, ve: (nome) => {}, gira: (nome, passos) => {} })
  *   P.poe({ pagina, timbres, sel, cam, acesos, tela })
- * Uma tecla branca por timbre (1 a 16); duas juntas: a primeira e o timbre e a segunda, o layer. A primeira preta abre o Bluetooth; as outras nao tem funcao.
+ * Uma tecla branca por timbre (1 a 16); duas juntas: a primeira e o timbre e a segunda, o layer. A primeira preta abre o Bluetooth e a segunda, o pendrive; as outras nao tem funcao.
  * Nomes: FX SEL ENV LFO EDIT GLO HOME SAVE ARP SEQ PLAY REC OCT- OCT+ MASTER SELECT PRESETS ALGORITHM K1..K4, b1..b16 (teclas
  * brancas), p1..p11 (pretas), TELA */
 (function () {
@@ -129,9 +129,9 @@
     el('rect', { x: 30, y: 326, width: 940, height: 294, rx: 20, fill: '#202427' }, svg);
     const pas = 57.5, X = (i) => 40 + i * pas, lt = 47;
     PRETA_DEPOIS.forEach((a, k) => {
-      const g = el('g', { class: k ? 'tp nada' : 'tp bt' }, svg), x = X(a + 1) - lt / 2 - 2;
+      const g = el('g', { class: k > 1 ? 'tp nada' : 'tp bt' }, svg), x = X(a + 1) - lt / 2 - 2;
       el('rect', { x, y: 340, width: lt, height: 92, rx: lt / 2, class: 'cx' }, g);
-      if (!k) tx(g, x + lt / 2 + 5, 386, 'BLUETOOTH', 13.5, '', -90);
+      if (k < 2) tx(g, x + lt / 2 + 5, 386, k ? 'PENDRIVE' : 'BLUETOOTH', 13.5, '', -90);
       liga(g, 'p' + (k + 1), 'Tecla preta ' + (k + 1));
     });
     const G = el('g', { id: vivo ? 'fmteclas' : 'fmteclas-' + id }, svg);

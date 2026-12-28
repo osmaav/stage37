@@ -10,7 +10,7 @@
    * O Rhodes e o orgao com Leslie sao pecas opcionais do firmware: so entram (e so gastam) se algum pad usar. */
   const BANK_MAX = 299500;                     /* o que sobra para os timbres no firmware mais enxuto (fw/elite/basico.bin da v152, com Bluetooth, pendrive, segundo teclado e timbres do pendrive: 299.552 B) */
   const BANK_MAX_MKE = 378 * 1024;             /* o mesmo no MKE-P37, que nao tem Bluetooth nem pendrive (fw/mke/basico.bin: 387.200 B) */
-  const BANK_MAX_FM1 = 332200;             /* o mesmo no FM-1, com Bluetooth (fw/fm1/basico.bin: 332.284 B) */
+  const BANK_MAX_FM1 = 304200;             /* o mesmo no FM-1, com Bluetooth, pendrive e timbres do pendrive (fw/fm1/basico.bin da v153: 304.348 B) */
   const MOTOR = { 2: 150 * 1024, 4: 65 * 1024 };
 
   const f32 = (...a) => new Uint8Array(new Float32Array(a).buffer);

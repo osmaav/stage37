@@ -96,7 +96,7 @@ if (PENDRIVE or BLE_NOVO) and "--fm1" not in sys.argv:  # dois teclados com dois
     build.CFLAGS = build.CFLAGS + ["-DPK_NP=4"]
 if BLE_NOVO and PENDRIVE and not {"--fm1", "--sem-rhodes", "--sem-orgao"} & set(sys.argv):   # tudo junto: as duas areas de memoria no limite (palco.c)
     build.CFLAGS = build.CFLAGS + ["-DSTAGE_TROCA_RAM=1"]
-if PENDRIVE and "--fm1" not in sys.argv:       # o timbre que toca do pendrive (palco.h, TEM_PENT)
+if PENDRIVE:                                   # o timbre que toca do pendrive (palco.h, TEM_PENT)
     build.CFLAGS = build.CFLAGS + ["-DSTAGE_PENT=1"]
 if "--dois" in sys.argv:                                 # so para medir no emulador: os dois teclados ligados desde o comeco
     sys.argv.remove("--dois")

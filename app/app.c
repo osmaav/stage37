@@ -27,7 +27,7 @@
  * teclado; o FM-1 nao toca pelas proprias teclas e nao tem modo controlador.
  *   teclas brancas 1-16          um timbre em cada uma. Uma sozinha: so ele (o layer sai); outra junto com a do timbre: o layer.
  *                                Segurar a do timbre 3 s: salva os ajustes dele (e nao mexe no layer)
- *   teclas pretas                sem funcao (no firmware com Bluetooth, segurar a primeira 1 s abre a tela dele)
+ *   teclas pretas                segurar a primeira 1 s abre a tela do Bluetooth; a segunda, a do pendrive; as outras, sem funcao
  *   K1-K4                        3 paginas (SELECT ou EDIT): TIMBRE cutoff, ataque, release, efeito (do timbre ou do layer: SEL)
  *                                MISTURA volume e reverb do timbre e do layer; EQ grave, medio, agudo
  *   ARP  SEQ  PLAY  REC          arpejador, repetir notas, escala e acorde: um toque liga e abre os ajustes, outro sai, segurar 3 s desliga
@@ -3178,7 +3178,7 @@ static ENXUTA void input_fm1(void)
     dim |= PT;
 #endif
 #if PEN
-    if (pen.atual >= 0 || pt.aberta)         /* a do pendrive: acesa com a tela aberta ou com musica */
+    if (pen.atual >= 0 || pt.aberta || SOM_ON)   /* a do pendrive: acesa com a tela aberta, com musica ou com um timbre dele */
         lit |= PD;
     dim |= PD;
 #endif

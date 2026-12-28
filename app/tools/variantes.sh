@@ -1,6 +1,6 @@
 #!/bin/sh
 # compila tudo o que o site entrega em app/build/variantes: por modelo, as 4 variantes de motor (completo, sem-rhodes,
-# sem-orgao, basico). O Pro e o Elite vao com Bluetooth e pendrive, e o FM-1 com Bluetooth. Os modelos rodam juntos: cada
+# sem-orgao, basico). O Pro, o Elite e o FM-1 vao com Bluetooth e pendrive; o MKE-P37, sem os dois. Os modelos rodam juntos: cada
 # um tem a sua pasta de saida. (Ate a 1.2.2 havia tambem as versoes sem Bluetooth ou sem o pendrive.)
 # uso: sh app/tools/variantes.sh [pasta de saida]
 cd "$(dirname "$0")/../.."
@@ -10,7 +10,7 @@ um() {   # modelo pasta-da-saida pasta-do-build
     p="--model $m"; [ "$m" = fm1 ] && p="--fm1"
     ops="com"
     for o in $ops; do
-        case "$m-$o" in mke-*|*-sem-os-dois|fm1-sem-bt) f="";; fm1-com) f="--ble";; fm1-com-pen) f="--ble --pendrive";; fm1-so-pen) f="--pendrive";; *-com) f="--ble --pendrive";; *-sem-bt) f="--pendrive";; *-sem-pen) f="--ble";; esac
+        case "$m-$o" in mke-*) f="";; *) f="--ble --pendrive";; esac
         if [ $o = com ]; then s=$d; else s=$d/$o; fi
         mkdir -p "$s"
         for v in completo sem-rhodes sem-orgao basico; do

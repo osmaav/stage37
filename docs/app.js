@@ -5,13 +5,13 @@
   const B = window.Banco, M = window.Motor, $ = (id) => document.getElementById(id);
   /* o modelo do teclado: cada um tem o seu firmware (fw/<pasta>/), a sua identidade no pacote e o seu espaco.
    * Pro, Elite e MKE-P37 sao a mesma placa com nomes diferentes. O FM-1 e outra placa: la o Stage 37 e um modulo de
-   * som (as notas chegam pela entrada MIDI de outro teclado), sem modo controlador nem pendrive; o Bluetooth dele recebe as notas. */
-  /* pen: o modelo tem o pendrive e os samples nos pads (Pro e Elite) */
+   * som (as notas chegam pela entrada MIDI de outro teclado), sem modo controlador; o Bluetooth dele recebe as notas. */
+  /* usb: o modelo le o pendrive (Pro, Elite e FM-1), com o PNO COMPACT de fabrica; pen: tem tambem os samples nos pads (Pro e Elite) */
   const MODELOS = {
-    pro: { nome: 'SMK-37 Pro', curto: 'SMK-37', prod: 'SMK-37 Pro_490101', dir: '', board: 'smk37', max: B.BANK_MAX, pen: 1 },
-    elite: { nome: 'SMK-37 Elite', curto: 'SMK-37', prod: 'SMK-37 Elite_490101', dir: 'elite/', board: 'smk37', max: B.BANK_MAX, pen: 1 },
+    pro: { nome: 'SMK-37 Pro', curto: 'SMK-37', prod: 'SMK-37 Pro_490101', dir: '', board: 'smk37', max: B.BANK_MAX, usb: 1, pen: 1 },
+    elite: { nome: 'SMK-37 Elite', curto: 'SMK-37', prod: 'SMK-37 Elite_490101', dir: 'elite/', board: 'smk37', max: B.BANK_MAX, usb: 1, pen: 1 },
     mke: { nome: 'MKE-P37', curto: 'MKE-P37', prod: 'MKE-P37_490101', dir: 'mke/', board: 'smk37', max: B.BANK_MAX_MKE },
-    fm1: { nome: 'FM-1', curto: 'FM-1', prod: 'FM-1_490101', dir: 'fm1/', board: 'fm1', max: B.BANK_MAX_FM1 },
+    fm1: { nome: 'FM-1', curto: 'FM-1', prod: 'FM-1_490101', dir: 'fm1/', board: 'fm1', max: B.BANK_MAX_FM1, usb: 1 },
   };
   let modelo = 'pro';
   try { const m = localStorage.getItem('stage37.modelo'); if (MODELOS[m]) modelo = m; } catch (e) { /* sem memoria: fica o Pro */ }
@@ -29,7 +29,7 @@
   { const k = lib.findIndex((t) => t.name === 'PNO COMPACT') + 1 || 1;   /* os outros pianos, no mesmo motor do PIANO (pianos.js, feito por app/tools/medir_pianos.py) */
     lib.splice(k, 0, ...(window.PALCO_PIANOS || []).map((e) => ({ id: e.name, cat: 'Pianos', name: e.name, sub: e.sub, type: B.T.PIANO, icon: 0, fx: B.FX.WIDTH, data: Uint8Array.from(atob(e.b64), (c) => c.charCodeAt(0)) }))); }
   if (window.PALCO_FM128) lib.push(...B.fmFabrica(Uint8Array.from(atob(window.PALCO_FM128), (c) => c.charCodeAt(0))));
-  const PADRAO = () => (MD().pen ? B.PADRAO_SMK : B.PADRAO);   /* Pro e Elite: o PNO COMPACT no lugar do PIANO, para caber tudo */
+  const PADRAO = () => (MD().usb ? B.PADRAO_SMK : B.PADRAO);   /* Pro, Elite e FM-1: o PNO COMPACT no lugar do PIANO, para caber tudo */
   const pads = Array.from({ length: NP }, (_, i) => lib.find((t) => t.name === PADRAO()[i]) || null);
   /* os samples dos pads 13 a 16 (samples.js): ficam por cima do pad, no SMK-37; o FM-1 nao tem pads e nao recebe */
   /* 0 a 3: os pads de cima (13 a 16); 4 a 7: os de baixo, na mesma coluna. smpDe: a coluna inteira, do jeito que vai para o teclado
@@ -109,7 +109,7 @@
       d.className = 'linha'; d.style.marginBottom = '12px'; d.appendChild(b); cx.appendChild(d);
     }
     p('Tire ou diminua um timbre.');
-    if (MD().pen) p('Os timbres grandes também podem ficar no pendrive e tocar de lá. A aba Pendrive mostra como.', 'peq');
+    if (MD().usb) p('Os timbres grandes também podem ficar no pendrive e tocar de lá. A aba Pendrive mostra como.', 'peq');
   }
   function desenha() {
     const P = $('pads');
@@ -521,6 +521,7 @@
     PLAY: 'Um clique liga a escala e abre os ajustes. Outro clique sai, e ela continua ligada. Segurar 3 segundos desliga.', REC: 'Um clique liga o acorde com uma tecla só e abre os ajustes. Outro clique sai, e ele continua ligado. Segurar 3 segundos desliga.',
     TELA: 'Mostra o timbre, o layer e o que os knobs 1 a 4 ajustam agora.', K: 'Os knobs 1 a 4 ajustam o que aparece embaixo, na tela. Arraste para cima e para baixo.',
     b: 'Uma tecla sozinha toca só aquele timbre. Duas juntas: a primeira é o timbre e a segunda entra como layer.', n: 'Esta tecla preta não tem função.',
+    p2: 'Segure por 1 segundo para abrir o pendrive. SELECT escolhe, SAVE toca a música ou põe o timbre na tecla, e GLO sai.',
     p1: 'Segure por 1 segundo para abrir o Bluetooth. O FM-1 procura e mostra a lista na tela: escolha no SELECT e conecte no SAVE.',
   };
   const fmDesc = (n) => FMD[n] || (/^K/.test(n) ? FMD.K : /^b/.test(n) ? FMD.b : FMD.n);
@@ -792,7 +793,7 @@
   $('c_les').onchange = (e) => M.send('leslie', +e.target.value);
   /* o pacote de instalacao: a variante do firmware que os timbres pedem (com ou sem a peca do Rhodes e a do orgao)
    * e o banco colado depois dela; fwpkg.js monta no mesmo formato da fm1-base */
-  const pega = async (f) => { const r = await fetch('fw/' + f + '?v=1631'); if (!r.ok) throw new Error('não achei fw/' + f); return new Uint8Array(await r.arrayBuffer()); };
+  const pega = async (f) => { const r = await fetch('fw/' + f + '?v=1632'); if (!r.ok) throw new Error('não achei fw/' + f); return new Uint8Array(await r.arrayBuffer()); };
   const variante = () => { const r = pads.some((t) => t && t.type === B.T.RHODES), o = pads.some((t) => t && t.type === B.T.ORGAN); return r && o ? 'completo' : r ? 'sem-orgao' : o ? 'sem-rhodes' : 'basico'; };
   async function pacote() {
     const v = variante();
@@ -1192,7 +1193,7 @@
       msg('Não consegui abrir esse arquivo: ' + err.message, 7000);
     }
   };
-  const SOSMK = ['controlador', 'midisuite', 'pendrive'];   /* abas que o FM-1 nao tem */
+  const SOSMK = ['controlador', 'midisuite'];   /* abas que o FM-1 nao tem */
   function poeModelo(k) {
     if (!MODELOS[k]) return;
     modelo = k;
@@ -1254,7 +1255,7 @@
   const migra = (o) => {
     if (modelo === 'mke' || !o || !Array.isArray(o.pads) || o.pads.length !== 8) return o;
     const deFab = (l) => o.pads.every((p, i) => p && p.id === l[i] && !p.b64);
-    if (!deFab(FABRICA_11) && !(MD().pen && deFab(B.PADRAO))) return o;      /* os da 1.2 (com o PIANO grande) nao cabem mais no Pro e no Elite */
+    if (!deFab(FABRICA_11) && !(MD().usb && deFab(B.PADRAO))) return o;      /* os da 1.2 (com o PIANO grande) nao cabem mais no Pro, no Elite e no FM-1 */
     o.pads = o.pads.map((p, i) => { const t = lib.find((x) => x.name === PADRAO()[i]); return t ? { id: t.id, cat: t.cat } : p; });
     return o;
   };

@@ -233,7 +233,7 @@ static ENXUTA void draw_pen(void)
             pen_corta(t, 196);
             cv_text(19, 46, &F_TXT, t, K_VERDE);
             t[0] = 0;
-            cat_(t, "tocando no pad "), num_(t, pn.lugar + 1);
+            cat_(t, STAGE_SMK ? "tocando no pad " : "tocando na tecla "), num_(t, pn.lugar + 1);
             if (pk_pen_faltas() != pn.faltas)
                 cat_(t, "  \xB7  falhas "), num_(t, (int)(pk_pen_faltas() - pn.faltas));
             cv_text(19, 64, &F_TXT, t, K_TEXTO);
@@ -305,7 +305,7 @@ static ENXUTA void draw_pen(void)
                 if (pn_l.idx[p] == k)
                     q = p + 1, n++;
             if (n)
-                u[0] = 0, n > 1 ? (num_(u, n), cat_(u, " pads")) : (cat_(u, "pad "), num_(u, q));
+                u[0] = 0, n > 1 ? (num_(u, n), cat_(u, STAGE_SMK ? " pads" : " teclas")) : (cat_(u, STAGE_SMK ? "pad " : "tecla "), num_(u, q));
 #endif
             cv_text(180, y, &F_TXT, u, k == pen.sel ? K_BRANCO : K_FRACO);
         }
@@ -322,7 +322,7 @@ static ENXUTA void draw_pen(void)
         cat_(t, STAGE_SMK ? "< > escolhe  \xB7  PLAY toca  \xB7  K1 vol " : "SAVE toca/para  \xB7  GLO sai  \xB7  K1 vol ");
         num_(t, pen.vol);
         if (SOM_ON)
-            t[0] = 0, cat_(t, "PLAY liga e desliga  \xB7  SEQ sai");
+            t[0] = 0, cat_(t, STAGE_SMK ? "PLAY liga e desliga  \xB7  SEQ sai" : "SAVE liga e desliga  \xB7  GLO sai");
 #if PEN_MEDE
         if (STAGE_SMK) t[0] = 0, cat_(t, "PLAY toca  \xB7  KNOB BANK mede");
 #endif
@@ -419,6 +419,28 @@ static ENXUTA void pen_desenha(void)
         draw_pen();
     }
 }
+#if PEN_SOM
+/* PLAY (SMK-37) ou SAVE (FM-1) na lista, quando o assunto e um timbre (o escolhido, ou o que esta tocando); 0: e so musica */
+static ENXUTA int pen_som_toca(void)
+{
+    if (!pen.n || pen_estado() != PEN_PRONTO || (pen_tipo[pen.sel] != 2u && !SOM_ON))
+        return 0;
+    pt.aviso = 0;
+    if (pen_tipo[pen.sel] != 2u) {           /* o anel da musica esta com o timbre */
+        pn_sai(-1);
+        pn.musica = 1;
+    } else {
+        pn.musica = 0;
+        if (pen.atual >= 0)
+            pen_para();
+        pn_escolhe(pen.sel);
+    }
+    pt.desenha = ui.head = 1;
+    return 1;
+}
+#else
+#define pen_som_toca() 0
+#endif
 #if !STAGE_SMK
 /* FM-1. tecla: a segunda preta (1: apertada); gira, k1, save: o que o SELECT, o K1 e o SAVE fizeram com a tela aberta e sem
  * outra tela de ajustes por cima. */
@@ -437,7 +459,8 @@ static ENXUTA void pen_tecla_fm1(int apertada)
             if (pen.atual >= 0) {            /* fora da tela, um toque para a musica */
                 pen_para();
                 ui.head = 1;
-                pen_liga(0);
+                if (!SOM_ESPERA)
+                    pen_liga(0);
                 app_say("PENDRIVE", "M\xDASICA PAROU");
             } else {
                 app_say("PENDRIVE", "SEGURE 1 SEGUNDO");
@@ -466,7 +489,7 @@ static ENXUTA void pen_controles_fm1(int gira, int k1, int save)
     }
     if (save && pen_estado() == PEN_TECLADO) {
         pen_liga(0), pen_fecha_tela();
-    } else if (save) {
+    } else if (save && !pen_som_toca()) {
         if (pen.atual >= 0 && pen.atual == pen.sel)
             pen_para();
         else if (pen.n && pen_estado() == PEN_PRONTO)
@@ -532,22 +555,8 @@ static ENXUTA int pen_botoes(uint32_t hit, uint32_t sh)
         pen_liga(0), pen_fecha_tela();
         return 0;
     }
-#if PEN_SOM
-    if ((hit >> B_PLAY & 1u) && pen.n && pen_estado() == PEN_PRONTO && (pen_tipo[pen.sel] == 2u || SOM_ON)) {
-        pt.aviso = 0;
-        if (pen_tipo[pen.sel] != 2u) {       /* o anel da musica esta com o timbre */
-            pn_sai(-1);
-            pn.musica = 1;
-        } else {
-            pn.musica = 0;
-            if (pen.atual >= 0)
-                pen_para();
-            pn_escolhe(pen.sel);
-        }
-        pt.desenha = ui.head = 1;
+    if ((hit >> B_PLAY & 1u) && pen_som_toca())
         hit &= ~(1u << B_PLAY);
-    }
-#endif
     if (hit >> B_PLAY & 1u) {
         if (pen.atual >= 0 && pen.atual == pen.sel)
             pen_para();

@@ -1,0 +1,121 @@
+# FM-1: um timbre do pendrive numa tecla (PALCO_PEN: pasta com 01 Timbre.s37, 02 Musica.wav e os ruins, como o t48)
+wait 300
+key b1 down
+wait 1200
+key b1 up
+wait 400
+expect pen 1
+expect pen_n 5
+shot f10_1.png
+# SAVE poe na tecla do timbre de agora
+tap SAVE
+wait 40
+shot f10_2.png
+wait 700
+expect som_st 4
+expect som_pad 0
+expect som_faltas 0
+expect has 0
+shot f10_3.png
+tap GLO
+wait 100
+expect pen 0
+expect pen_est 7
+shot f10_4.png
+# as notas do outro teclado saem do pendrive
+midi TRS 90 3C 64
+midi TRS 90 40 40
+midi TRS 90 43 64
+wait 1000
+expect som_vivas 3
+expect som_faltas 0
+midi TRS 80 3C 00
+midi TRS 80 40 00
+midi TRS 80 43 00
+wait 700
+expect som_vivas 0
+expect voices 0
+# outra tecla: o timbre dela; ele segue aberto
+key w2 down
+wait 60
+key w2 up
+wait 200
+expect main 2
+expect som_pad 0
+midi TRS 90 3C 64
+wait 200
+expect som_vivas 0
+expect voices 1
+midi TRS 80 3C 00
+wait 900
+# em layer com ele
+key w2 down
+wait 30
+key w0 down
+wait 60
+key w0 up
+key w2 up
+wait 300
+expect layer 0
+midi TRS 90 3C 64
+wait 300
+expect som_vivas 1
+expect voices 2
+midi TRS 80 3C 00
+wait 900
+key w0 down
+wait 60
+key w0 up
+wait 300
+expect main 0
+# guarda a escolha (3 s em silencio) e, ao ligar de novo com o pendrive, a tecla volta com ele
+wait 4000
+reboot
+wait 300
+expect som_st 0
+key b1 down
+wait 1200
+key b1 up
+wait 1200
+expect som_st 4
+expect som_pad 0
+# a musica no lugar do timbre: um de cada vez
+turn SELECT 1
+wait 60
+expect pen_sel 1
+tap SAVE
+wait 500
+expect som_st 0
+expect pen_toca 1
+tap SAVE
+wait 1200
+expect pen_toca -1
+# a musica parou: o timbre da tecla volta sozinho
+expect som_st 4
+# SAVE nele de novo: a tecla esquece
+turn SELECT -1
+wait 60
+expect pen_sel 0
+tap SAVE
+wait 400
+expect som_st 0
+expect som_pad -1
+# segurar SAVE nao salva
+press SAVE
+wait 3300
+release SAVE
+wait 100
+expect has 0
+# (o toque pos o timbre de volta; mais um tira)
+expect som_st 4
+tap SAVE
+wait 400
+expect som_st 0
+tap GLO
+wait 100
+expect pen 0
+midi TRS 90 3C 64
+wait 200
+expect som_vivas 0
+expect voices 1
+midi TRS 80 3C 00

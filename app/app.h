@@ -30,12 +30,8 @@ void app_fast(void);
 void app_loop(void);
 #endif
 
-#if defined(PLAT_HOST) || (defined(BOARD_SMK37) && BOARD_SMK37)
 enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_PADS_PEN, OBJ_NOBJ };   /* OBJ_PADS_PEN: o timbre do pendrive de cada pad (pen_som.h) */
-#else
-enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_NOBJ };
-#endif
-#define APP_STORE_MAP {0xFC000u, 0xDC000u}
+#define APP_STORE_MAP {0xFC000u, 0xDC000u, 0xDE000u}       /* so no FM-1; no SMK-37 o lugar sai do numero (storage.c) */
 
 void app_init(void);
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12);

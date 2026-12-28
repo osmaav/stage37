@@ -79,7 +79,7 @@ typedef struct {
  * corte do filtro (centesimos, 0 = sem), quanto o envelope abre (centesimos, com sinal), ataque e queda do envelope
  * ((timecents + 12000) / 100), sustentacao (%), ressonancia (dB), 4 de reserva. Zonas com a mesma faixa tocam juntas (camadas). */
 
-/* O timbre que toca do pendrive (sim/compila.py --pendrive, so no SMK-37; pent.c). O arquivo ".s37", em blocos de 512
+/* O timbre que toca do pendrive (sim/compila.py --pendrive; pent.c). O arquivo ".s37", em blocos de 512
  * bytes: no bloco 0, "S37P", versao (1; 2 se ha fmt 4 ou 5), nzone (u16), camadas (u8: quantas gravacoes uma nota usa, 1 ou 2), reserva (u8),
  * o bloco onde a tabela comeca (u32), quantos blocos o arquivo tem (u32), pkb_slot (48 bytes, no byte 16); no bloco da
  * tabela, um pkb_samp com rsv[0] = 48 e as suas zonas, em que fmt = 3, 4 ou 5, off = o bloco da gravacao no arquivo, 44 e 45 = a
@@ -87,7 +87,7 @@ typedef struct {
  * por bloco, 4 bits por amostra. fmt 4 (8 bits, 480 por bloco) e 5 (6 bits, 640 por bloco), para o que chia em 4: grupos de
  * 32 amostras, cada um com 1 byte (bits 0 a 5 o passo, 6 e 7 a previsao) e os codigos (em 6 bits, 4 codigos em 3 bytes, o
  * primeiro nos bits de baixo). So o comeco de cada gravacao fica na memoria; o resto e lido enquanto toca. */
-#if (defined(STAGE_PENT) || defined(PLAT_HOST)) && defined(BOARD_SMK37) && BOARD_SMK37
+#if defined(STAGE_PENT) || defined(PLAT_HOST)
 #define TEM_PENT 1
 #define PP_BL(fmt) ((fmt) == 4 ? 480u : (fmt) == 5 ? 640u : 896u)   /* amostras em um bloco de 512 bytes */
 #define PP_N 12                              /* quantas gravacoes tocam ao mesmo tempo */

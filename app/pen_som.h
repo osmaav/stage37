@@ -272,7 +272,7 @@ static ENXUTA void pn_ve(void)
         return;
     if (a[4] || (casa >= 0 && (casa == a[2] || casa == a[3]))) {
         if (mudou)
-            app_say(a[4] ? "M\xDASICA TOCANDO" : "EM USO NO OUTRO", "TIMBRE DO PAD");
+            app_say(a[4] ? "M\xDASICA TOCANDO" : "EM USO NO OUTRO", STAGE_SMK ? "TIMBRE DO PAD" : "TIMBRE DA TECLA");
         return;
     }
     pn_abre_pad(k);
@@ -325,7 +325,7 @@ static ENXUTA int pn_passo(void)
     uint32_t i;
     if (pn.st != PN_NADA && pen_estado() != PEN_PRONTO) {   /* o pendrive saiu */
         if (pn.st != PN_SAINDO)
-            app_say("PENDRIVE SAIU", "TIMBRE DO PAD");
+            app_say("PENDRIVE SAIU", STAGE_SMK ? "TIMBRE DO PAD" : "TIMBRE DA TECLA");
         if (pn.st != PN_SAINDO || pn.quer >= 0)
             pn_sai(-1);
     }
