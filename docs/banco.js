@@ -186,6 +186,115 @@
     const d = n > 8 ? -(n * sxy - sx * sy) / (n * sxx - sx * sx) : 0;
     return { t0: a * h / sr, d: Math.max(0, d) };
   }
+  /* ---- a nota que morre (piano, violao, harpa): a mesma regra do pendrive ----
+   * No pendrive a gravacao toca inteira. Aqui, se ela cabe, tambem: sem loop nenhum. Se nao cabe, fica o comeco de verdade e o resto
+   * segue a queda da gravacao inteira: o que se repete e o som do fim do trecho, com cada parcial parado (sem o vai e vem das cordas). */
+  function fft(re, im) {
+    const n = re.length;
+    for (let i = 1, j = 0; i < n; i++) {
+      let b = n >> 1;
+      for (; j & b; b >>= 1) j ^= b;
+      j ^= b;
+      if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+    }
+    for (let l = 2; l <= n; l <<= 1) {
+      const c = new Float64Array(l >> 1), s = new Float64Array(l >> 1);
+      for (let k = 0; k < l >> 1; k++) { c[k] = Math.cos(2 * Math.PI * k / l); s[k] = -Math.sin(2 * Math.PI * k / l); }
+      for (let i = 0; i < n; i += l) for (let k = 0; k < l >> 1; k++) {
+        const a = i + k, b = a + (l >> 1), x = re[b] * c[k] - im[b] * s[k], y = re[b] * s[k] + im[b] * c[k];
+        re[b] = re[a] - x; im[b] = im[a] - y; re[a] += x; im[a] += y;
+      }
+    }
+  }
+  /* a curva de volume da gravacao (dB, a cada 50 ms, media de 200 ms), ate o loop do SF2 */
+  function curva(x, sr, fim) {
+    const h = Math.round(sr * 0.05), n = Math.floor(Math.min(fim, x.length, sr * 12) / h), p = new Float64Array(n), e = new Float64Array(n);
+    for (let k = 0; k < n; k++) { let s = 0; for (let i = k * h; i < k * h + h; i++) s += x[i] * x[i]; p[k] = s / h; }
+    for (let k = 0; k < n; k++) { let s = 0, c = 0; for (let j = Math.max(0, k - 1); j <= Math.min(n - 1, k + 2); j++) { s += p[j]; c++; } e[k] = 10 * Math.log10(s / c + 1e-12); }
+    return e;
+  }
+  function reta(e, a, b) {           /* quanto cai, em dB por segundo, do quadro a ao b */
+    let n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+    for (let k = a; k < b; k++) { const t = k * 0.05; n++; sx += t; sy += e[k]; sxx += t * t; sxy += t * e[k]; }
+    return n > 3 ? -(n * sxy - sx * sy) / (n * sxx - sx * sx) : 0;
+  }
+  /* a nota morre? (e onde esta o pico). Com loop no SF2, so se ele comeca quando o som ja caiu bem */
+  function morre(e, temLoop) {
+    let pk = 0;
+    for (let k = 1; k < Math.min(e.length, 30); k++) if (e[k] > e[pk]) pk = k;
+    let b = e.length;
+    while (b > pk + 5 && e[b - 1] < e[pk] - 50) b--;
+    const m = pk + Math.max(5, Math.round((b - pk) * 0.7));
+    if (b - pk < 6) return { pk, q: 0, cai: !temLoop && e[e.length - 1] < e[pk] - 20 };
+    const q = e[pk] - e[Math.min(b, e.length) - 1], r = reta(e, pk + 2, Math.min(b, m));
+    return { pk, q, cai: r > 1.2 && q > (temLoop ? 12 : 5) };
+  }
+  /* nada que se ouca acima de 10 kHz: 22050 Hz bastam, e cabe mais tempo de som (a mesma escolha do pendrive) */
+  function semAgudo(x, sr) {
+    const u = x.subarray(0, Math.min(x.length, Math.round(sr * 0.6))), r = 22050 / sr, n = Math.floor(u.length * r), y = resample(u, r, n);
+    let a = 0, b = 0;
+    for (let i = 0; i < u.length; i++) a += u[i] * u[i];
+    for (let i = 0; i < n; i++) b += y[i] * y[i];
+    return 1 - (b / n) / Math.max(1e-15, a / u.length) < 1e-4;
+  }
+  /* escreve em x[n-L..n) o som parado do trecho [a, b), e emenda. Devolve onde o loop comeca, ou -1 */
+  function parado(x, n, L0, sr, f0, vol) {
+    const N = 1 << Math.max(11, Math.min(15, Math.floor(Math.log2(Math.max(sr * 0.19, 6 * sr / f0))))), a0 = n - L0;
+    if (a0 < N * 0.6 || L0 < 3 * sr / f0) return -1;
+    const M = N >> 1, P = new Float64Array(M), pas = Math.max(1, Math.floor(N / 4)), ini = Math.max(0, n - Math.max(N, Math.round((n - sr * 0.08) * 0.6)));
+    let vez = 0, reU, imU, oU = 0, reA, imA, oA = 0;
+    for (let o = ini; o + N <= n || !vez; o += pas) {     /* a media do volume de cada parcial no fim do trecho; a fase, da ultima janela */
+      const re = new Float64Array(N), im = new Float64Array(N);
+      for (let i = 0; i < N; i++) re[i] = (o + i < n ? x[o + i] : 0) * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
+      fft(re, im);
+      for (let k = 0; k < M; k++) P[k] += re[k] * re[k] + im[k] * im[k];
+      vez++; reA = reU; imA = imU; oA = oU; reU = re; imU = im; oU = o;
+      if (o + N > n) break;
+    }
+    let mx = 0;
+    for (let k = 1; k < M; k++) { P[k] = Math.sqrt(P[k] / vez); mx = Math.max(mx, P[k]); }
+    const larg = Math.max(2, Math.floor(f0 * 0.4 * N / sr)), T = [];
+    for (let k = Math.max(2, Math.floor(f0 * 0.6 * N / sr)); k < M - 2; k++) {
+      if (P[k] < mx * 1e-4) continue;
+      let topo = true;
+      for (let j = Math.max(1, k - larg); j <= Math.min(M - 1, k + larg) && topo; j++) if (P[j] > P[k] || (P[j] === P[k] && j < k)) topo = false;
+      if (!topo) continue;
+      const u = Math.log(P[k - 1] + 1e-12), v = Math.log(P[k]), w = Math.log(P[k + 1] + 1e-12), d = Math.max(-0.5, Math.min(0.5, 0.5 * (u - w) / (u - 2 * v + w || 1)));
+      let s = 0;
+      for (let j = Math.max(1, k - 3); j <= Math.min(M - 1, k + 3); j++) s += P[j] * P[j];      /* a energia toda do parcial, mesmo espalhada pelo batimento */
+      let f = (k + d) * sr / N;
+      if (vez > 1) {                 /* a frequencia exata: quanto a fase andou entre as duas ultimas janelas */
+        const dt = (oU - oA) / sr, an = Math.atan2(imU[k], reU[k]) - Math.atan2(imA[k], reA[k]), sob = an / (2 * Math.PI) - f * dt, c = (sob - Math.round(sob)) / dt;
+        if (Math.abs(c) < 0.4 * sr / N) f += c;
+      }
+      T.push({ f, a: Math.sqrt(s / 1.5) * 4 / N, fase: Math.atan2(imU[k], reU[k]) - Math.PI * d });
+    }
+    if (!T.length) return -1;
+    /* o loop tem um numero inteiro de voltas da nota: a afinacao fica a da gravacao */
+    let base = null;
+    for (const p of T) { const h = Math.round(p.f / f0); if (h >= 1 && h <= 4 && Math.abs(p.f / h / f0 - 1) < 0.03 && (!base || p.a > base.a * (h > base.h ? 4 : 1))) base = { a: p.a, h, f: p.f / h }; }
+    const f1 = base ? base.f : f0, voltas = Math.max(2, Math.floor(L0 * f1 / sr)), L = Math.round(voltas * sr / f1), a = n - L, X = Math.min(Math.round(sr * 0.12), L, a - 1);
+    if (a < 64 || L < 32) return -1;
+    const y = new Float64Array(L), c = oU + N / 2 - a;
+    for (const p of T) {
+      const g = Math.max(1, Math.round(p.f * L / sr));
+      if (g * 2 >= L) continue;
+      const w = 2 * Math.PI * g / L, cw = 2 * Math.cos(w), f = p.fase;
+      /* a fase da janela e a do seu comeco (oU); leva ate o meio com a frequencia medida e dai em diante com a do loop */
+      const meio = f + 2 * Math.PI * p.f * (N / 2) / sr;
+      let y1 = p.a * Math.cos(meio + w * (-1 - c)), y2 = p.a * Math.cos(meio + w * (-2 - c));
+      for (let i = 0; i < L; i++) { const v = cw * y1 - y2; y[i] += v; y2 = y1; y1 = v; }
+    }
+    /* mesmo volume do trecho que substitui */
+    let ea = 0, eb = 0;
+    const de = Math.max(0, n - Math.round(sr * 0.25));
+    for (let i = de; i < n; i++) ea += x[i] * x[i];
+    for (let i = 0; i < L; i++) eb += y[i] * y[i];
+    const perto = Math.sqrt(ea / (n - de)), g = Math.max(perto * 0.4, Math.min(perto * 2.5, vol)) / Math.sqrt(Math.max(1e-15, eb / L));
+    for (let i = 0; i < X; i++) { const t = 0.5 - 0.5 * Math.cos(Math.PI * (i + 1) / X), k = a - X + i; x[k] = x[k] * (1 - t) + y[(i - X + L * 2) % L] * g * t; }
+    for (let i = 0; i < L; i++) x[a + i] = y[i] * g;
+    return a;
+  }
   /* src: {pcm Float32 mono, sr, root, cents, loopStart, loopEnd (ou -1)}; bytes: o tamanho que a zona pode ter */
   function makeZone(src, bytes, fmt = 0) {
     const nmax = Math.max(1200, fmt === 1 ? bytes >> 1 : fmt === 2 ? Math.floor(bytes * 32 / 33) : bytes * 2), f0 = 440 * Math.pow(2, (src.root - 69) / 12);
@@ -193,7 +302,15 @@
     const hasLoop = src.loopEnd > src.loopStart + 4 && src.loopEnd <= pcm.length;
     if (fmt && (hasLoop ? src.loopEnd : pcm.length) * ratio > nmax && (hasLoop ? src.loopEnd : pcm.length) * 22050 / src.sr <= nmax * 1.02)
       ratio = Math.min(ratio, nmax / (hasLoop ? src.loopEnd : pcm.length) * 0.999);   /* cabe inteiro se baixar um pouco a taxa */
-    const dc = decayOf(pcm, src.sr);
+    const dc = decayOf(pcm, src.sr), cv = curva(src.pcm, src.sr, hasLoop ? src.loopStart : src.pcm.length), mo = morre(cv, hasLoop);
+    if (hasLoop && src.loopStart < src.sr * 2 && mo.q < 20) mo.cai = false;      /* loop cedo e ainda forte: o SF2 quer que sustente ali */
+    if (mo.cai && fmt && !hasLoop) {   /* o silencio do fim nao gasta memoria (como no pendrive) */
+      let pm = 0, f = pcm.length;
+      for (let i = 0; i < f; i++) pm = Math.max(pm, Math.abs(pcm[i]));
+      while (f > 2000 && Math.abs(pcm[f - 1]) < pm * 0.001) f--;
+      if (f < pcm.length) src = Object.assign({}, src, { pcm: pcm = pcm.subarray(0, f) });
+    }
+    if (mo.cai && fmt && ratio * src.sr > 22050 && pcm.length * ratio > nmax && semAgudo(pcm, src.sr)) ratio = 22050 / src.sr;
     if (hasLoop && src.loopEnd * ratio <= nmax) {
       const L = src.loopEnd - src.loopStart, L2 = Math.max(2, Math.round(L * ratio));
       ratio = L2 / L;                /* o loop fica com um numero inteiro de amostras: nao desafina */
@@ -204,22 +321,26 @@
       n = Math.min(nmax, Math.floor(pcm.length * ratio));
       pcm = resample(pcm.subarray(0, Math.min(pcm.length, Math.ceil(n / ratio) + 64)), ratio, n);
       const sr2 = src.sr * ratio, P = sr2 / (f0 * Math.pow(2, -(src.cents || 0) / 1200));
-      const cai = dc.d > 0.35 && !hasLoop;
-      if (n > 6 * P + 400 && (hasLoop || cai || pcm.length < src.pcm.length * ratio - 2)) {
+      const cai = mo.cai, inteira = !hasLoop && n >= Math.floor(src.pcm.length * ratio) - 2;
+      if (n > 6 * P + 400 && !(cai && inteira) && (hasLoop || cai || pcm.length < src.pcm.length * ratio - 2)) {
         if (cai) {                   /* som que morre (piano, violao): nivela o trecho e o teclado refaz a queda */
           kind = 'decai';
-          const w = Math.max(Math.round(2 * P), Math.round(sr2 * 0.03)), i0 = Math.min(n - 1, Math.round(dc.t0 * sr2));
-          const env = new Float32Array(n);
-          let acc = 0;
-          for (let i = 0; i < n; i++) {
-            acc += pcm[i] * pcm[i] - (i >= w ? pcm[i - w] * pcm[i - w] : 0);
-            env[i] = Math.sqrt(Math.max(acc, 0) / Math.min(i + 1, w));
-          }
-          const ref = env[Math.min(n - 1, i0 + w)] || 1e-6;
-          for (let i = i0 + w; i < n; i++) pcm[i] *= Math.min(31, ref / Math.max(env[i], 1e-7));
-          decay = dc.d;
-          hold = (i0 + w) / sr2;
+          /* a queda dali para a frente, medida na gravacao inteira: do fim do trecho guardado ate 3 s depois, ou ate sumir */
+          const q = Math.min(cv.length - 7, Math.max(mo.pk + 2, Math.round(n / sr2 / 0.05) - 4));
+          let z = q + 6;
+          while (z < cv.length && z < q + 60 && cv[z] > cv[mo.pk] - 50) z++;
+          /* a reta que melhor segue o volume da gravacao dali em diante: o quanto cai e onde esta agora */
+          let m = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+          const T = n / sr2, q0 = Math.max(mo.pk + 2, q - 4);
+          for (let k = q0; k < z; k++) { const t = (k + 0.5) * 0.05 - T, p = 1 / (1 + Math.abs(t)); m += p; sx += p * t; sy += p * cv[k]; sxx += p * t * t; sxy += p * t * cv[k]; }
+          const inc = m * sxx - sx * sx > 1e-9 ? (m * sxy - sx * sy) / (m * sxx - sx * sx) : -6, nivel = (sy - inc * sx) / m;
+          decay = Math.max(0.02, Math.min(12, -inc / 8.686));
+          hold = (mo.pk * 0.05) + 0.03;
+          const i0 = Math.round(hold * sr2);
+          for (let i = i0; i < n; i++) pcm[i] *= Math.min(40, Math.exp(decay * (i - i0) / sr2));   /* o teclado desfaz: o comeco fica como foi gravado */
+          loop = parado(pcm, n, Math.round(Math.min(n * 0.35, sr2 * 0.45)), sr2, sr2 / P, Math.pow(10, nivel / 20) * Math.min(40, Math.exp(decay * (n - i0) / sr2)));
         }
+        if (loop < 0) {
         let m = Math.max(1, Math.floor(Math.min(n * 0.4, sr2 * 0.6) / P));
         const L = Math.round(m * P), X = Math.min(L >> 1, Math.round(sr2 * 0.04));
         if (L + X < n) {
@@ -228,6 +349,7 @@
             const t = (i + 1) / X, a = Math.cos(t * Math.PI / 2), b = Math.sin(t * Math.PI / 2);
             pcm[n - X + i] = pcm[n - X + i] * a + pcm[n - L - X + i] * b;
           }
+        }
         }
       }
       if (loop < 0) {                /* toca uma vez: some no fim para nao estalar */
@@ -366,10 +488,11 @@
     const vtop = zs.some((z) => z.vel[0] <= 100 && z.vel[1] >= 100) ? 100 : Math.max(...zs.map((z) => z.vel[1]));
     zs = zs.filter((z) => z.vel[0] <= vtop && z.vel[1] >= vtop);
     const todas = zs;
+    zs = zs.filter((z) => !zs.some((y) => y.att <= z.att - 150 && z.attack > -2000 && y.attack < -5000 && y.key[0] <= (z.key[0] + z.key[1]) / 2 && y.key[1] >= (z.key[0] + z.key[1]) / 2));   /* a ressonancia que entra devagar nao e a camada principal */
     const by = new Map();            /* uma zona por regiao do teclado: o canal esquerdo ou mono */
     for (const z of zs) {
       const k = z.key.join('-'), o = by.get(k);
-      if (!o || (o.sh.type === 2 && z.sh.type !== 2)) by.set(k, z);
+      if (!o || (o.sh.type === 2 && z.sh.type !== 2) || (z.sh.type !== 2 && z.att < o.att - 100)) by.set(k, z);    /* a camada principal e a mais forte */
     }
     zs = [...by.values()].sort((a, b) => a.key[0] - b.key[0]);
     const budget = kb * 1024 - 64, lo = Math.max(28, zs[0].key[0]), hi = Math.min(100, zs[zs.length - 1].key[1]);
@@ -393,10 +516,15 @@
       const lo = i ? his[i - 1] + 1 : 0, c = Math.max(z.key[0], Math.min(z.key[1], Math.round((Math.max(lo, 28) + Math.min(his[i], 100)) / 2)));
       lista.push({ z, lo, hi: his[i] });
       const cam = fmt ? todas.find((y) => y !== z && y.key[0] <= c && c <= y.key[1] && !par(y, z) && y.sh.type !== 2 && y.vel[1] - y.vel[0] >= 16 &&
-        (y.sh !== z.sh || Math.abs(y.cents - z.cents) >= 2)) : null;       /* a mesma gravacao desafinada da corpo e nao gasta memoria */
+        (y.sh !== z.sh || Math.abs(y.cents - z.cents) >= 2) &&
+        !(y.att >= z.att + 150 && y.attack > -2000 && z.attack < -5000 && y.sus > 60)) : null;   /* (ressonancia fraca que entra devagar e morre: o teclado tem uma entrada so. Um pad, que sustenta, fica) */
+            /* a mesma gravacao desafinada da corpo e nao gasta memoria */
       if (cam) lista.push({ z: cam, lo, hi: his[i], dup: cam.sh === z.sh ? lista.length - 1 : -1 });
     });
-    const per = Math.floor(budget / lista.filter((q) => !(q.dup >= 0)).length) - 48;
+    /* a nota que cabe inteira em menos do que a sua parte deixa o resto para as outras */
+    const quer = lista.map(({ z, dup }) => dup >= 0 ? 0 : ((z.mode & 1) && z.le > z.ls + 4 ? z.le : z.end - z.start) / (z.sh.sr || 44100) * (fmt === 1 ? 64000 : fmt === 2 ? 33000 : 11025) + 200);
+    let teto = 0, resto = budget - 84 * lista.length;
+    for (const q of quer.filter((q) => q > 0).sort((a, b) => a - b).map((q, i, l) => [q, l.length - i])) { teto = resto / q[1]; if (q[0] < teto) resto -= q[0]; else break; }
     const feitas = [];
     zones = lista.map(({ z, lo: zlo, hi: zhi, dup }) => {
       if (dup >= 0) {
@@ -411,7 +539,7 @@
       const vivo = fmt && z.fenv !== 0 && z.fc < 13400;      /* filtro com envelope: quem faz e o teclado, nota a nota */
       if (fmt && !vivo && z.fc < 13000) passaBaixa(pcm, z.sh.sr || 44100, 8.176 * Math.pow(2, z.fc / 1200));
       const o = makeZone({ pcm, sr: z.sh.sr || 44100, root: Math.max(0, Math.min(127, z.root)), cents: z.cents, loopStart: lp ? z.ls : 0, loopEnd: lp ? z.le : -1,
-        gain: Math.pow(10, -Math.min(z.att, 600) * 0.4 / 200) }, per, fmt);
+        gain: Math.pow(10, -Math.min(z.att, 600) * 0.4 / 200) }, Math.floor(Math.min(quer[feitas.length], teto)), fmt);
       o.hi = zhi;
       if (fmt) {
         const u8 = (v, a, b) => Math.max(a, Math.min(b, Math.round(v)));
@@ -430,7 +558,7 @@
       feitas.push(o);
       return o;
     });
-    const usado = zones.reduce((s, z) => s + (z.dup ? 0 : z.data.length), 0);
+    const igual = budget / zones.filter((z) => !z.dup).length, usado = zones.reduce((s, z) => s + (z.dup ? 0 : Math.min(igual, z.data.length)), 0);
     if (usado > budget * 0.6 || K >= Math.min(zs.length, 12)) break;
     K = Math.min(zs.length, 12, K * 2);
     }
