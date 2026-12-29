@@ -521,7 +521,9 @@
     if (c < sr * 0.001 || (lp && c > z.ls)) c = 0;
     return Object.assign({}, z, { start: z.start + c, ls: z.ls - c, le: z.le - c, g });
   }
-  function sf2Convert(sf, pi, kb, fmt = 0) {
+  /* am: quantas gravacoes usar no teclado todo (0: a conta de sempre). Com uma so, a nota longa de cordas e pads guarda mais tempo de
+   * som e, se couber, o loop do proprio SF2: some o "zum zum" do loop curto refeito (dica de um usuario, 29/12) */
+  function sf2Convert(sf, pi, kb, fmt = 0, am = 0) {
     let zs = sf2Zones(sf, pi).filter((z) => z.key[0] <= z.key[1] && z.vel[0] <= z.vel[1] && !z.fixed);
     if (!zs.length) throw new Error('este timbre do SF2 não tem amostras que eu consiga usar');
     const vtop = zs.some((z) => z.vel[0] <= 100 && z.vel[1] >= 100) ? 100 : Math.max(...zs.map((z) => z.vel[1]));
@@ -536,7 +538,8 @@
     zs = [...by.values()].sort((a, b) => a.key[0] - b.key[0]);
     const budget = kb * 1024 - 64, lo = Math.max(28, zs[0].key[0]), hi = Math.min(100, zs[zs.length - 1].key[1]);
     let K = Math.max(1, Math.min(zs.length, 8, Math.round(budget / (fmt === 1 ? 40000 : fmt === 2 ? 22000 : 13000)), Math.ceil((hi - lo + 1) / 5))), pick, zones;
-    for (let vez = 0; vez < 3; vez++) {
+    if (am) K = Math.min(am, zs.length);
+    for (let vez = 0; vez < (am ? 1 : 3); vez++) {
     pick = [];
     for (let k = 0; k < K; k++) {
       const tgt = lo + (hi - lo) * (k + 0.5) / K;

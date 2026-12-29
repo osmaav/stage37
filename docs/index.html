@@ -629,6 +629,9 @@
         <input type="range" id="sf2kb" min="20" max="415" step="5" value="120" style="width:100%">
         <div class="barra mem"><i id="sf2uso"></i><i id="sf2novo"></i></div>
         <div class="sub" id="sf2mem"></div>
+        <div class="sub" style="margin-top:10px">Quantas notas gravadas usar:</div>
+        <div class="tam fim" id="sf2am"><button data-t="0" class="on">Várias</button><button data-t="2">2</button><button data-t="1">1</button></div>
+        <div class="sub">Cordas, pad ou órgão fazendo “zum zum” com a tecla presa? Use 1. Para piano, deixe Várias.</div>
         <div class="sub" style="margin-top:10px">Controle a cauda do timbre:</div>
         <div class="tam fim" id="sf2fim"><button data-t="0" class="on">Como no SF2</button><button data-t="0.06">Média</button><button data-t="0.025">Curta</button></div>
         <div class="linha" style="margin-top:8px"><button id="sf2conv" class="forte">Converter</button><button id="sf2max">Usar todo o espaço livre</button></div>
@@ -1340,6 +1343,7 @@
       <tr><td>Partes da música</td><td>Marque estrofe, refrão e ponte no site, na aba Pendrive. No teclado, as setas escolhem a próxima parte, e a troca acontece quando a de agora acabar.</td></tr>
       <tr><td>Mudar o tom da música</td><td>O knob 3 sobe ou desce até 6 meios tons, sem mudar o andamento. Subindo mais de 3, a música pode dar uma engasgada.</td></tr>
       <tr><td>Nota de órgão que ficava presa</td><td>Acontecia ao tocar a mesma tecla em duas oitavas com o pedal pisado. Corrigido em 29/12. Quem já tinha a beta 10 precisa instalar de novo.</td></tr>
+      <tr><td>Cordas e pads sem “zum zum”</td><td>Ao converter um SF2, você escolhe quantas notas gravadas usar. Com 1, o som contínuo repete de forma mais natural com a tecla presa. Não precisa instalar o firmware de novo, só converter o timbre outra vez.</td></tr>
       <tr><td>Conversor de SF2 mais cuidadoso</td><td>Tira o silêncio do começo das notas e acerta o volume das gravações em estéreo. Quem já converteu um timbre precisa converter de novo.</td></tr>
       <tr><td>Pad contínuo</td><td>No site, marque "Repetir sem parar" e o arquivo toca até você parar. Com um só, você muda o tom no teclado.</td></tr>
       <tr><td>Vinheta do pendrive num pad</td><td>Segure um pad de 13 a 16 com o áudio escolhido na lista do pendrive. Depois é só bater no pad para tocar, e bater de novo para parar.</td></tr>
@@ -1507,13 +1511,13 @@
 <script src="novos.js?v=c4a88b"></script>
 <script src="fmini.js?v=1322"></script>
 <script src="fm_fabrica.js?v=1"></script>
-<script src="banco.js?v=e92303"></script>
+<script src="banco.js?v=c5fee5"></script>
 <script src="fwpkg.js?v=670ff3"></script>
 <script src="oficial.js?v=1322"></script>
 <script src="motor.js?v=1510"></script>
 <script src="painel_fm1.js?v=4e2712"></script>
 <script src="samples_padrao.js?v=2"></script>
-<script src="app.js?v=d44dd5"></script>
+<script src="app.js?v=a1fca4"></script>
 <script src="editor.js?v=1"></script>
 <script src="samples.js?v=b787b5"></script>
 <script src="busca.js?v=41a1ea"></script>
@@ -1522,6 +1526,6 @@
 <script src="pendrive_som.js?v=3"></script>
 <script src="pendrive.js?v=3ba363"></script>
 <script src="video.js?v=1"></script>
-<script src="idioma.js?v=921101"></script>
+<script src="idioma.js?v=88652b"></script>
 </body>
 </html>

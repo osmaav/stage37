@@ -795,7 +795,7 @@
     msg('Convertendo…', 60000);
     depois(() => {
       try {
-        const t = novo(B.comRelease(B.sf2Convert(sf2, i, +$('sf2kb').value, 2), fim('sf2fim')));
+        const t = novo(B.comRelease(B.sf2Convert(sf2, i, +$('sf2kb').value, 2, fim('sf2am')), fim('sf2fim')));
         const z = t.info;
         msg(`${t.name}: ${kb(t)}, ${z.length} ${z.length > 1 ? 'regiões' : 'região'} (${[...new Set(z.map((x) => x.kind))].join(', ')}). Ouça antes de pôr ${FM1() ? 'na tecla' : 'no pad'}.`, 7000);
         escolher(t);
