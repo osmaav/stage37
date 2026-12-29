@@ -1,0 +1,157 @@
+# a vinheta: um WAV do pendrive num pad de sample (PALCO_BANCO=samples.plb, PALCO_PEN=pen2; 02 Musica tem 4 s)
+master 3600
+wait 300
+tap SEQ
+wait 400
+expect pen_n >3
+echo o timbre do pendrive no pad 1
+tap PLAY
+wait 600
+expect som 0
+expect som_pad 0
+press KNOB_BANK
+press FADER_BANK
+wait 60
+release KNOB_BANK
+release FADER_BANK
+wait 60
+expect tbank 1
+tap RIGHT
+wait 60
+expect pen_sel 1
+shot t64_1.png
+echo um toque so toca o sample; segurar 1 s guarda
+tappad 4
+wait 100
+expect vin 0
+expect sp_on 4096
+wait 3000
+pad 4 down
+wait 900
+expect vin 0
+wait 250
+expect vin 16
+pad 4 up
+wait 100
+shot t64_2.png
+leds
+wait 3000
+echo bater toca, sem o sample, e as teclas seguem no timbre do banco
+wav t64_a.wav
+pad 4 down
+wait 30
+pad 4 up
+wait 300
+expect pen_toca 1
+expect vin_toca 16
+expect sp_on 0
+expect som -1
+expect main 0
+leds
+keybed 12 down 100
+wait 200
+expect voices 1
+keybed 12 up
+echo de novo: para, e o timbre do pendrive volta
+tappad 4
+wait 60
+expect pen_toca -1
+expect vin_toca 0
+wait 600
+expect som 0
+expect som_pad 0
+wavstop
+echo fora da tela tambem, ate o fim
+tap SEQ
+wait 200
+expect pen 0
+tappad 4
+wait 100
+expect vin_toca 16
+shot t64_3.png
+echo o de baixo, com a de cima tocando, para
+tappad 12
+wait 100
+expect vin_toca 0
+wait 600
+expect som 0
+tappad 4
+wait 300
+expect pen_toca 1
+echo os outros samples tocam junto com ela
+tappad 5
+wait 40
+expect sp_on 8192
+expect vin_toca 16
+echo K1 com o pad seguro: o volume; nao guarda nada
+pad 4 down
+wait 60
+expect vin_toca 0
+wait 600
+turn K1 -5
+wait 700
+expect pen_vol 70
+pad 4 up
+wait 60
+expect vin 16
+tappad 4
+wait 4600
+expect vin_toca 0
+wait 600
+expect som 0
+expect pen_est 7
+echo num de baixo vazio, e em dois pads
+tap SEQ
+wait 100
+expect pen_sel 1
+pad 14 down
+wait 1200
+pad 14 up
+wait 60
+expect vin 16400
+shot t64_4.png
+pad 14 down
+wait 40
+pad 14 up
+wait 200
+expect vin_toca 16400
+tappad 14
+wait 500
+echo segurar de novo com a mesma musica: esquece
+pad 14 down
+wait 1200
+pad 14 up
+wait 100
+expect vin 16
+expect vin_toca 0
+echo num pad de timbre nao guarda
+pad 1 down
+wait 1300
+pad 1 up
+expect vin 16
+tappad 0
+echo desligar e ligar: lembra, e o sample toca enquanto o pendrive nao chega
+wait 5000
+reboot
+wait 300
+expect vin 0
+expect tbank 1
+tappad 4
+wait 60
+expect sp_on 4096
+expect vin_toca 0
+wait 3000
+tap SEQ
+wait 400
+expect vin 16
+tap SEQ
+wait 100
+tappad 4
+wait 200
+expect vin_toca 16
+expect sp_on 0
+echo o controlador para tudo
+tap HOME
+wait 200
+expect vin 0
+expect pen_toca -1

@@ -1199,6 +1199,12 @@ static void events_poll(void)
 #if STAGE_SMK
 /* os samples dos pads: a batida e vista aqui, no audio (a cada 1,5 ms), e nao na volta da tela, que atrasaria */
 static volatile uint8_t sp_ouve;             /* a tela esta no banco 2 dos timbres (input) */
+static struct {                              /* as vinhetas (pen_vin.h): pads 0 a 7 os de cima, 8 a 15 os de baixo */
+    volatile uint16_t m;                     /* bit = o pad que toca um WAV do pendrive em vez do sample; o audio olha */
+    int8_t idx[16], k;                       /* onde ele esta na lista; k: o pad seguro */
+    uint8_t sel, feito;
+    uint32_t t;
+} vin PLAT_POOL;
 static int pad_forca(uint32_t p)             /* a forca do pad fica na sua tecla branca (fm1_input.h) */
 {
     static const uint8_t W[16] = PLAT_WHITE_KEYS;
@@ -1212,7 +1218,7 @@ static __attribute__((minsize, noinline)) void spads_poll(void)
     antes = h;
     for (k = 0; k < 16u && (novo | sobe); k++) {
         int s = NB1 + (int)k;                /* o de baixo: o sample dele ou, sem um, para o de cima */
-        if ((novo >> k & 1u) && sp_ouve) {
+        if ((novo >> k & 1u) && sp_ouve && !(vin.m >> k & 1u)) {
             if (k < 8u || pk_pad(s)) pk_pad_on(s, pad_forca(k));
             else pk_pad_off(s - 8);
         }
@@ -1848,6 +1854,13 @@ static ENXUTA void pads_light(void)
             pad_of(v, &p);
             c = PK_CORES[p.cor];
             plat_pad_rgb(i, h ? c[0] : c[0] / 10, h ? c[1] : c[1] / 10, h ? c[2] : c[2] / 10);
+#if PEN && STAGE_SMK
+        } else if (ui.tb && ((vin.m >> i & 1u) || (!top && !pk_pad(NB1 + i) && (vin.m >> (i - 8) & 1u)))) {   /* a vinheta, como um sample */
+            int p = vin.m >> i & 1u ? i : i - 8, cor = pk_pad(NB1 + p) ? pk_padcor(NB1 + p) : 0;
+            const uint8_t *c = PK_CORES[cor < NCOR ? cor : 0];
+            sel = p != i ? 24 : pen.atual >= 0 && pen.atual == vin.idx[p] ? 1 : 6;
+            plat_pad_rgb(i, c[0] / sel, c[1] / sel, c[2] / sel);
+#endif
         } else if (pk_slot(s)) {             /* a cor do timbre: cheia no escolhido (o layer, clareada), fraca nos outros */
             const uint8_t *c = PK_CORES[pk_slot(s)->cor < NCOR ? pk_slot(s)->cor : 0];
             int cheia = top;
@@ -2806,6 +2819,7 @@ static ENXUTA void input_bt_tela(int gira, int save)
 #endif
 #include "pen_som.h"                         /* o timbre que toca do pendrive */
 #include "pen_tela.h"                        /* a tela e os botoes do pendrive (SEQ) */
+#include "pen_vin.h"                         /* a vinheta: um WAV do pendrive num pad de sample */
 /* o botao de oitava fica aceso enquanto a oitava (da camada que as setas escolheram) estiver fora do lugar */
 static uint32_t oct_leds(int o) { return o < 0 ? 1u << B_OCTDN : o > 0 ? 1u << B_OCTUP : 0u; }
 static ENXUTA void slot_save(int s)                 /* guarda os ajustes do timbre (segurar o pad, ou a tecla, 3 s) */
@@ -3532,6 +3546,14 @@ static __attribute__((minsize, noinline)) uint32_t input_spads(uint32_t pads)
     uint32_t held = plat_pads_held(), on = pk_pads_on(), m = 0, k;
     int e, i, s = -1;
     sp_ouve = !set.ctrl && ui.tb && !glob_held;
+#if VIN
+    static uint32_t vera;
+    const int vseg = vin_segura(held | pads);
+    if (sp_ouve)
+        for (k = 0; k < 16u; k++)
+            if (pads >> k & 1u)
+                vin_bate((int)k);
+#endif
     if (set.ctrl || !ui.tb) {
         qual = -1;
         era = on;
@@ -3543,6 +3565,16 @@ static __attribute__((minsize, noinline)) uint32_t input_spads(uint32_t pads)
             if (held >> k & 1u)
                 s = NB1 + (int)k;
         }
+#if VIN
+    for (k = 0; k < 16u; k++)
+        if (vin.m >> k & 1u)
+            m |= (k < 8u ? 0x101u : 1u) << k;
+    k = vin_tocando() << 16 | vin.m;
+    if (k != vera)
+        vera = k, era = ~on;
+    if (vseg)
+        s = -1;
+#endif
     if (on != era)
         era = on, pads_light();
     if (s != qual)
@@ -4053,6 +4085,9 @@ void app_host_reboot(void)                   /* (simulador) o que o pendrive gua
     memset(&pn, 0, sizeof pn);
     memset(&pn_l, 0, sizeof pn_l);
     memset(&pn_pad, 0, sizeof pn_pad);
+#if VIN
+    memset(&vin, 0, sizeof vin);
+#endif
 #endif
 #endif
 }
@@ -4090,6 +4125,11 @@ int app_expect(const char *what, int *got)
     else if (!strcmp(what, "pen_faltou")) *got = (int)pe.faltou;
 #if PEN_SOM
     else if (!strcmp(what, "som")) *got = pn.atual;
+#if VIN
+    else if (!strcmp(what, "vin")) *got = vin.m;
+    else if (!strcmp(what, "vin_toca")) *got = (int)vin_tocando();
+    else if (!strcmp(what, "pad_velho")) *got = 1, plat_store_save(OBJ_PADS_PEN, &pn_pad, PN_VELHO);   /* como ate a primeira beta 10 */
+#endif
     else if (!strcmp(what, "som_st")) *got = pn.st;
     else if (!strcmp(what, "som_pad")) *got = pn_casa();
     else if (!strcmp(what, "som_faltas")) *got = (int)(pk_pen_faltas() - pn.faltas);

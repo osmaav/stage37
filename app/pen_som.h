@@ -23,18 +23,40 @@ static struct {
     uint32_t magic;
     uint16_t nome[NSLOT];                    /* a marca do nome do arquivo (pn_marca); 0: nenhum */
     uint8_t de[NSLOT];                       /* de que timbre do banco o pad era (nome_marca): o site trocou, o novo vale */
+    uint16_t vin[16];                        /* (depois do que as versoes antigas guardavam) a vinheta de cada pad do banco 2 */
+    uint8_t vde[16];                         /* de que sample o pad era */
 } pn_pad PLAT_POOL;
+#define PN_VELHO __builtin_offsetof(__typeof__(pn_pad), vin)
+#define VIN STAGE_SMK                        /* as vinhetas (pen_vin.h) */
+#if VIN
+#define VIN_HA (vin.m != 0)
+#else
+#define VIN_HA 0
+#endif
 static struct {
     int8_t idx[NSLOT];                       /* a posicao do arquivo de cada pad neste pendrive; -1: nao tem */
     uint8_t algum, sujo, novo, visto[5];     /* novo: escolhido na lista, ainda nao abriu; visto: os pads de quando pn_ve olhou; 255: olhar de novo */
     uint32_t t;                              /* quando mudou (guarda depois de 3 s, em silencio) */
 } pn_l PLAT_POOL;
+static ENXUTA uint16_t pn_marca(const char *s)
+{
+    uint32_t h = 2166136261u;
+    while (*s)
+        h = (h ^ (uint8_t)*s++) * 16777619u;
+    h = (h ^ h >> 16) & 0xFFFFu;
+    return (uint16_t)(h ? h : 1u);
+}
+#if VIN
+static int vin_pode(int k) { return !pk_slot(NB1 + (k & 7)); }   /* nem um timbre, nem o layer de um */
+#endif
 static ENXUTA void pn_inicio(void)           /* ao ligar, com o banco ja lido */
 {
-    int i;
+    int i = plat_store_load(OBJ_PADS_PEN, &pn_pad, sizeof pn_pad);
     pn.quer = pn.atual = -1;
-    if (plat_store_load(OBJ_PADS_PEN, &pn_pad, sizeof pn_pad) != (int)sizeof pn_pad || pn_pad.magic != PN_MAGIC)
+    if ((i != (int)sizeof pn_pad && i != (int)PN_VELHO) || pn_pad.magic != PN_MAGIC)
         memset(&pn_pad, 0, sizeof pn_pad);
+    if (i == (int)PN_VELHO)
+        memset(pn_pad.vin, 0, sizeof pn_pad - PN_VELHO);
     pn_pad.magic = PN_MAGIC;
     for (i = 0; i < NSLOT; i++) {
         uint8_t m = nome_marca(i);
@@ -44,14 +66,15 @@ static ENXUTA void pn_inicio(void)           /* ao ligar, com o banco ja lido */
         pn_l.idx[i] = -1;
     }
     pn_l.visto[0] = 255u;
-}
-static ENXUTA uint16_t pn_marca(const char *s)
-{
-    uint32_t h = 2166136261u;
-    while (*s)
-        h = (h ^ (uint8_t)*s++) * 16777619u;
-    h = (h ^ h >> 16) & 0xFFFFu;
-    return (uint16_t)(h ? h : 1u);
+#if VIN
+    vin.m = 0, vin.k = -1;
+    for (i = 0; i < 16; i++) {
+        uint8_t m = pk_pad(NB1 + i) ? (uint8_t)pn_marca(pk_padnome(NB1 + i)) | 1u : 0u;
+        if (pn_pad.vde[i] != m)
+            pn_pad.vin[i] = 0;
+        pn_pad.vde[i] = m;
+    }
+#endif
 }
 static ENXUTA void pn_acha(void)             /* a lista do pendrive ou os pads mudaram: onde esta o arquivo de cada pad */
 {
@@ -66,6 +89,19 @@ static ENXUTA void pn_acha(void)             /* a lista do pendrive ou os pads m
                 break;
             }
     }
+#if VIN
+    {
+        uint32_t m = 0;
+        for (i = 0; i < 16; i++)
+            for (k = 0; pn_pad.vin[i] && vin_pode(i) && k < (int)pen.n; k++)
+                if (pen_tipo[k] != 2u && pn_marca(pen_nomes[k]) == pn_pad.vin[i]) {
+                    vin.idx[i] = (int8_t)k;
+                    m |= 1u << i;
+                    break;
+                }
+        vin.m = (uint16_t)m;
+    }
+#endif
 }
 static struct { uint8_t *p, *fim; } pn_m[2] PLAT_POOL;     /* os dois pedacos de memoria livre */
 #ifdef PLAT_HOST
@@ -367,9 +403,10 @@ static ENXUTA int pn_passo(void)
 }
 #define SOM_ON (pn.st != PN_NADA)
 #define SOM_ATUAL pn.atual
-#define SOM_ESPERA (pn_l.algum && pen_estado() == PEN_PRONTO)   /* algum pad tem timbre neste pendrive: a porta fica ligada */
+#define SOM_ESPERA ((pn_l.algum || VIN_HA) && pen_estado() == PEN_PRONTO)   /* algum pad tem timbre ou vinheta neste pendrive: a porta fica ligada */
 #else
 #define PEN_SOM 0
+#define VIN 0
 #define SOM_ON 0
 #define SOM_ATUAL -1
 #define SOM_ESPERA 0

@@ -1,0 +1,54 @@
+# o pendrive sai com a vinheta tocando e volta (PEN_TIRA=4000-6000), e o objeto guardado pela versao de antes
+wait 300
+press KNOB_BANK
+press FADER_BANK
+wait 60
+release KNOB_BANK
+release FADER_BANK
+wait 60
+tap SEQ
+wait 300
+expect tbank 1
+shot t65_1.png
+tap RIGHT
+wait 60
+shot t65_2.png
+wait 60
+pad 5 down
+wait 1200
+pad 5 up
+wait 60
+expect vin 32
+tappad 5
+wait 200
+expect vin_toca 32
+wait 2200
+expect pen_toca -1
+expect vin 0
+tappad 5
+wait 60
+expect sp_on 8192
+wait 2200
+expect vin 32
+tappad 5
+wait 200
+expect vin_toca 32
+tappad 5
+wait 200
+echo guardado como antes (sem as vinhetas): os timbres dos pads ficam
+tap LEFT
+wait 60
+tappad 1
+wait 100
+expect main 9
+tap PLAY
+wait 500
+expect som_pad 9
+wait 4000
+expect pad_velho 1
+reboot
+wait 300
+tap SEQ
+wait 600
+expect vin 0
+expect som_pad 9

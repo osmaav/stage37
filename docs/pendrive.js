@@ -390,7 +390,9 @@
     document.querySelectorAll('button[data-arq]').forEach((b) => { b.onclick = () => $(b.dataset.arq).click(); });
     document.addEventListener('click', (ev) => {
       const l = ev.target.closest && ev.target.closest('a[data-abre]'); if (!l) return;
-      ev.preventDefault(); const d = $(l.dataset.abre); d.open = true; d.scrollIntoView({ block: 'start' });
+      ev.preventDefault(); const d = $(l.dataset.abre); d.open = true;
+      if (d.getClientRects().length) return d.scrollIntoView({ block: 'start' });
+      location.hash = '#pendrive'; setTimeout(() => d.scrollIntoView({ block: 'start' }), 80);      /* o link veio de outra aba */
     });
     const i = $('f_pen');
     if (i) i.addEventListener('change', escolheu);

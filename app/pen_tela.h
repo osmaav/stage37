@@ -347,6 +347,9 @@ static ENXUTA void draw_pen(void)
         cv_text(19, 46, &F_TXT, pen.n ? t : TEM_PENT ? "NENHUM .WAV OU .S37" : "NENHUM .WAV NO PENDRIVE", pen.n ? K_TEXTO : K_FRACO);
         if (!pen.n) cv_text(19, 64, &F_TXT, "ponha os arquivos fora de pastas", K_FRACO);
         else if (!STAGE_SMK) cv_text(19, 64, &F_TXT, "SELECT escolhe, SAVE toca", K_FRACO);
+#if VIN
+        else if (pen_tipo[pen.sel] != 2u) cv_text(19, 64, &F_TXT, ui.tb ? "segure um pad 13-16: vinheta" : "vinheta: banco 2 dos pads", K_FRACO);
+#endif
     }
     cv_blit(0, 26);
     cv_begin(240, 92, K_FUNDO);
@@ -396,7 +399,15 @@ static ENXUTA void draw_pen(void)
         int k = top + i, y = 6 + i * 16;
         t[0] = 0;
         cat_(t, pen_nomes[k]);
+#if VIN
+        int vq = 0, vn = 0, p_;              /* a vinheta: em que pad */
+        for (p_ = 0; p_ < 16; p_++)
+            if ((vin.m >> p_ & 1u) && vin.idx[p_] == k)
+                vq = p_, vn++;
+        pen_corta(t, vn ? vn == 1 && vq > 7 ? 118 : 140 : pen_tipo[k] == 2u ? 140 : 190);
+#else
         pen_corta(t, pen_tipo[k] == 2u ? 140 : 190);
+#endif
         if (k == pen.sel)
             cv_rect(12, y - 1, 216, 15, K_VERDE2);
         if (pen_tipo[k] == 2u) {             /* em que pad ele esta */
@@ -411,6 +422,13 @@ static ENXUTA void draw_pen(void)
 #endif
             cv_text(180, y, &F_TXT, u, k == pen.sel ? K_BRANCO : K_FRACO);
         }
+#if VIN
+        if (vn) {
+            char u[16] = "";
+            vn > 1 ? (num_(u, vn), cat_(u, " pads")) : (cat_(u, "pad "), num_(u, NB1 + (vq & 7) + 1), cat_(u, vq > 7 ? " baixo" : ""));
+            cv_text(vn == 1 && vq > 7 ? 222 - text_w(&F_TXT, u) : 180, y, &F_TXT, u, k == pen.sel ? K_BRANCO : K_FRACO);
+        }
+#endif
         if (k == pen.atual || (PEN_SOM && k == SOM_ATUAL))
             cv_text(17, y, &F_TXT, "\xBB", K_VERDE);
         cv_text(29, y, &F_TXT, t, k == pen.sel ? K_BRANCO : K_TEXTO);
@@ -429,9 +447,9 @@ static ENXUTA void draw_pen(void)
         else
             cat_(t, STAGE_SMK ? pe.n ? "< > parte  \xB7  segurar PLAY para" : "K3 tom  \xB7  segurar PLAY para" : "K3 tom  \xB7  segurar SAVE para");
         if (SOM_ON)
-            t[0] = 0, cat_(t, STAGE_SMK ? "PLAY liga e desliga  \xB7  SEQ sai" : "SAVE liga e desliga  \xB7  GLO sai");
+            t[0] = 0, cat_(t, VIN && pen.n && pen_tipo[pen.sel] != 2u && ui.tb ? "PLAY toca  \xB7  segure um pad: vinheta" : STAGE_SMK ? "PLAY liga e desliga  \xB7  SEQ sai" : "SAVE liga e desliga  \xB7  GLO sai");
 #if PEN_MEDE
-        if (STAGE_SMK && pen.atual < 0) t[0] = 0, cat_(t, "PLAY toca  \xB7  KNOB BANK mede");
+        if (STAGE_SMK && pen.atual < 0 && !SOM_ON) t[0] = 0, cat_(t, "PLAY toca  \xB7  KNOB BANK mede");
 #endif
     }
     cv_text(12, 6, &F_TXT, t, K_FRACO);
@@ -471,6 +489,9 @@ static ENXUTA void pen_fundo(void)
                 pen_mede_cai();
 #endif
             pen.lido = 0;
+#if VIN
+            vin.m = 0;
+#endif
             if (pen.atual >= 0) pen_para(), ui.head = 1;
         }
         pt.desenha = 1;
@@ -505,6 +526,8 @@ static ENXUTA void pen_fundo(void)
         }
         if (pn.st == PN_NADA && pn.musica)
             pn.musica = 0, pt.aviso = pen_toca(pen.sel), ui.head = 1, pn_l.visto[4] = 255u;
+        if (VIN && !pt.aberta && pt.aviso)
+            app_say("PENDRIVE", pt.aviso);
     }
 #endif
     pen_play_passo();
