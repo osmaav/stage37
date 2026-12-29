@@ -65,7 +65,7 @@
       sec.querySelectorAll('.passo, details').forEach((q) => {
         if (!vale(q)) return;
         const h = q.querySelector('h3, summary'); if (!h) return;
-        const tit = visivel(h), meu = (e) => e.closest('.passo, details') === q && vale(e);
+        const tit = visivel(h.querySelector('.tit') || h), meu = (e) => e.closest('.passo, details') === q && vale(e);
         const ps = [...q.querySelectorAll('p, li')].filter((e) => meu(e) && !e.closest('table')).map(visivel).filter(Boolean);
         r.push({ t: tit, s: ps[0] || '', corpo: ps.join(' '), aba, el: q, peso: 0.95 });
         q.querySelectorAll('h4').forEach((h4) => {

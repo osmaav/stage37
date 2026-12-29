@@ -127,7 +127,7 @@
   const TOM_EN = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
   const pm = { buf: null, nome: '', marcas: [], pos: 0, ctx: null, src: null, t0: 0, picos: null, sel: -1 };
   const tempo = (q) => { const s = q / R; return Math.floor(s / 60) + ':' + (s % 60).toFixed(1).padStart(4, '0'); };
-  const fala = (s) => { $('pmtxt').textContent = s; };
+  const fala = (s, fim) => { $('pmtxt').textContent = fim ? '' : s; $('pmfim').textContent = fim ? s : ''; };   /* fim: o recado da musica pronta fica junto do botao de baixar */
   /* um WAV que ja tem partes (daqui ou de um editor de audio): elas voltam para a tela */
   function leMarcas(ab) {
     const dv = new DataView(ab), fim = ab.byteLength, u = (o) => dv.getUint32(o, true), id = (o) => String.fromCharCode(...new Uint8Array(ab, o, 4)), cues = new Map(), sai = { marcas: [], tom: 255, volta: false };
@@ -299,7 +299,7 @@
     a.href = URL.createObjectURL(b); a.download = nomeWav(pm.nome);
     a.textContent = '⬇ ' + a.download + ' (' + (b.size / 1048576).toFixed(1) + ' MB)';
     $('pmpronto').appendChild(a); a.click();
-    fala(T(`Pronto: ${a.download}. Copie para o pendrive.`, `Done: ${a.download}. Copy it to the flash drive.`));
+    fala(T(`Pronto: ${a.download}. Copie para o pendrive.`, `Done: ${a.download}. Copy it to the flash drive.`), 1);
   }
   /* os botoes e o tom sao feitos aqui: mudam com o idioma */
   function pmTextos() {
@@ -332,7 +332,7 @@
 
   /* ---- timbre que toca do pendrive: um SF2 vira .s37 (pendrive_som.js) ---- */
   let sf = null, fazendo = false;
-  const diz = (s) => { $('pensftxt').textContent = s; };
+  const diz = (s) => { $('pensftxt').textContent = s; $('pensffim').textContent = ''; }, fez = (s) => { $('pensffim').textContent = s; };
   function lista() {
     const q = $('pensfbusca').value.toLowerCase(), L = $('pensflista');
     L.innerHTML = '';
@@ -354,7 +354,8 @@
       $('pensfbusca').value = '';
       lista();
       $('pensf2').hidden = false;
-      diz(T(`${sf.presets.length} timbres em ${f.name}.`, `${sf.presets.length} sounds in ${f.name}.`));
+      diz(T(`${f.name} aberto. São ${sf.presets.length} ${sf.presets.length > 1 ? 'timbres: escolha um e toque' : 'timbre: toque'} em Fazer o arquivo.`, `${f.name} is open. ${sf.presets.length} ${sf.presets.length > 1 ? 'sounds: choose one and press' : 'sound: press'} Make the file.`));
+      mostra($('pensftxt'));
     } catch (err) {
       diz(T(`Não consegui ler ${f.name}: não é um SoundFont .sf2, está danificado ou é grande demais para este aparelho.`, `Couldn't read ${f.name}: it isn't an .sf2 SoundFont, it is damaged, or it is too large for this device.`));
     }
@@ -363,24 +364,34 @@
   async function faz() {
     const v = $('pensflista').value;
     if (!sf || fazendo) return;
-    if (v === '') { diz(T('Escolha um timbre da lista.', 'Choose a sound from the list.')); return; }
+    if (v === '') { fez(T('Escolha um timbre da lista.', 'Choose a sound from the list.')); return; }
     fazendo = true; $('pensfaz').disabled = true;
     try {
-      const r = await window.PendriveSom.sf2(sf, +v, {}, (x) => { diz(T(`Fazendo o arquivo: ${Math.round(x * 100)}%`, `Making the file: ${Math.round(x * 100)}%`)); return new Promise((ok) => setTimeout(ok)); });
+      const r = await window.PendriveSom.sf2(sf, +v, {}, (x) => { fez(T(`Fazendo o arquivo: ${Math.round(x * 100)}%`, `Making the file: ${Math.round(x * 100)}%`)); return new Promise((ok) => setTimeout(ok)); });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([r.dados], { type: 'application/octet-stream' }));
       a.download = r.nome.trim() + '.s37';
       a.textContent = '⬇ ' + a.download + ' (' + (r.dados.length / 1048576).toFixed(1) + ' MB)';
       $('pensfpronto').appendChild(a);
       a.click();
-      diz(T(`Pronto: ${a.download}. Copie para o pendrive.`, `Done: ${a.download}. Copy it to the flash drive.`));
+      fez(T(`Pronto: ${a.download}. Copie para o pendrive.`, `Done: ${a.download}. Copy it to the flash drive.`));
     } catch (err) {
-      diz(T('Não consegui converter este timbre: ', "Couldn't convert this sound: ") + (err && err.message || err));
+      fez(T('Não consegui converter este timbre: ', "Couldn't convert this sound: ") + (err && err.message || err));
     }
     fazendo = false; $('pensfaz').disabled = false;
   }
 
+  /* o que acabou de aparecer precisa estar na tela, sem a pessoa ter de procurar */
+  function mostra(e) {
+    const r = e.getBoundingClientRect();
+    if (r.top < 90 || r.bottom > innerHeight - 220) scrollBy({ top: r.top - innerHeight * 0.3, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  }
   function inicio() {
+    document.querySelectorAll('button[data-arq]').forEach((b) => { b.onclick = () => $(b.dataset.arq).click(); });
+    document.addEventListener('click', (ev) => {
+      const l = ev.target.closest && ev.target.closest('a[data-abre]'); if (!l) return;
+      ev.preventDefault(); const d = $(l.dataset.abre); d.open = true; d.scrollIntoView({ block: 'start' });
+    });
     const i = $('f_pen');
     if (i) i.addEventListener('change', escolheu);
     pmInicio();

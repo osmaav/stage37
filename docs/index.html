@@ -307,6 +307,17 @@
   details.dobra > .dentro { padding:0 30px 26px; }
   details.dobra .sub { font-size:15.5px; }
   details.dobra h4:first-child { margin-top:0; }
+  details.topico > summary { padding:20px 26px; }
+  .topico .tt { display:flex; flex-direction:column; gap:4px; }
+  .topico .tit { font-size:19px; line-height:1.3; }
+  .topico .res { font-size:15px; font-weight:400; line-height:1.45; color:var(--fraco); }
+  .topico h4 { margin-top:30px; }
+  details.topico > summary::after { flex:none; }
+  .topico #pen3, .topico #pen4 { margin-top:30px; }
+  .escolhe { margin-top:14px; }
+  .recado { margin-top:12px; color:var(--branco); }
+  .recado:empty { display:none; }
+  @media (max-width:1000px) { details.topico { scroll-margin-top:84px; } }
   .passos li { margin:12px 0; }
   .tab { font-size:15.5px; max-width:none; }
   .tab td { padding:13px 14px 13px 0; line-height:1.55; }
@@ -832,53 +843,21 @@
 
   <section data-aba="pendrive" class="coluna">
     <p class="sosmk olho">Stage 37 · SMK-37 Pro · SMK-37 Elite</p><p class="sofm1 olho">Stage 37 · FM-1</p>
-    <h1 class="titulo">Músicas do pendrive</h1>
-    <p class="lead">Ligue um pendrive no teclado e toque junto com as suas músicas e bases, sem computador.</p>
+    <h1 class="titulo">Pendrive</h1>
+    <p class="lead">O que você quer fazer? Toque para abrir.</p>
     <p class="sofm1 sub">No FM-1 o pendrive é novo e só foi testado no simulador, nunca num aparelho de verdade. Se você testar, <a href="#feedback">conte como foi</a>.</p>
 
-    <div class="passo">
-      <h3><i>1</i>Converta as músicas</h3>
-      <p class="sub">O teclado toca WAV de 16 bits e 44100 Hz. MP3 não toca. Escolha aqui um ou mais arquivos de áudio (MP3, M4A, AAC, FLAC, OGG, AIFF, WAV ou até um vídeo MP4, de onde sai o som): o site converte no seu computador, sem enviar nada para a internet, e baixa os arquivos prontos.</p>
-      <input type="file" id="f_pen" multiple>
-      <div class="sub" id="pentxt" style="margin-top:8px"></div>
+    <details class="dobra topico" id="dmus">
+      <summary><span class="tt"><span class="tit">Tocar músicas e bases</span><small class="res">Converter o MP3 e ver os botões</small></span></summary>
+      <div class="dentro">
+      <p class="sub">O teclado só toca WAV. Escolha as suas músicas em MP3, M4A, FLAC ou até um vídeo MP4, e o site baixa os arquivos prontos. Nada é enviado para a internet.</p>
+      <button type="button" class="escolhe forte" id="l_pen" data-arq="f_pen">Escolher as músicas</button>
+      <input type="file" id="f_pen" multiple hidden>
+      <div class="sub recado" id="pentxt" role="status"></div>
       <div id="penlista" class="linha" style="flex-direction:column;align-items:flex-start;gap:4px"></div>
-    </div>
-
-    <div class="passo" id="penpartes">
-      <h3>Marque as partes da música, se quiser</h3>
-      <p class="sosmk sub">Marque onde começam a estrofe, o refrão e a ponte. No teclado, as setas &lt; e &gt; escolhem a próxima parte, e a música vai para ela quando a de agora acabar.</p>
-      <p class="sofm1 sub">Marque onde começam a estrofe, o refrão e a ponte. No FM-1, o SELECT escolhe a próxima parte, e a música vai para ela quando a de agora acabar.</p>
-      <input type="file" id="f_parte">
-      <div id="pmcaixa" hidden>
-        <canvas id="pmonda"></canvas>
-        <div class="linha pmcontrole"><button type="button" id="pmvolta5" aria-label="Voltar 5 segundos">−5 s</button><button type="button" id="pmtoca" class="forte">▶ Tocar</button><button type="button" id="pmvai5" aria-label="Avançar 5 segundos">+5 s</button><span id="pmtempo" class="sub"></span></div>
-        <p class="rotulo">Com a música tocando, toque no nome quando a parte começar</p>
-        <div id="pmnomes" class="linha"></div>
-        <div id="pmlista"></div>
-        <p class="rotulo">Tom da música</p>
-        <p class="sub">Se você escolher, a tela do teclado mostra o tom de agora quando você mudar com o knob 3.</p>
-        <select id="pmtom"></select>
-        <label class="pmvolta"><input type="checkbox" id="pmvolta"> Repetir sem parar</label>
-        <p class="sub">Para um pad contínuo. O site tira o começo e o fim mais baixos e emenda um no outro. Com um arquivo só, você muda o tom no teclado.</p>
-        <div class="linha"><button type="button" id="pmbaixa" class="forte">Baixar a música</button></div>
-      </div>
-      <div class="sub" id="pmtxt" role="status" style="margin-top:8px"></div>
-      <div id="pmpronto" class="linha" style="flex-direction:column;align-items:flex-start;gap:4px"></div>
-    </div>
-
-    <div class="passo" id="pen2">
-      <h3><i>2</i>Copie para o pendrive</h3>
-      <p class="sub">Use um pendrive formatado em FAT32 e copie os arquivos WAV soltos, fora de pastas. O teclado mostra até 64 músicas, na ordem em que foram copiadas: copie na ordem em que quer ver.</p>
-    </div>
-
-    <div class="passo" id="pen3">
-      <h3><i>3</i>Ligue no teclado</h3>
-      <p class="sub">Use um adaptador OTG com alimentação: USB-C no teclado, entrada USB-A para o pendrive e entrada para o carregador. Um cabo OTG em Y também serve. Cabo ou hub de USB-C para USB-C não funciona.</p>
-      <p class="sofm1 sub">O pendrive ocupa a porta USB do FM-1. O teclado que toca os timbres entra pelo Bluetooth ou pelo cabo, no MIDI IN.</p>
-    </div>
-
-    <div class="passo" id="pen4">
-      <h3><i>4</i>Toque</h3>
+      <p class="sub">Depois é só <a href="#pendrive" data-abre="dlig">copiar e ligar o pendrive</a>.</p>
+      <div id="pen4">
+      <h4>No teclado</h4>
       <table class="sosmk tab">
         <tr><td>SEQ</td><td>Abre e fecha a tela do pendrive. A música continua tocando com a tela fechada.</td></tr>
         <tr><td>SEQ PLAY</td><td>Toca, pausa e continua. Segurar 1 segundo para a música. Vale também com a tela fechada.</td></tr>
@@ -898,31 +877,61 @@
       </table>
       <p class="sofm1 sub">Os timbres tocam normalmente junto com a música. Enquanto o pendrive está em uso, o computador não enxerga o FM-1: pare a música e saia da tela para usar o USB de novo.</p>
       <p class="sosmk sub">Os timbres tocam normalmente junto com a música. Enquanto a tela do pendrive está aberta, o computador não enxerga o teclado: feche a tela (SEQ) para usar o USB de novo.</p>
-    </div>
-
-    <div class="passo" id="pensom">
-      <h3>Timbre que toca do pendrive (em teste)</h3>
-      <p class="sofm1 sub">Um timbre grande, com gravações longas e mais de uma força de toque, fica no pendrive em vez de ocupar a memória do FM-1. Ele toca no lugar do timbre da tecla que estiver escolhida, com os mesmos knobs, efeitos e layer.</p>
+      </div>
+      </div>
+    </details>
+    <details class="dobra topico" id="penpartes">
+      <summary><span class="tt"><span class="tit">Marcar estrofe, refrão e ponte</span><small class="res">Ir de uma parte para outra, ou deixar um pad tocando sem parar</small></span></summary>
+      <div class="dentro">
+      <p class="sosmk sub">Marque onde começam a estrofe, o refrão e a ponte. No teclado, as setas &lt; e &gt; escolhem a próxima parte, e a música vai para ela quando a de agora acabar.</p>
+      <p class="sofm1 sub">Marque onde começam a estrofe, o refrão e a ponte. No FM-1, o SELECT escolhe a próxima parte, e a música vai para ela quando a de agora acabar.</p>
+      <button type="button" class="escolhe forte" id="l_parte" data-arq="f_parte">Escolher a música</button>
+      <input type="file" id="f_parte" hidden>
+      <div class="sub recado" id="pmtxt" role="status"></div>
+      <div id="pmcaixa" hidden>
+        <canvas id="pmonda"></canvas>
+        <div class="linha pmcontrole"><button type="button" id="pmvolta5" aria-label="Voltar 5 segundos">−5 s</button><button type="button" id="pmtoca" class="forte">▶ Tocar</button><button type="button" id="pmvai5" aria-label="Avançar 5 segundos">+5 s</button><span id="pmtempo" class="sub"></span></div>
+        <p class="rotulo">Com a música tocando, toque no nome quando a parte começar</p>
+        <div id="pmnomes" class="linha"></div>
+        <div id="pmlista"></div>
+        <p class="rotulo">Tom da música</p>
+        <p class="sub">Se você escolher, a tela do teclado mostra o tom de agora quando você mudar com o knob 3.</p>
+        <select id="pmtom"></select>
+        <label class="pmvolta"><input type="checkbox" id="pmvolta"> Repetir sem parar</label>
+        <p class="sub">Para um pad contínuo. O site tira o começo e o fim mais baixos e emenda um no outro. Com um arquivo só, você muda o tom no teclado.</p>
+        <div class="linha"><button type="button" id="pmbaixa" class="forte">Baixar a música</button></div>
+      </div>
+      <div class="sub recado" id="pmfim" role="status"></div>
+      <div id="pmpronto" class="linha" style="flex-direction:column;align-items:flex-start;gap:4px"></div>
+      <p class="sub">Depois é só <a href="#pendrive" data-abre="dlig">copiar e ligar o pendrive</a>.</p>
+      </div>
+    </details>
+    <details class="dobra topico" id="pensom">
+      <summary><span class="tt"><span class="tit">Tocar timbres do pendrive</span><small class="res">Converter um SF2 ou baixar um piano pronto (em teste)</small></span></summary>
+      <div class="dentro">
       <p class="sosmk sub">Um timbre grande, com gravações longas e mais de uma força de toque, fica no pendrive em vez de ocupar a memória do teclado. Ele toca no lugar do timbre do pad que estiver escolhido, com os mesmos knobs, efeitos e layer.</p>
-      <p class="rotulo">Um piano pronto</p>
-      <p class="sub">Steinway de cauda, quente, com notas longas e três forças de toque.</p>
-      <div class="linha"><a class="botao" id="penpiano" href="som/STEINWAY%20B.s37" download="STEINWAY B.s37">Baixar o STEINWAY B (7,2 MB)</a></div>
-      <p class="rotulo">Ou faça de um SoundFont (.sf2)</p>
+      <p class="sofm1 sub">Um timbre grande, com gravações longas e mais de uma força de toque, fica no pendrive em vez de ocupar a memória do FM-1. Ele toca no lugar do timbre da tecla que estiver escolhida, com os mesmos knobs, efeitos e layer.</p>
+      <h4>Converter um SoundFont (.sf2)</h4>
       <p class="sub">Escolha o arquivo, depois o timbre da lista. O site converte no seu aparelho, sem enviar nada para a internet, e baixa um arquivo .s37.</p>
-      <input type="file" id="f_pensf2">
-      <p class="rotulo">Não tem nenhum SF2?</p>
-      <p class="sub">Separei 28 timbres gratuitos, de piano, órgão, pads, strings, metais e baixos, mais um pacote com 309. Baixe o que quiser e escolha o arquivo aqui em cima.</p>
-      <div class="linha"><a class="botao" id="sf2gratis" href="https://drive.google.com/drive/folders/1o4dq_DZgNuYoHNfDuKe5i7Mj4dvpbhy2" target="_blank" rel="noopener">Abrir os SF2 gratuitos</a></div>
-      <p class="sub">São do FreePats e da MuseScore, com licença que permite copiar e mudar. Os créditos estão no arquivo LEIA-ME da pasta.</p>
-      <div id="pensf2" hidden style="margin-top:10px">
+      <button type="button" class="escolhe forte" id="l_pensf2" data-arq="f_pensf2">Escolher o arquivo .sf2</button>
+      <input type="file" id="f_pensf2" hidden>
+      <div class="sub recado" id="pensftxt" role="status"></div>
+      <div id="pensf2" hidden style="margin-top:14px">
         <input type="search" id="pensfbusca" placeholder="Procurar timbre">
         <select id="pensflista" size="7" style="width:100%;margin:8px 0"></select>
         <div class="linha"><button id="pensfaz" class="forte">Fazer o arquivo</button></div>
       </div>
-      <div class="sub" id="pensftxt" role="status" style="margin-top:8px"></div>
+      <div class="sub recado" id="pensffim" role="status"></div>
       <div id="pensfpronto" class="linha" style="flex-direction:column;align-items:flex-start;gap:4px"></div>
-      <div class="sosmk">
-      <p class="rotulo">No teclado</p>
+      <h4>Não tem nenhum SF2?</h4>
+      <p class="sub">Separei 28 timbres gratuitos, de piano, órgão, pads, strings, metais e baixos, mais um pacote com 309. Baixe o que quiser e escolha o arquivo aqui em cima.</p>
+      <div class="linha"><a class="botao" id="sf2gratis" href="https://drive.google.com/drive/folders/1o4dq_DZgNuYoHNfDuKe5i7Mj4dvpbhy2" target="_blank" rel="noopener">Abrir os SF2 gratuitos</a></div>
+      <p class="sub">São do FreePats e da MuseScore, com licença que permite copiar e mudar. Os créditos estão no arquivo LEIA-ME da pasta.</p>
+      <h4>Um piano pronto</h4>
+      <p class="sub">Steinway de cauda, quente, com notas longas e três forças de toque.</p>
+      <div class="linha"><a class="botao" id="penpiano" href="som/STEINWAY%20B.s37" download="STEINWAY B.s37">Baixar o STEINWAY B (7,2 MB)</a></div>
+      <div class="sosmk" id="pensomtec">
+      <h4>No teclado</h4>
       <table class="tab">
         <tr><td>Copiar</td><td>O arquivo .s37 vai solto no pendrive, fora de pastas, junto com as músicas.</td></tr>
         <tr><td>SEQ</td><td>Abre a tela do pendrive. Os timbres aparecem na lista com a palavra timbre ao lado.</td></tr>
@@ -935,7 +944,7 @@
       <p class="sub">O pendrive fica ligado enquanto algum pad tiver um timbre dele, e nesse tempo o computador não enxerga o teclado: tire o pendrive ou aperte PATCH para usar o USB. Tocam até 12 gravações ao mesmo tempo, e a música e o timbre do pendrive não tocam juntos: um desliga o outro.</p>
       </div>
       <div class="sofm1" id="pensomfm">
-      <p class="rotulo">No FM-1</p>
+      <h4>No FM-1</h4>
       <table class="tab">
         <tr><td>Copiar</td><td>O arquivo .s37 vai solto no pendrive, fora de pastas, junto com as músicas.</td></tr>
         <tr><td>Segunda tecla preta</td><td>Segurar 1 segundo abre a tela do pendrive. Os timbres aparecem na lista com a palavra timbre ao lado.</td></tr>
@@ -947,26 +956,42 @@
       <p class="sub">As teclas lembram os timbres mesmo depois de desligar. Ao ligar o FM-1, segure a segunda tecla preta uma vez para ele procurar o pendrive. Se você mudar o nome do arquivo, escolha de novo.</p>
       <p class="sub">O pendrive fica ligado enquanto alguma tecla tiver um timbre dele, e nesse tempo o computador não enxerga o FM-1: tire o pendrive para usar o USB. Tocam até 12 gravações ao mesmo tempo, e a música e o timbre do pendrive não tocam juntos: um desliga o outro.</p>
       </div>
-    </div>
-
-    <div class="passo sosmk" id="tecusb">
-      <h3>Outro teclado tocando os timbres daqui (em teste)</h3>
+      <p class="sub">Depois é só <a href="#pendrive" data-abre="dlig">copiar e ligar o pendrive</a>.</p>
+      </div>
+    </details>
+    <details class="dobra topico" id="dlig">
+      <summary><span class="tt"><span class="tit">Copiar e ligar o pendrive</span><small class="res">O formato, o cabo e o adaptador</small></span></summary>
+      <div class="dentro">
+      <div id="pen2">
+      <h4>Copie para o pendrive</h4>
+      <p class="sub">Use um pendrive formatado em FAT32 e copie os arquivos soltos, fora de pastas. O teclado mostra até 64, na ordem em que foram copiados: copie na ordem em que quer ver.</p>
+      </div>
+      <div id="pen3">
+      <h4>Ligue no teclado</h4>
+      <p class="sub">Use um adaptador OTG com alimentação: USB-C no teclado, entrada USB-A para o pendrive e entrada para o carregador. Um cabo OTG em Y também serve. Cabo ou hub de USB-C para USB-C não funciona.</p>
+      <p class="sofm1 sub">O pendrive ocupa a porta USB do FM-1. O teclado que toca os timbres entra pelo Bluetooth ou pelo cabo, no MIDI IN.</p>
+      </div>
+      </div>
+    </details>
+    <details class="dobra topico sosmk" id="tecusb">
+      <summary><span class="tt"><span class="tit">Ligar outro teclado</span><small class="res">Tocar os timbres daqui, por USB ou Bluetooth (em teste)</small></span></summary>
+      <div class="dentro">
       <p class="sub">Ligue um segundo teclado no SMK-37, pelo cabo USB ou pelo Bluetooth. Você toca nele e o som sai do SMK-37, com a força do toque, o pedal e as rodas dele.</p>
-      <p class="rotulo">Pelo USB</p>
+      <h4>Pelo USB</h4>
       <table class="tab" id="segusb">
         <tr><td>Ligar</td><td>Se o outro teclado tem USB-C e energia própria, tente primeiro um cabo USB-C direto entre os dois (funcionou com o Synido W25 Play). Se não ligar, use o adaptador OTG do pendrive, com o carregador, e o cabo USB do outro teclado na entrada USB-A.</td></tr>
         <tr><td>SEQ</td><td>Abre a tela da porta USB. Quando aparecer TECLADO USB LIGADO, é só tocar. Feche a tela com SEQ: ele continua tocando.</td></tr>
         <tr><td>SEQ PLAY</td><td>Com a tela aberta, desliga o outro teclado e devolve a porta ao computador.</td></tr>
       </table>
       <p class="sub">A porta USB faz uma coisa por vez: com o teclado ligado nela, o pendrive e o computador ficam de fora. Depois de ligar o SMK-37, a porta começa sempre no computador.</p>
-      <p class="rotulo">Pelo Bluetooth</p>
+      <h4>Pelo Bluetooth</h4>
       <table class="tab" id="segbt">
         <tr><td>BT</td><td>Fora do modo controlador, um toque abre a tela e o SMK-37 procura os teclados com Bluetooth MIDI ligados por perto. O som some por cerca de 1 segundo enquanto o rádio liga.</td></tr>
         <tr><td>&lt; &gt; e SEQ PLAY</td><td>As setas escolhem o teclado na lista e SEQ PLAY conecta. BT fecha a tela e ele continua conectado.</td></tr>
         <tr><td>Desligar</td><td>Abra a tela de novo com BT e escolha a última linha da lista.</td></tr>
       </table>
       <p class="sub">Pelo Bluetooth a porta USB fica livre para o computador ou o pendrive.</p>
-      <p class="rotulo">Um timbre para cada teclado</p>
+      <h4>Um timbre para cada teclado</h4>
       <table class="tab" id="segsep">
         <tr><td>Pads de cima</td><td>O timbre das teclas do SMK-37.</td></tr>
         <tr><td>Pads de baixo</td><td>O timbre do outro teclado.</td></tr>
@@ -977,7 +1002,8 @@
         <tr><td>Tudo igual nos dois</td><td>Na tela do SEQ, as setas trocam entre SEPARADOS e JUNTOS. Na tela do BT, é a primeira linha da lista. Em JUNTOS, os pads voltam ao normal.</td></tr>
       </table>
       <p class="sub">O arpejador, a escala e o acorde valem só para as teclas do SMK-37. O órgão e o Rhodes tocam em um teclado por vez. Entrar no modo controlador desliga o outro teclado. O canal 10, da bateria dos ritmos, não toca.</p>
-    </div>
+      </div>
+    </details>
   </section>
 
   <section data-aba="manual" class="coluna">
@@ -1462,12 +1488,12 @@
 <script src="app.js?v=6e4eaf"></script>
 <script src="editor.js?v=1"></script>
 <script src="samples.js?v=b787b5"></script>
-<script src="busca.js?v=f6d42a"></script>
-<script src="guia.js?v=2a4bd0"></script>
+<script src="busca.js?v=41a1ea"></script>
+<script src="guia.js?v=252331"></script>
 <script src="midisuite.js?v=3"></script>
 <script src="pendrive_som.js?v=2"></script>
-<script src="pendrive.js?v=64d84f"></script>
+<script src="pendrive.js?v=48eb13"></script>
 <script src="video.js?v=1"></script>
-<script src="idioma.js?v=ed82b8"></script>
+<script src="idioma.js?v=541c4a"></script>
 </body>
 </html>
