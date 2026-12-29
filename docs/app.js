@@ -94,6 +94,15 @@
     else { noMotor = M.node ? lista : null; M.bank(B.buildBank(lista), cmds.concat([['oct', 0, +$('c_oct').value], ['oct', 1, +$('c_oct').value]])); }
   }
   /* a caixa que so aparece quando os timbres nao cabem: quanto falta e o que da para fazer */
+  const pesados = () => {   /* o que mais ocupa a memoria: cada timbre grande; os Rhodes e os orgaos contam juntos, e os drum pads tambem */
+    const r = [], soma = (k) => pads.reduce((n, t) => n + (t && t.type === k ? t.data.length : 0), B.MOTOR[k]);
+    if (pads.some((t) => t && t.type === B.T.RHODES)) r.push(['Rhodes', soma(B.T.RHODES)]);
+    if (pads.some((t) => t && t.type === B.T.ORGAN)) r.push(['Órgão', soma(B.T.ORGAN)]);
+    pads.forEach((t, i) => { if (t && !B.MOTOR[t.type] && !smpDe(i)) r.push([t.name, t.data.length]); });
+    const d = FM1() ? 0 : smp.reduce((n, t) => n + (t ? t.data.length : 0), 0);
+    if (d) r.push(['Drum pads', d]);
+    return r.filter((x) => x[1] >= 10240).sort((x, y) => y[1] - x[1]).slice(0, 5);
+  };
   function espaco(cx, n) {
     const falta = n - bmax();
     cx.innerHTML = '';
@@ -101,7 +110,8 @@
     if (cx.hidden) return;
     const p = (t, c) => { const e = document.createElement('p'); if (c) e.className = c; e.textContent = t; cx.appendChild(e); };
     cx.className = 'espaco falta';
-    p(`Faltam ${Math.ceil(falta / 1024)} KB para caber.`, 'tit');
+    p(`Não coube: passou ${Math.ceil(falta / 1024)} KB da memória do teclado.`, 'tit');
+    p(`Usado: ${Math.round(n / 1024)} KB. O máximo é ${Math.round(bmax() / 1024)} KB.`);
     /* o PIANO sozinho ocupa quase metade: a troca pelo PNO COMPACT costuma resolver sem perder nada */
     const ip = pads.findIndex((t) => t && t.name === 'PIANO'), menor = ip < 0 ? null : lib.find((t) => t.name === 'PNO COMPACT');
     if (menor) {
@@ -110,7 +120,9 @@
       b.onclick = () => { pads[ip] = menor; tudo(); };
       d.className = 'linha'; d.style.marginBottom = '12px'; d.appendChild(b); cx.appendChild(d);
     }
-    p('Tire ou diminua um timbre.');
+    p('Os que mais ocupam: ' + pesados().map(([x, b]) => `${x} (${Math.round(b / 1024)} KB)`).join(', ') + '.');
+    p(FM1() ? 'Tire um deles com o botão “Tirar desta tecla” ou troque por um menor.' : 'Tire um deles no × do pad ou troque por um menor.');
+    if (pads.some((t) => t && (t.type === B.T.RHODES || t.type === B.T.ORGAN))) p('O primeiro Rhodes gasta 150 KB e o primeiro órgão, 65 KB. Do segundo em diante, menos de 1 KB cada.', 'peq');
     if (MD().usb) p('Os timbres grandes também podem ficar no pendrive e tocar de lá. A aba Pendrive mostra como.', 'peq');
   }
   function desenha() {
@@ -132,7 +144,7 @@
     const n = tam(), pc = n / bmax() * 100;
     $('uso').style.width = Math.min(100, pc) + '%';
     $('uso').className = pc > 100 ? 'cheio' : '';
-    $('usotxt').textContent = `Espaço usado: ${Math.round(n / 1024)} de ${Math.round(bmax() / 1024)} KB` + (pc > 100 ? ' — não cabe' : '') + (pads.some((p) => p && p.type === 2) ? ' · Rhodes: 150 KB, uma vez só' : '') + (pads.some((p) => p && p.type === 4) ? ' · órgão com Leslie: 65 KB, uma vez só' : '');
+    $('usotxt').textContent = `Espaço usado: ${Math.round(n / 1024)} de ${Math.round(bmax() / 1024)} KB` + (pc > 100 ? ' — não cabe' : '') + (pads.some((p) => p && p.type === 2) ? ' · Rhodes: 150 KB só no primeiro' : '') + (pads.some((p) => p && p.type === 4) ? ' · órgão: 65 KB só no primeiro' : '');
     $('baixar').disabled = pc > 100;
     espaco($('espaco'), n);
     /* a sugestao de sempre, junto dos samples: so enquanto o PIANO grande estiver num pad */
@@ -1213,7 +1225,7 @@
     try {
       const falta = cfgPara(JSON.parse(await f.text()));
       const cabe = tam() <= bmax();
-      msg(`Configuração "${$('cfgnome').value || f.name}" aberta.` + (falta.length ? ` Não achei na biblioteca: ${falta.join(', ')} (${FM1() ? 'a tecla ficou livre' : 'o pad ficou livre'}).` : '') + (cabe ? '' : ' Atenção: ela passa do espaço do teclado.'), 7000);
+      msg(`Configuração "${$('cfgnome').value || f.name}" aberta.` + (falta.length ? ` Não achei na biblioteca: ${falta.join(', ')} (${FM1() ? 'a tecla ficou livre' : 'o pad ficou livre'}).` : '') + (cabe ? '' : ' Mas não coube tudo: veja embaixo do medidor o que tirar.'), 7000);
       if (doInicio) irEnvio();
       avisa('config');
     } catch (err) {

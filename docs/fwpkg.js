@@ -64,7 +64,7 @@
   /* a imagem da flash: cabecalho, SPL do SDK e a area do app cifrada. sdk: { uboot, cfgTool, eq } */
   function flashImage(app, sdk, key = KEY, board = 'smk37') {
     const { FLASH_SIZE, APP_SLOT, REGIONS } = placa(board);
-    if (app.length > APP_SLOT) throw new Error(`o firmware com os timbres tem ${app.length} bytes; cabem ${APP_SLOT}`);
+    if (app.length > APP_SLOT) throw new Error(`seus timbres passaram ${Math.ceil((app.length - APP_SLOT) / 1024)} KB da memória do teclado. Recarregue a página, tire um timbre e tente de novo`);
     const f = new Uint8Array(FLASH_SIZE).fill(0xFF);
     const isd = cat(keyBlob(key), ascii('[FELUCCA]\r\n'));
     const splOff = 0xA0, isdOff = splOff + sdk.uboot.length;
@@ -133,7 +133,7 @@
   function appWithBank(fw, bank, board) {
     const { APP_SLOT } = placa(board);
     const at = bankAt(fw.length);
-    if (at + bank.length > APP_SLOT) throw new Error(`os timbres têm ${bank.length} bytes e nesta combinação cabem ${APP_SLOT - at}`);
+    if (at + bank.length > APP_SLOT) throw new Error(`seus timbres passaram ${Math.ceil((bank.length - (APP_SLOT - at)) / 1024)} KB da memória do teclado. Recarregue a página, tire um timbre e tente de novo`);
     const app = new Uint8Array(at + bank.length).fill(0xFF);
     app.set(fw, 0); app.set(bank, at);
     return app;

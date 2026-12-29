@@ -700,7 +700,7 @@
       <div class="linha" style="margin-top:22px"><button id="instalar" class="forte grande">Instalar no teclado</button><progress id="instbar" max="100" value="0" style="flex:1; min-width:180px; height:14px"></progress></div>
       <p id="inststatus" aria-live="polite" style="color:var(--branco); margin-top:14px">Pronto para instalar.</p>
       <p class="sofm1 sub">A 1.3 ainda não foi testada num FM-1 de verdade. Se você precisa do seu FM-1 para tocar, fique na 1.2.2, que está em <a href="#versoes">Versões antigas</a>.</p>
-      <p class="sosmk sub">O teclado recebe 8 timbres prontos nos pads. Depois você troca quantas vezes quiser, na aba Timbres.</p><p class="sofm1 sub">O FM-1 recebe 8 timbres prontos, nas teclas 1 a 8. Depois você troca quantas vezes quiser, na aba Timbres.</p>
+      <p class="sosmk sub">O teclado recebe 12 timbres prontos nos pads. Depois você troca quantas vezes quiser, na aba Timbres.</p><p class="sofm1 sub">O FM-1 recebe 12 timbres prontos, nas teclas 1 a 12. Depois você troca quantas vezes quiser, na aba Timbres.</p>
     </div>
 
     <p class="olho">Mais sobre a instalação</p>
@@ -719,7 +719,7 @@
         <p class="sosmk sub">Entre no modo de gravação (com o m-bootloader, segure SEQ REC ao ligar) e restaure o backup pelo M-Flasher.</p><p class="sofm1 sub">Entre no modo de gravação e restaure o backup pelo M-Flasher.</p>
       </div>
     </details>
-    <details class="dobra">
+    <details id="gmf" class="dobra">
       <summary>Instalar com backup, pelo M-Flasher</summary>
       <div class="dentro">
         <p class="sub">É o caminho mais seguro, porque faz backup antes. O M-Flasher é um programa gratuito que grava firmware no SMK-37 e no FM-1 pelo cabo USB e fala direto com o chip, então funciona mesmo se algo der errado.</p>
@@ -931,7 +931,7 @@
     <p class="lead">O que cada controle faz no Stage 37.</p>
     <div class="sosmk">
     <div class="passo"><h3>Manual da beta 9 para baixar</h3><p class="sub">Tem as novidades com desenhos, a ficha de teste e o que fazer quando algo dá errado.</p><div class="linha"><a class="botao" href="manual/Stage37-1.3.0-beta9-manual-PT.pdf" download>Manual em português (PDF)</a><a class="botao" href="manual/Stage37-1.3.0-beta9-manual-EN.pdf" download>Manual em inglês (PDF)</a></div></div>
-    <div class="passo"><h3>Pads</h3>
+    <div class="passo" id="mpads"><h3>Pads</h3>
     <table class="tab">
       <tr><td>Pads de cima</td><td>Escolhem o timbre.</td></tr>
       <tr><td>Pads de baixo</td><td>Ligam o layer: somam aquele timbre ao principal. Apertar de novo desliga.</td></tr>
@@ -944,7 +944,7 @@
     <p class="sub">Trocar de banco não corta o som, e dá para somar um timbre do banco 1 com um do banco 2.</p>
     <p class="sub">Sem salvar, cada timbre volta ao padrão de fábrica toda vez que você troca de timbre. Ao desligar e ligar, o teclado volta como estava.</p>
     </div>
-    <div class="passo"><h3>Knobs</h3>
+    <div class="passo" id="mknobs"><h3>Knobs</h3>
     <table class="tab">
       <tr><td>Knob 1</td><td>Cutoff do timbre.</td></tr>
       <tr><td>Knob 2</td><td>Ataque: de imediato a uma entrada lenta (não vale para o órgão e o Rhodes).</td></tr>
@@ -965,7 +965,7 @@
     </table>
     <p class="sub">O equalizador vale para o som todo (timbre e layer juntos), como o de uma mesa de som, e fica guardado quando você desliga o teclado. Voltar o timbre ao padrão de fábrica não mexe no equalizador: para tirar o efeito dele, deixe os três em 0. Os knobs 5 a 8 funcionam sempre, mas os valores deles só aparecem na tela com o botão aceso: aperte <b>FADER BANK</b>.</p>
     </div>
-    <div class="passo"><h3>Faders</h3>
+    <div class="passo" id="mfaders"><h3>Faders</h3>
     <table class="tab">
       <tr><td>Fader 1</td><td>Volume do timbre principal.</td></tr>
       <tr><td>Fader 2</td><td>Volume do layer.</td></tr>
@@ -1026,7 +1026,7 @@
     </table>
     <p class="sub">Escala, acorde, arpejador e NOTE REPEAT valem para as teclas, nos timbres e no modo controlador, e não para os pads. Eles começam desligados toda vez que você liga o teclado, mas os ajustes ficam guardados. O andamento é o do próprio teclado: ele não segue o de outro aparelho.</p>
     </div>
-    <div class="passo"><h3>Ajustes (GLOBE)</h3>
+    <div class="passo" id="mglobe"><h3>Ajustes (GLOBE)</h3>
     <p class="sub">Aperte <b>GLOBE</b> para abrir e aperte de novo para sair. As setas mostram na tela os knobs 1 a 4 ou 5 a 8.</p>
     <table class="tab">
       <tr><td>Knob 1</td><td>Canal MIDI das teclas.</td></tr>
@@ -1049,7 +1049,7 @@
     <div class="passo"><h3>Como ligar</h3>
     <p class="sub">Ligue a saída MIDI OUT do seu teclado na entrada MIDI IN do FM-1, com o cabo adaptador TRS. Também dá para tocar pelo USB, do computador, ou sem cabo, pelo Bluetooth. O FM-1 obedece às notas, à força do toque, ao pedal sustain, ao pitch bend e à roda de modulação do outro teclado. As teclas do FM-1 não tocam: elas escolhem os timbres.</p>
     </div>
-    <div class="passo"><h3>Bluetooth</h3>
+    <div class="passo" id="fmbt"><h3>Bluetooth</h3>
     <p class="sub">Serve para tocar sem cabo, com um teclado ou controlador que mande MIDI por Bluetooth.</p>
     <table class="tab">
       <tr><td>Segurar a primeira tecla preta por 1 segundo</td><td>Liga o Bluetooth e começa a procurar. Os aparelhos ligados por perto aparecem na tela. GLO e depois EDIT abrem a mesma tela.</td></tr>
@@ -1062,7 +1062,7 @@
     <p class="sub">A lista só mostra aparelhos de Bluetooth MIDI. Fone, caixa de som e celular comum não aparecem.</p>
     <p class="sub">O som some por cerca de 1 segundo quando o Bluetooth liga. Ele começa desligado toda vez que você liga o FM-1, e é preciso escolher o aparelho de novo.</p>
     </div>
-    <div class="passo"><h3>Teclas</h3>
+    <div class="passo" id="fmteclasm"><h3>Teclas</h3>
     <table class="tab">
       <tr><td>Uma tecla branca</td><td>Toca só aquele timbre. São 16 teclas, uma para cada timbre. A que está tocando fica acesa, e as que têm timbre ficam fracas.</td></tr>
       <tr><td>Duas teclas brancas juntas</td><td>Ligam o layer. A primeira que você aperta é o timbre principal, e a segunda soma com ele. As duas ficam acesas.</td></tr>
@@ -1078,7 +1078,7 @@
     <div class="passo"><h3>Pendrive (em teste)</h3>
     <p class="sub">Segurar a segunda tecla preta por 1 segundo abre a tela do pendrive. Dá para tocar músicas e bases junto com os timbres, ou guardar um timbre grande do pendrive em cada tecla. SELECT escolhe, SAVE liga e desliga, e GLO sai. O cabo, os arquivos e a conversão estão na aba <a href="#pendrive">Pendrive</a>.</p>
     </div>
-    <div class="passo"><h3>Knobs</h3>
+    <div class="passo" id="fmknobs"><h3>Knobs</h3>
     <p class="sub">Os knobs 1 a 4 têm três páginas. O knob SELECT ou o botão EDIT troca de página, e o canto de cima da tela mostra em qual você está.</p>
     <table class="tab">
       <tr><td>Timbre</td><td>Cutoff, ataque, release e efeito. Com o botão SEL aceso, valem para o layer.</td></tr>
@@ -1120,7 +1120,7 @@
     </table>
     <p class="sub">Escala, acorde, arpejador e repetição começam desligados toda vez que você liga o FM-1, mas os ajustes ficam guardados.</p>
     </div>
-    <div class="passo"><h3>Ajustes gerais (GLO)</h3>
+    <div class="passo" id="fmglo"><h3>Ajustes gerais (GLO)</h3>
     <table class="tab">
       <tr><td>Knob 1</td><td>Canal MIDI que o FM-1 ouve: todos, ou só um de 1 a 16.</td></tr>
       <tr><td>Knob 2</td><td>Sensibilidade do toque (velocity): leve, normal, pesado ou fixo.</td></tr>
@@ -1137,7 +1137,7 @@
     <p class="sub">As setas <b>&lt;</b> e <b>&gt;</b> trocam o preset, se você montou mais de um na aba Controlador. A oitava e os canais que você mudar no teclado ficam guardados em cada preset, e continuam lá depois de desligar.</p>
     <p class="sub">O botão PATCH entra e sai. O som interno fica mudo e o teclado manda MIDI pelo USB e pelo MIDI OUT. São dois bancos: <b>KNOB BANK</b> troca os knobs 1 a 8 pelos 9 a 16, <b>FADER BANK</b> troca os faders 1 a 4 pelos 5 a 8, e os dois juntos trocam os pads 1 a 16 pelos 17 a 32 (os botões ficam acesos no banco 2). Cada pad pode ser Note, Momentary, Toggle, Program ou Custom, com os valores e a cor que você escolher na aba Controlador; knobs e faders mandam o CC que você escolher, na faixa de mínimo e máximo. Os canais também mudam no próprio teclado, nos ajustes do GLOBE.</p>
     </div>
-    <div class="passo sosmk"><h3>Bluetooth</h3>
+    <div class="passo sosmk" id="mbt"><h3>Bluetooth</h3>
     <p class="sub">No SMK-37 Pro e Elite, o Bluetooth funciona no modo controlador: o teclado manda MIDI sem fio para o celular, o tablet ou o computador. Entre no modo controlador (PATCH) e segure o botão <b>BT</b> por 1 segundo: ele pisca enquanto procura e fica aceso quando conecta. Segure de novo para desligar. No aparelho, procure <b>Stage 37</b> no app de música (não nos ajustes de Bluetooth do sistema). O topo da tela mostra BT quando está conectado. O Bluetooth começa desligado toda vez que você liga o teclado.</p>
     <p class="sub"><b>Adaptador MS1 da M-VAVE:</b> a chave USB dele vai no computador, e a peça de 5 pinos fica desligada. No SMK-37, entre no modo controlador (PATCH) e segure <b>BT</b> por 1 segundo. O firmware original já liga o Bluetooth sozinho; no Stage 37 é você quem liga.</p>
     <p class="sub">Algumas pessoas não conseguiram conectar o MS1 nas versões anteriores. A beta 7 trouxe uma correção para isso, que ainda não foi testada com o adaptador de verdade. Se você tem um, <a href="#feedback">conte como foi</a>.</p>
@@ -1391,19 +1391,20 @@
 <script src="fmini.js?v=1322"></script>
 <script src="fm_fabrica.js?v=1"></script>
 <script src="banco.js?v=ecd26d"></script>
-<script src="fwpkg.js?v=1322"></script>
+<script src="fwpkg.js?v=670ff3"></script>
 <script src="oficial.js?v=1322"></script>
 <script src="motor.js?v=1510"></script>
 <script src="painel_fm1.js?v=4e2712"></script>
 <script src="samples_padrao.js?v=2"></script>
-<script src="app.js?v=e9894b"></script>
+<script src="app.js?v=bf99c0"></script>
 <script src="editor.js?v=1"></script>
 <script src="samples.js?v=b787b5"></script>
-<script src="guia.js?v=40d23e"></script>
+<script src="busca.js?v=f6d42a"></script>
+<script src="guia.js?v=b00f0e"></script>
 <script src="midisuite.js?v=3"></script>
 <script src="pendrive_som.js?v=2"></script>
 <script src="pendrive.js?v=3"></script>
 <script src="video.js?v=1"></script>
-<script src="idioma.js?v=83482d"></script>
+<script src="idioma.js?v=039db7"></script>
 </body>
 </html>
