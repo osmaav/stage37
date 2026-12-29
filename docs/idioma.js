@@ -210,7 +210,7 @@
 "Algumas pessoas não conseguiram conectar o MS1 nas versões anteriores. A beta 7 trouxe uma correção para isso, que ainda não foi testada com o adaptador de verdade. Se você tem um, conte como foi.": "Some people could not connect the MS1 in earlier versions. Beta 7 brought a fix for that, not yet tried with a real adapter. If you have one, <a href=\"#feedback\">tell me how it went</a>.",
 "Adaptador MS1 da M-VAVE": "M-VAVE MS1 adapter",
 "O Bluetooth do Stage 37 agora se apresenta como o do firmware original, para a chave USB do MS1 encontrar o teclado. Falta testar com o adaptador de verdade.": "Stage 37's Bluetooth now announces itself the way the original firmware does, so the MS1 USB dongle can find the keyboard. Not yet tried with a real adapter.",
-"Versão 1.3.0 beta 9, de teste. Pode ter defeito: não use no show nem no culto. A última estável é a 1.2.2, em Versões antigas.": "<b>Version 1.3.0 beta 9, for testing.</b> It may have bugs: do not use it on stage or in church. The last stable one is 1.2.2, in <a href=\"#versoes\">Old versions</a>.",
+"Versão 1.3 Beta de teste": "Version 1.3 Beta, for testing",
 "Versões antigas": "Old versions",
 "Se você montou os seus timbres neste mesmo celular ou computador, eles já estão aqui. O que você salvou no teclado (volume, reverb, release e oitava de cada timbre) continua lá.": "If you built your sounds on this same phone or computer, they are already here. What you saved on the keyboard (volume, reverb, release and octave of each sound) stays there.",
 "A 1.3 tem um pouco menos de espaço para timbres que a 1.2.2. Se os seus não couberem, o site avisa e mostra o que trocar.": "1.3 has a little less room for sounds than 1.2.2. If yours do not fit, the site tells you and shows what to swap.",
