@@ -1500,14 +1500,16 @@ void pk_toca(int de, int note, int vel)      /* de: 0 as teclas daqui (e o compu
     }
 }
 void pk_note_on(int note, int vel) { pk_toca(0, note, vel); }
-static void release(int p, int note)
+static CURTA void release(int p, int note, int voz)    /* voz 0: so o orgao e o Rhodes; 2: so as vozes (pk_sustain2); 1: tudo */
 {
     int i, pn = note + ksem[p][note & 127];
-    if (pn >= 0 && pn < 128 && og.part == p)     /* tambem depois de trocar de timbre: a nota do orgao que ficou soando */
-        organ_off(pn);
-    if (type_of(p) == T_RHODES && pn >= 0 && pn < 128 && re.part == p)
-        rhodes_off(pn);                      /* e segue: a nota que vem do timbre de antes da troca tambem solta */
-    for (i = 0; i < NV; i++)
+    if (voz < 2 && pn >= 0 && pn < 128) {
+        if (og.part == p)                    /* tambem depois de trocar de timbre: a nota do orgao que ficou soando */
+            organ_off(pn);
+        if (type_of(p) == T_RHODES && re.part == p)
+            rhodes_off(pn);                  /* e segue: a nota que vem do timbre de antes da troca tambem solta */
+    }
+    for (i = 0; voz && i < NV; i++)
         if (v_[i].on && v_[i].part == p && v_[i].key == note) {
             if (v_[i].type == T_SYNTH && !v_[i].rel && ((const uint8_t *)v_[i].prm)[44]) {
                 int k, o;                    /* mono: volta para a tecla mais aguda que continua apertada */
@@ -1549,7 +1551,7 @@ void pk_solta(int de, int note)
         if (heldk[de][p][note >> 5] & b) {
             heldk[de][p][note >> 5] &= ~b;
             if (!sus[p] && !segura(p, note))
-                release(p, note), organ_sobra(p);
+                release(p, note, 1), organ_sobra(p);
         }
 }
 void pk_note_off(int note) { pk_solta(0, note); }
@@ -1563,11 +1565,18 @@ CURTA void pk_sustain2(int k, int on)
 {
     int i, p;
     for (p = 2 * k; p < 2 * k + 2 && p < PK_NP; p++) {
-        for (i = 0; sus[p] && !on && i < 128; i++)
-            if (!segura(p, i))
-                release(p, i);
-        if (sus[p] && !on)
+        if (sus[p] && !on) {
+            /* o pedal subiu: antes cada uma das 128 teclas passava pelas 40 vozes (2 partes: 10 mil voltas num bloco so, 12 %
+             * do tempo dele, justo na troca de acorde). Agora as teclas soltam so o orgao e o Rhodes, que guardam as notas
+             * deles a parte, e cada voz que soa nesta parte solta pela sua tecla */
+            for (i = 0; i < 128; i++)
+                if (!segura(p, i))
+                    release(p, i, 0);
+            for (i = 0; i < NV; i++)
+                if (v_[i].on && v_[i].part == p && !segura(p, v_[i].key))
+                    release(p, v_[i].key, 2);
             organ_sobra(p);
+        }
         sus[p] = on;
     }
 }

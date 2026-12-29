@@ -289,6 +289,8 @@
 "Tem iPhone ou iPad? Também dá para instalar": "Have an iPhone or iPad? You can install from it too",
 "É pelo MIDIWeb Browser, um aplicativo gratuito da App Store.": "It's done with MIDIWeb Browser, a free app from the App Store.",
 "Ver como instalar": "See how to install",
+"Estalo ao trocar o pedal": "Click when changing the pedal",
+"Com dois timbres juntos, soltar o pedal na troca de acorde pesava no processador e podia estalar. Ficou cinco vezes mais leve em 29/12. Quem já tinha a beta 10 precisa instalar de novo.": "With two sounds layered, lifting the pedal on a chord change was heavy on the processor and could click. It became five times lighter on Dec 29. If you already had beta 10, install it again.",
 "Nota de órgão que ficava presa": "Stuck organ note",
 "Acontecia ao tocar a mesma tecla em duas oitavas com o pedal pisado. Corrigido em 29/12. Quem já tinha a beta 10 precisa instalar de novo.": "It happened when you played the same key in two octaves with the pedal down. Fixed on Dec 29. If you already had beta 10, install it again.",
 "Cordas e pads sem “zum zum”": "Strings and pads without the pulsing",
