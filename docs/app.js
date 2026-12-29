@@ -25,6 +25,8 @@
   const lib = B.library(piano, window.PALCO_FMINI, compacto);
   for (const e of window.PALCO_EXTRAS || [])     /* timbres gravados, ja convertidos (GeneralUser GS) */
     lib.push({ id: e.name, cat: e.cat, name: e.name, sub: e.sub, type: B.T.SAMPLE, icon: e.icon, fx: e.fx, data: Uint8Array.from(atob(e.b64), (c) => c.charCodeAt(0)) });
+  { const k = lib.findIndex((t) => t.cat === 'Diversos');   /* bells, vozes e outros (novos.js), logo depois dos eletricos */
+    lib.splice(k, 0, ...(window.PALCO_NOVOS || []).map((e) => ({ id: e.name, cat: e.cat, name: e.name, sub: e.sub, type: e.type, icon: e.icon, fx: e.fx, data: Uint8Array.from(atob(e.b64), (c) => c.charCodeAt(0)) }))); }
   const NP = 16;                                      /* pads 1 a 8: banco 1; 9 a 16: banco 2, que vem vazio (a pessoa enche se quiser) */
   { const k = lib.findIndex((t) => t.name === 'PNO COMPACT') + 1 || 1;   /* os outros pianos, no mesmo motor do PIANO (pianos.js, feito por app/tools/medir_pianos.py) */
     lib.splice(k, 0, ...(window.PALCO_PIANOS || []).map((e) => ({ id: e.name, cat: 'Pianos', name: e.name, sub: e.sub, type: B.T.PIANO, icon: 0, fx: B.FX.WIDTH, data: Uint8Array.from(atob(e.b64), (c) => c.charCodeAt(0)) }))); }
@@ -136,7 +138,7 @@
     /* a sugestao de sempre, junto dos samples: so enquanto o PIANO grande estiver num pad */
     { const i = pads.findIndex((t) => t && t.name === 'PIANO'), c = lib.find((t) => t.name === 'PNO COMPACT');
       $('sp_troca').hidden = i < 0 || !c;
-      $('sp_bat').hidden = !bateFalta().length;
+      $('sp_bat').hidden = !bateFalta().length; $('sp_kit').hidden = !kitFalta();
       if (i >= 0 && c) { $('sp_trocab').textContent = `Trocar o PIANO pelo PNO COMPACT (abre ${Math.floor((pads[i].data.length - c.data.length) / 1024)} KB)`; $('sp_trocab').onclick = () => { pads[i] = c; tudo(); }; } }
     if (typeof medeSf2 === 'function') medeSf2();
     if (window.Palco && window.Palco.aoDesenhar) window.Palco.aoDesenhar();
@@ -206,6 +208,31 @@
     });
     if (f.length && tam() > bmax()) { f.forEach((k) => { smp[k + B.NSPAD] = null; }); return -1; }
     return f.length;
+  }
+  /* os 8 sons de fabrica nos pads 13 a 16 (4 em cima, 4 embaixo), so com esses lugares todos livres. Devolve quantos entraram; -1: nao cabe */
+  const kitFalta = () => !!(MD().pen && window.PALCO_SAMPLES && !smp.some(Boolean) && !pads.slice(B.SPAD0, B.SPAD0 + B.NSPAD).some(Boolean));
+  function poeKit() {
+    if (!kitFalta()) return 0;
+    const S = window.PALCO_SAMPLES, S0 = B.SPAD0;
+    S.samples.slice(0, B.NSPAD).forEach((p, k) => { smp[k] = { id: p.name, name: p.name, sub: 'Sample', cat: 'Samples', type: B.T_SPAD, icon: 5, fx: 0, tipo: p.tipo, q: +p.q || 1, data: ub64(p.b64) }; });
+    if (poeBateria() < 0 || tam() > bmax()) { smp.fill(null); return -1; }
+    S.cores.forEach((c, k) => { cores[S0 + k] = c; });
+    if (cam >= S0) cam = -1;
+    if (sel >= S0) { const k = pads.findIndex(Boolean); sel = k < 0 ? 0 : k; }
+    if (selB[1] >= S0) selB[1] = 8;
+    return smp.filter(Boolean).length;
+  }
+  /* eles entram uma vez so em cada navegador: quem tirar, fica sem (e tem o botao para por de novo) */
+  let aberto = false;                               /* so depois de ler o que estava guardado */
+  function entregaKit() {
+    if (!aberto || !MD().pen) return;
+    try {
+      let n = 0;
+      if (!localStorage.getItem('stage37.smp4')) n = poeKit();
+      if (!localStorage.getItem('stage37.bat') && smp.some(Boolean) && !smp.slice(B.NSPAD).some(Boolean)) n = poeBateria();   /* quem ficou com samples em cima e nada embaixo */
+      if (n > 0) { tudo(); if (window.Samples) window.Samples.novo(); }
+      localStorage.setItem('stage37.smp4', '1'); localStorage.setItem('stage37.bat', '1');
+    } catch (e) { /* sem memoria: segue sem eles */ }
   }
   async function tocaSmp(i, on = true) {
     if (!smp[i]) return;
@@ -793,7 +820,7 @@
   $('c_les').onchange = (e) => M.send('leslie', +e.target.value);
   /* o pacote de instalacao: a variante do firmware que os timbres pedem (com ou sem a peca do Rhodes e a do orgao)
    * e o banco colado depois dela; fwpkg.js monta no mesmo formato da fm1-base */
-  const pega = async (f) => { const r = await fetch('fw/' + f + '?v=1632'); if (!r.ok) throw new Error('não achei fw/' + f); return new Uint8Array(await r.arrayBuffer()); };
+  const pega = async (f) => { const r = await fetch('fw/' + f + '?v=155'); if (!r.ok) throw new Error('não achei fw/' + f); return new Uint8Array(await r.arrayBuffer()); };
   const variante = () => { const r = pads.some((t) => t && t.type === B.T.RHODES), o = pads.some((t) => t && t.type === B.T.ORGAN); return r && o ? 'completo' : r ? 'sem-orgao' : o ? 'sem-rhodes' : 'basico'; };
   async function pacote() {
     const v = variante();
@@ -1072,7 +1099,7 @@
       const nome = ($('cfgnome').value.trim() || 'meus timbres').replace(/[\\/:*?"<>|]/g, ' ');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([pkg], { type: 'application/octet-stream' }));
-      a.download = 'stage37 v1.3.0-beta7 ' + md.nome + ' - ' + nome + '.fwsc';
+      a.download = 'stage37 v1.3.0-beta8 ' + md.nome + ' - ' + nome + '.fwsc';
       a.click();
       msg(`Firmware do ${md.nome} pronto (${Math.round(pkg.length / 1024)} KB, variante ${v}). Grave com o M-Flasher, depois do backup.`, 8000);
     } catch (e) {
@@ -1206,6 +1233,7 @@
     if (k === 'fm1' && SOSMK.includes(location.hash.slice(1))) location.hash = '#timbres';
     document.querySelectorAll('.nm').forEach((x) => { x.textContent = MD().nome; });
     document.querySelectorAll('.nm0').forEach((x) => { x.textContent = MD().curto; });
+    entregaKit();
     desenha();
     window.dispatchEvent(new Event('stage37modelo'));   /* o idioma.js troca as palavras que mudam de um aparelho para o outro */
   }
@@ -1224,7 +1252,7 @@
     if (held.size) held.forEach((n) => M.send('on', n, 96));
     else if (toca) { const base = 60; M.seq([[10, 'on', base, 92], [10, 'on', base + 4, 84], [10, 'on', base + 7, 84], [900, 'off', base], [900, 'off', base + 4], [900, 'off', base + 7]]); }
   }
-  window.Palco = { smp, poeSmp, bateFalta, poeBateria, tocaSmp, corSmp, corDe, sel: () => sel, editou, msg, pads, lib, escolher, cfgDe, cfgPara, cores, ctlAtual: () => ctl, bmax, tudo, pacote, variante, modelo: () => modelo, poeModelo,
+  window.Palco = { smp, poeSmp, bateFalta, poeBateria, kitFalta, poeKit, tocaSmp, corSmp, corDe, sel: () => sel, editou, msg, pads, lib, escolher, cfgDe, cfgPara, cores, ctlAtual: () => ctl, bmax, tudo, pacote, variante, modelo: () => modelo, poeModelo,
     poeMapa: (c, nome) => { poeCtl(ctlDe(c), nome); painelCtl(); smk(); msg(`Mapa "${$('mapanome').value}" aberto.`, 5000); avisa('mapa'); } };   /* o mapa que veio do Midi Suite (midisuite.js) */
   teclado();
   if (navigator.permissions && navigator.requestMIDIAccess)        /* so conecta sozinho se a pessoa ja permitiu antes */
@@ -1260,18 +1288,8 @@
     return o;
   };
   try { const j = localStorage.getItem(LS.cfg); if (j) { cfgPara(migra(JSON.parse(j))); salvo = j; } } catch (e) { /* registro velho ou quebrado: fica o padrao */ }
-  /* os 4 samples de fabrica entram uma vez so, para quem ainda esta com os timbres iniciais e sem sample nenhum (quem tirar, fica sem) */
-  try {
-    const S = window.PALCO_SAMPLES, de8 = pads.every((t, i) => (t ? t.name : undefined) === PADRAO()[i]);
-    if (S && MD().pen && de8 && !smp.some(Boolean) && !localStorage.getItem('stage37.smp4')) {
-      const o = cfgDe(), c = Array(NP).fill(0).map((_, i) => cores[i]);
-      S.cores.forEach((k, i) => { c[B.SPAD0 + i] = k; });
-      cfgPara(Object.assign(o, { cores: c, samples: S.samples }));
-    }
-    /* a bateria dos pads de baixo tambem entra uma vez so, para quem ficou com samples em cima e nada embaixo */
-    if (MD().pen && !localStorage.getItem('stage37.bat') && !smp.slice(B.NSPAD).some(Boolean) && poeBateria() > 0) { tudo(); if (window.Samples) window.Samples.novo(); }
-    if (MD().pen) { localStorage.setItem('stage37.smp4', '1'); localStorage.setItem('stage37.bat', '1'); }
-  } catch (e) { /* sem memoria: segue sem eles */ }
+  aberto = true;
+  entregaKit();
   noTeclado();
   setInterval(lembra, 1500);
   $('cfgzera').onclick = () => { if (confirm(FM1() ? 'Voltar aos timbres iniciais do site? Os timbres desta tela serão trocados. O seu FM-1 não muda até você enviar de novo.' : 'Voltar aos timbres iniciais do site? Os pads, as cores e o mapa do controlador desta tela serão trocados. O seu teclado não muda até você enviar de novo.')) { try { localStorage.removeItem(LS.cfg); localStorage.removeItem('stage37.smp4'); } catch (e) { /* */ } location.reload(); } };

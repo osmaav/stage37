@@ -750,6 +750,8 @@
   /* ---------------------------------------------------------------- a biblioteca que ja vem */
   const env = (r1, r2, r3, r4, l1, l2, l3, l4) => ({ r: [r1, r2, r3, r4], l: [l1, l2, l3, l4] });
   const b64 = (t) => (typeof atob === 'function' ? Uint8Array.from(atob(t), (c) => c.charCodeAt(0)) : new Uint8Array(Buffer.from(t, 'base64')));
+  /* nestes pads o som ja e liso e abrir o filtro quase nao muda nada: a roda continua no vibrato */
+  const RODA_VIB = ['GLASS HARP', 'ANGELS', 'SINGING BOW', 'GLOW PAD', 'STAR DUST', 'CHOIR SOFT', 'MOTHER'];
   function library(piano, fmini, compacto) {
     const L = [];
     const add = (cat, name, sub, type, icon, fx, data) => L.push({ id: name, cat, name, sub, type, icon, fx, data });
@@ -850,7 +852,11 @@
     add('Órgãos', 'IGREJA', 'Barras 806606006', T.ORGAN, 4, FX.LESLIE, organ('806606006', 0, 0.3, 0.8));
     for (const f of fmini || [])               /* os 200 timbres de fabrica do FMini-1 (fmini.js) */
       if (!['Synth: teclas', 'Synth: plucks', 'Synth: efeitos'].includes(f.cat))   /* (teclas, plucks e efeitos do FMini-1 ficam de fora: ele nao quis) */
-        add(f.cat, limpa(f.name), 'FMini-1' + (f.mono ? ', monofônico' : ''), T.SYNTH, 1, f.coro ? FX.CHORUS : FX.NONE, b64(f.b64));
+      {
+        const d = b64(f.b64);
+        if (f.cat === 'Synth: pads' && !RODA_VIB.includes(limpa(f.name))) d[13] |= 8;   /* a roda de modulacao abre o filtro (fmini.c, FT_MWF) */
+        add(f.cat, limpa(f.name), 'FMini-1' + (f.mono ? ', monofônico' : ''), T.SYNTH, 1, f.coro ? FX.CHORUS : FX.NONE, d);
+      }
     return L;
   }
   const PADRAO = ['PIANO', 'DX PIANO', 'MOOG BASS', 'PAD LOW', 'GOSPEL', 'FULL ORGAN', 'FLAUTA', 'MINI LEAD'];   /* 1.1 com Bluetooth e pendrive: MOOG BASS no lugar do ENSEMBLE e GOSPEL no do JAZZ B3 (o banco cabe) */

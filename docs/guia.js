@@ -57,11 +57,11 @@
     novo: () => ({ t: 'Vamos instalar', p: ['Vou mostrar onde clicar, um passo de cada vez. Você precisa do teclado, de um cabo USB e de alguns minutos.'],
       bts: [['Vamos lá', liga, 1], ['Voltar', () => vai('oi')]] }),
     menu: () => ({ t: 'O que você quer fazer?', p: [], lista: 1,
-      bts: [...(fm() ? [] : [['Testar as novidades da beta 7', () => vai('b0')]]), ['Atualizar o firmware', () => { plano = 'atu'; vai('atu'); }], ['Trocar os timbres', () => { plano = 'tim'; vai('t1'); }], ...(fm() ? [] : [['Configurar o controlador MIDI', () => { plano = 'ctl'; vai('c0'); }]]),
+      bts: [...(fm() ? [] : [['Testar as novidades da beta 8', () => vai('b0')]]), ['Atualizar o firmware', () => { plano = 'atu'; vai('atu'); }], ['Trocar os timbres', () => { plano = 'tim'; vai('t1'); }], ...(fm() ? [] : [['Configurar o controlador MIDI', () => { plano = 'ctl'; vai('c0'); }]]),
         ['Tocar músicas do pendrive', () => vai('p1')], ...(fm() ? [['Timbres do pendrive', () => vai('b3')]] : []), ['Resolver um problema', () => vai('erro')], ['Voltar', () => vai('oi')]] }),
     /* testar a beta: os quatro testes, um passo de cada vez, e no fim o formulario */
-    b0: () => ({ t: 'O que você quer testar?', p: ['Quando o teclado liga, a tela precisa mostrar 1.3.0 BETA 7.'], lista: 1,
-      bts: [['Ainda não instalei a beta 7', () => vai('binst')], ['Outro teclado ligado no SMK-37', () => vai('b1')], ['Filtros e efeitos, no botão FX', () => vai('b2')], ['Timbres do pendrive', () => vai('b3')], ['Drum pads, no banco 2', () => vai('b4')],
+    b0: () => ({ t: 'O que você quer testar?', p: ['Quando o teclado liga, a tela precisa mostrar 1.3.0 BETA 8.'], lista: 1,
+      bts: [['Ainda não instalei a beta 8', () => vai('binst')], ['Outro teclado ligado no SMK-37', () => vai('b1')], ['Filtros e efeitos, no botão FX', () => vai('b2')], ['Timbres do pendrive', () => vai('b3')], ['Drum pads, no banco 2', () => vai('b4')],
         ['Já testei, quero contar', () => vai('bconta')], ['Voltar', () => vai('oi')]] }),
     binst: () => ({ t: 'Veja os seus timbres antes', p: ['A beta instala os timbres que estão na aba Timbres. Se você montou os seus neste mesmo navegador, eles já estão lá.', 'Montou em outro aparelho? Abra lá o seu arquivo .stage37. Se não couber tudo, o site mostra o que trocar.'],
       bts: [['Pode instalar', () => { plano = 'novo'; liga(); }, 1], ['Abrir o meu arquivo', () => { plano = 'atu'; vai('atuarq'); }], ['Voltar', () => vai('b0')]] }),
@@ -83,7 +83,7 @@
     b4b: () => ({ t: 'Mude o volume e o reverb do pad', p: ['Segure o pad e gire o knob 1 para o volume, e o knob 2 para o reverb.', 'Os dois botões juntos de novo voltam para o banco 1.'], bts: [['Testei', () => vai('bfim'), 1]] }),
     bfim: () => ({ t: 'Boa! E como foi?', p: ['Conte mesmo se deu tudo certo. Saber o que funciona ajuda tanto quanto saber o que quebrou.'], bts: [['Contar agora', () => vai('bconta'), 1], ['Testar outra coisa', () => vai('b0')]] }),
     bfimfm: () => ({ t: 'Boa! E como foi?', p: ['Conte mesmo se deu tudo certo. Saber o que funciona ajuda tanto quanto saber o que quebrou.'], bts: [['Contar agora', () => vai('bconta'), 1], ['Fazer outra coisa', () => vai('menu')]] }),
-    bconta: () => ({ aba: 'feedback', alvo: '#fbabre', t: 'Escreva aqui', p: ['Veja se o aparelho está certo e se a versão é a 1.3.0 beta 7. Depois abra o formulário por este botão.', 'Diga o que você testou, qual cabo ou teclado usou e o que aconteceu.'], bts: [...(fm() ? [] : [['Testar outra coisa', () => vai('b0')]]), ['Terminei', fecha, 1]] }),
+    bconta: () => ({ aba: 'feedback', alvo: '#fbabre', t: 'Escreva aqui', p: ['Veja se o aparelho está certo e se a versão é a 1.3.0 beta 8. Depois abra o formulário por este botão.', 'Diga o que você testou, qual cabo ou teclado usou e o que aconteceu.'], bts: [...(fm() ? [] : [['Testar outra coisa', () => vai('b0')]]), ['Terminei', fecha, 1]] }),
     /* atualizar */
     atu: () => ({ t: 'Onde você montou os seus timbres?', p: ['Atualizar é enviar de novo: vai o firmware novo, junto com os timbres que estão no site. O site não consegue ler os timbres de dentro do teclado.'], lista: 1,
       bts: [['Aqui, neste mesmo navegador', liga], ['Tenho o arquivo .stage37', () => vai('atuarq')], ['Uso os que vieram com ele', liga], ['Quero escolher de novo', () => { plano = 'tim'; vai('t1'); }], ['Voltar', () => vai('menu')]] }),

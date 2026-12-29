@@ -122,6 +122,7 @@
       return b;
     }));
     $('sp_bat').hidden = !P.bateFalta().length;
+    $('sp_kit').hidden = !P.kitFalta();
     ed.replaceChildren();
     const tipo = (t && t.tipo) || novoTipo[vez], chips = el('div', { className: 'tam' });
     for (const [n] of B.SPAD) { const b = el('button', { textContent: n, className: n === tipo ? 'on' : '' }); b.setAttribute('translate', 'no'); b.onclick = () => poeTipo(vez, n); chips.append(b); }
@@ -168,6 +169,11 @@
     const n = P.poeBateria();
     if (n > 0) { P.tudo(); desenha(); P.msg('Bateria nos pads de baixo. Falta enviar para o teclado.', 6000); }
     else if (n < 0) P.msg('A bateria não cabe. Tire um timbre ou use um piano menor.', 7000);
+  };
+  $('sp_kitb').onclick = () => {
+    const n = P.poeKit();
+    if (n > 0) { P.tudo(); window.Samples.novo(); P.msg('Os 8 sons de fábrica estão nos pads 13 a 16. Falta enviar para o teclado.', 6000); }
+    else if (n < 0) P.msg('Os 8 sons não cabem. Tire um timbre ou use um piano menor.', 7000);
   };
   desenha();
 })();

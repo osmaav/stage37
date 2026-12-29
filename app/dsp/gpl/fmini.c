@@ -14,7 +14,7 @@ enum {
     FG_KBD, FG_GLID, FG_DC2L, FG_DC2H, FG_DC3L, FG_DC3H, FG_BPML, FG_BPMH, FG_NUM
 };
 enum { FS_O1 = 1, FS_O2 = 2, FS_O3 = 4, FS_NZ = 8, FS_PINK = 16, FS_MOSC = 32, FS_MFLT = 64 };
-enum { FT_GLIDE = 1, FT_SQR = 2, FT_HP = 4 };
+enum { FT_GLIDE = 1, FT_SQR = 2, FT_HP = 4, FT_MWF = 8 };   /* FT_MWF (Stage 37): a roda de modulacao abre o filtro, no lugar do vibrato */
 #include "eng_fmini_filter.h"
 
 static int16_t FY_SINE[1025], FY_TANH[257];
@@ -345,7 +345,7 @@ static int fy_render(fy_voice *v, const uint8_t *P, float *out, float gain, int 
     }
     mod = fy_mulq15(lfo, 32767 - (int32_t)g[FG_MMIX] * 258) + fy_mulq15(fy_mn << 1, (int32_t)g[FG_MMIX] * 258);
     mod = fy_mulq15(mod, (int32_t)(P[38] & 127) * 258);
-    vib = (fy_mulq15(lfo, mw * 258) * 16) >> 15;
+    vib = g[FG_SW2] & FT_MWF ? 0 : (fy_mulq15(lfo, mw * 258) * 16) >> 15;
     p16 = v->pitch_cur + bend16 + vib + (sw & FS_MOSC ? (mod * 16) >> 14 : 0) + ((lfo * (int8_t)P[49] * 3) >> 15) +
           ((env15 * (int8_t)P[51] * 3) >> 15);
     {
@@ -405,6 +405,8 @@ static int fy_render(fy_voice *v, const uint8_t *P, float *out, float gain, int 
     lc += ((v->pitch_cur - FMINI_NOTE0 * 16) * (int32_t)g[FG_KBD] * 516) >> 16;
     if (sw & FS_MFLT)
         lc += (mod * 547) >> 15;
+    if (g[FG_SW2] & FT_MWF)
+        lc += mw * 4;                        /* roda no alto: 2,6 oitavas, como no PAD LOW */
     lc = fy_clamp(lc, FMINI_GM0 * 16, FMINI_FOSC_MAX16);
     {
         uint32_t ix = (uint32_t)((lc >> 4) - FMINI_GM0), fr = (uint32_t)lc & 15u, gq, gxq, g2, g3, g4, om;
