@@ -11,7 +11,7 @@
  *   < > juntos por 3 s           o timbre volta ao padrao de fabrica
  *   NOTE REPEAT                  repete as notas seguras no andamento do ARP (o Leslie: K4, ou a roda de modulacao no alto)
  *   PATCH                        timbres internos <-> controlador MIDI (pads = notas no canal 10, botoes e faders = CC)
- *   SCALE / CHORD                a escala / o acorde de um dedo: um toque liga e abre os ajustes, outro sai (fica ligado), segurar 3 s desliga
+ *   SCALE / CHORD                a escala / o acorde de um dedo: um toque liga e abre os ajustes, outro sai (fica ligado), segurar 1,5 s desliga
  *   ARP                          o arpejador, do mesmo jeito (e o NOTE REPEAT)
  *   GLOBE                        abre e fecha os ajustes: K1 a K8 mudam os canais, o pedal e o toque
  *   KNOB BANK + FADER BANK       no controlador: o banco dos pads (1 a 16 ou 17 a 32)
@@ -30,7 +30,7 @@
  *   teclas pretas                segurar a primeira 1 s abre a tela do Bluetooth; a segunda, a do pendrive; as outras, sem funcao
  *   K1-K4                        3 paginas (SELECT ou EDIT): TIMBRE cutoff, ataque, release, efeito (do timbre ou do layer: SEL)
  *                                MISTURA volume e reverb do timbre e do layer; EQ grave, medio, agudo
- *   ARP  SEQ  PLAY  REC          arpejador, repetir notas, escala e acorde: um toque liga e abre os ajustes, outro sai, segurar 3 s desliga
+ *   ARP  SEQ  PLAY  REC          arpejador, repetir notas, escala e acorde: um toque liga e abre os ajustes, outro sai, segurar 1,5 s desliga
  *                                (PLAY seguro + uma nota do outro teclado: a tonica)
  *   GLO                          os ajustes: canal MIDI que ele ouve, velocity, tom e sala do reverb; tambem a carga do processador
  *   PRESET / ALGORITHM           o timbre / o layer, um a um        MASTER  o volume geral
@@ -2151,22 +2151,8 @@ static ENXUTA void draw_menu(void)
                  e == 2 ? "CONECTADO" : e == 1 ? "PROCURANDO" : e == 3 ? "SEM R\xC1" "DIO" : "LIGANDO");
     }
 #endif
-#if STAGE_SMK
-    if (ui.mpag) {                           /* versao de teste: o que os sensores leem, para achar o pedal que mexe neles */
-        int i;
-        t[0] = 0, cat_(t, "PEDAL "), num_(t, plat_pedal_raw());
-        cat_(t, "  RODAS "), num_(t, plat_analog_raw(4)), cat_(t, " "), num_(t, plat_analog_raw(5));
-        cv_text(19, 26, &F_TXT, t, K_BRANCO);
-        t[0] = 0, cat_(t, "PADS "), num_(t, plat_analog_raw(6)), cat_(t, "  F");
-        for (i = 0; i < 4; i++)
-            cat_(t, " "), num_(t, plat_analog_raw(i));
-        cv_text(19, 43, &F_TXT, t, K_BRANCO);
-    } else
-#endif
-    {
-        cv_text(19, 26, &F_TXT, "GLOBE de novo: sair", K_TEXTO);
-        cv_text(19, 43, &F_TXT, "GLOBE + tecla ou pad: canal", K_FRACO);
-    }
+    cv_text(19, 26, &F_TXT, "GLOBE de novo: sair", K_TEXTO);
+    cv_text(19, 43, &F_TXT, "GLOBE + tecla ou pad: canal", K_FRACO);
     cv_blit(0, 176);
 }
 static void ch_poe(int g, int v)             /* o grupo g passa para o canal v (1..16, CH_TECLAS, 0: os varios do mapa) */
@@ -2279,7 +2265,7 @@ static ENXUTA void input_menu(uint32_t sh, uint32_t pads)
         ui.mdraw = 1;
 }
 /* SCALE, CHORD, ARP e NOTE REPEAT: um toque liga e abre a tela dos ajustes (vale ao apertar); outro sai dela e a funcao continua
- * ligada; segurar 3 s desliga. SCALE e CHORD dividem a tela: K1 a tonica, K2 a escala, K3 o acorde, K4 o tipo */
+ * ligada; segurar 1,5 s desliga. SCALE e CHORD dividem a tela: K1 a tonica, K2 a escala, K3 o acorde, K4 o tipo */
 static void esc_nome(char *t) { cat_(t, TONICA[set.esc_t]), cat_(t, " "), cat_(t, ESC_N[set.esc_k]); }
 static void aco_nome(char *t)
 {
@@ -2299,7 +2285,7 @@ static void esc_diz(int ac)
     app_say(ac ? "ACORDE" : "ESCALA", t);
     ui.mdraw = 1;
 }
-#define COMO_SAI "Clique: sai ligado \xB7 3 s: desliga"
+#define COMO_SAI "Clique: sai ligado \xB7 segure: desliga"
 static ENXUTA void draw_esc(void)
 {
     cv_begin(240, 58, K_FUNDO);
@@ -2384,7 +2370,7 @@ static ENXUTA void draw_arp(void)                   /* a do ARP (menu 3) e a do 
     }
     cv_blit(0, 176);
 }
-#define ESC_SEGURA 3000u
+#define ESC_SEGURA 1500u                     /* eram 3 s; ele achou demorado para quem esta tocando (28/12) */
 static ENXUTA void input_esc(uint32_t btn)          /* os quatro botoes */
 {
     static const uint8_t BT[4] = {STAGE_SMK ? B_SEL : B_PLAY, STAGE_SMK ? B_ENV : B_REC, B_ARP, STAGE_SMK ? B_LFO : B_SEQ}, TELA[4] = {2, 2, 3, 4};
@@ -2427,7 +2413,7 @@ static ENXUTA void input_esc(uint32_t btn)          /* os quatro botoes */
             i >= 2 ? arp_diz(i == 3) : esc_diz(i);
         }
         dt = plat_ms() - t[i];
-        if (!feito[i] && dt >= 1000u) {
+        if (!feito[i] && dt >= 600u) {
             feito[i] = 1;
             app_say(NOME[i], "SEGURE: DESLIGA");
         } else if (feito[i] == 1 && dt >= ESC_SEGURA) {

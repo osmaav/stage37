@@ -44,15 +44,15 @@ expect arp_teclas 0
 expect arp_soando 0
 wait 400
 expect voices <4
-echo segurar 2 s nao desliga; 3 s desligam
+echo segurar 1,2 s nao desliga; 1,5 s desliga
 press ARP
-wait 2000
+wait 1200
 release ARP
 wait 60
 expect menu 3
 expect ar_on 1
 press ARP
-wait 3200
+wait 1600
 release ARP
 wait 100
 expect menu 0
@@ -216,13 +216,13 @@ expect arp_s1 60
 expect arp_s2 48
 expect arp_soando <4
 shot a4.png
-echo um clique sai da tela e deixa ligado; segurar 3 s desliga
+echo um clique sai da tela e deixa ligado; segurar 1,5 s desliga
 tap ARP
 wait 100
 expect menu 0
 expect ar_on 1
 press ARP
-wait 3200
+wait 1600
 release ARP
 wait 100
 expect ar_on 0

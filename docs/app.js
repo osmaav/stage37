@@ -27,7 +27,7 @@
     lib.push({ id: e.name, cat: e.cat, name: e.name, sub: e.sub, type: B.T.SAMPLE, icon: e.icon, fx: e.fx, data: Uint8Array.from(atob(e.b64), (c) => c.charCodeAt(0)) });
   { const k = lib.findIndex((t) => t.cat === 'Diversos');   /* bells, vozes e outros (novos.js), logo depois dos eletricos */
     lib.splice(k, 0, ...(window.PALCO_NOVOS || []).map((e) => ({ id: e.name, cat: e.cat, name: e.name, sub: e.sub, type: e.type, icon: e.icon, fx: e.fx, data: Uint8Array.from(atob(e.b64), (c) => c.charCodeAt(0)) }))); }
-  const NP = 16;                                      /* pads 1 a 8: banco 1; 9 a 16: banco 2, que vem vazio (a pessoa enche se quiser) */
+  const NP = 16;                                      /* pads 1 a 8: banco 1; 9 a 16: banco 2 (de fabrica: 4 timbres e os drum pads) */
   { const k = lib.findIndex((t) => t.name === 'PNO COMPACT') + 1 || 1;   /* os outros pianos, no mesmo motor do PIANO (pianos.js, feito por app/tools/medir_pianos.py) */
     lib.splice(k, 0, ...(window.PALCO_PIANOS || []).map((e) => ({ id: e.name, cat: 'Pianos', name: e.name, sub: e.sub, type: B.T.PIANO, icon: 0, fx: B.FX.WIDTH, data: Uint8Array.from(atob(e.b64), (c) => c.charCodeAt(0)) }))); }
   if (window.PALCO_FM128) lib.push(...B.fmFabrica(Uint8Array.from(atob(window.PALCO_FM128), (c) => c.charCodeAt(0))));
@@ -311,7 +311,7 @@
   }
   const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   /* o iPad se apresenta como Mac */
   function midi() {
-    if (!navigator.requestMIDIAccess) { $('status').textContent = iOS ? 'No iPhone e no iPad nenhum navegador fala com teclados MIDI. Aqui dá para ouvir, montar os timbres e salvar o arquivo. Para instalar, use um Android ou um computador.' : 'Este navegador não fala com teclados MIDI: use o Chrome ou o Edge. Dá para tocar com o mouse.'; return; }
+    if (!navigator.requestMIDIAccess) { $('status').textContent = iOS ? 'Neste navegador dá para ouvir, montar os timbres e salvar o arquivo. Para instalar pelo iPhone, abra o site no aplicativo MIDIWeb Browser, da App Store.' : 'Este navegador não fala com teclados MIDI: use o Chrome ou o Edge. Dá para tocar com o mouse.'; return; }
     navigator.requestMIDIAccess().then((acc) => {
       midiPediu = true;
       const liga = () => {
@@ -357,10 +357,10 @@
   const BT = ['ARP', 'NOTE REPEAT', 'SCALE', 'CHORD', 'GLOBE', 'BT', 'PATCH', 'PARA', 'FX', 'SEQ', 'SEQ PLAY', 'SEQ REC'];
   /* o que cada um faz no teclado de verdade (o desenho so explica; o manual conta o resto) */
   const BTAJ = {
-    0: 'No teclado, um clique em ARP liga o arpejador e abre os ajustes. Outro clique sai, e ele continua ligado. Segurar 3 segundos desliga.',
-    1: 'No teclado, um clique em NOTE REPEAT liga a repetição das notas que você segura e abre os ajustes. Outro clique sai, e ela continua ligada. Segurar 3 segundos desliga.',
-    2: 'No teclado, um clique em SCALE liga a escala e abre os ajustes. Outro clique sai, e ela continua ligada. Segurar 3 segundos desliga.',
-    3: 'No teclado, um clique em CHORD liga o acorde com uma tecla só e abre os ajustes. Outro clique sai, e ele continua ligado. Segurar 3 segundos desliga.',
+    0: 'No teclado, um clique em ARP liga o arpejador e abre os ajustes. Outro clique sai, e ele continua ligado. Segurar 1,5 segundo desliga.',
+    1: 'No teclado, um clique em NOTE REPEAT liga a repetição das notas que você segura e abre os ajustes. Outro clique sai, e ela continua ligada. Segurar 1,5 segundo desliga.',
+    2: 'No teclado, um clique em SCALE liga a escala e abre os ajustes. Outro clique sai, e ela continua ligada. Segurar 1,5 segundo desliga.',
+    3: 'No teclado, um clique em CHORD liga o acorde com uma tecla só e abre os ajustes. Outro clique sai, e ele continua ligado. Segurar 1,5 segundo desliga.',
     4: 'No teclado, GLOBE abre os ajustes de canais MIDI, pedal e sensibilidade das teclas. Apertar de novo sai.',
     5: 'No SMK-37 Pro e Elite, BT procura um teclado sem fio para tocar os timbres daqui. No modo controlador, segurar por 1 segundo liga e desliga o Bluetooth.',
     8: 'No teclado, FX abre a tela dos efeitos em 4 partes. Segurar 1 segundo solta todas as notas presas (pânico).',
@@ -544,8 +544,8 @@
     ENV: 'Segure 3 segundos: o timbre volta aos ajustes de fábrica.', LFO: 'Leslie do órgão: lento ou rápido.',
     EDIT: 'Troca a página dos knobs, como o SELECT.', GLO: 'Abre os ajustes gerais: canal MIDI, velocity, tom e sala do reverb. De novo, sai.',
     HOME: 'Segura as notas, como um pedal sustain preso. De novo, solta.', SAVE: 'Segure 3 segundos: salva os ajustes do timbre.',
-    ARP: 'Um clique liga o arpejador e abre os ajustes. Outro clique sai, e ele continua ligado. Segurar 3 segundos desliga.', SEQ: 'Um clique liga a repetição das notas que você segura e abre os ajustes. Outro clique sai, e ela continua ligada. Segurar 3 segundos desliga.',
-    PLAY: 'Um clique liga a escala e abre os ajustes. Outro clique sai, e ela continua ligada. Segurar 3 segundos desliga.', REC: 'Um clique liga o acorde com uma tecla só e abre os ajustes. Outro clique sai, e ele continua ligado. Segurar 3 segundos desliga.',
+    ARP: 'Um clique liga o arpejador e abre os ajustes. Outro clique sai, e ele continua ligado. Segurar 1,5 segundo desliga.', SEQ: 'Um clique liga a repetição das notas que você segura e abre os ajustes. Outro clique sai, e ela continua ligada. Segurar 1,5 segundo desliga.',
+    PLAY: 'Um clique liga a escala e abre os ajustes. Outro clique sai, e ela continua ligada. Segurar 1,5 segundo desliga.', REC: 'Um clique liga o acorde com uma tecla só e abre os ajustes. Outro clique sai, e ele continua ligado. Segurar 1,5 segundo desliga.',
     TELA: 'Mostra o timbre, o layer e o que os knobs 1 a 4 ajustam agora.', K: 'Os knobs 1 a 4 ajustam o que aparece embaixo, na tela. Arraste para cima e para baixo.',
     b: 'Uma tecla sozinha toca só aquele timbre. Duas juntas: a primeira é o timbre e a segunda entra como layer.', n: 'Esta tecla preta não tem função.',
     p2: 'Segure por 1 segundo para abrir o pendrive. SELECT escolhe, SAVE toca a música ou põe o timbre na tecla, e GLO sai.',
@@ -820,7 +820,7 @@
   $('c_les').onchange = (e) => M.send('leslie', +e.target.value);
   /* o pacote de instalacao: a variante do firmware que os timbres pedem (com ou sem a peca do Rhodes e a do orgao)
    * e o banco colado depois dela; fwpkg.js monta no mesmo formato da fm1-base */
-  const pega = async (f) => { const r = await fetch('fw/' + f + '?v=155'); if (!r.ok) throw new Error('não achei fw/' + f); return new Uint8Array(await r.arrayBuffer()); };
+  const pega = async (f) => { const r = await fetch('fw/' + f + '?v=156'); if (!r.ok) throw new Error('não achei fw/' + f); return new Uint8Array(await r.arrayBuffer()); };
   const variante = () => { const r = pads.some((t) => t && t.type === B.T.RHODES), o = pads.some((t) => t && t.type === B.T.ORGAN); return r && o ? 'completo' : r ? 'sem-orgao' : o ? 'sem-rhodes' : 'basico'; };
   async function pacote() {
     const v = variante();
@@ -851,7 +851,7 @@
    * os passos sao os do Gerenciador de Tarefas. Quem ja esta com o Stage 37 nao ve */
   const aoLado = async (x) => { document.body.classList.toggle('travou', x && /Windows/.test(navigator.userAgent)); if (x) await espera(700); };
   async function acessoMidi(diz) {
-    if (!navigator.requestMIDIAccess) { diz('Este navegador não fala com o teclado. Use o Chrome ou o Edge, no computador ou no Android. No iPhone e no iPad não funciona.'); return null; }
+    if (!navigator.requestMIDIAccess) { diz('Este navegador não fala com o teclado. Use o Chrome ou o Edge, no computador ou no Android. No iPhone, abra pelo aplicativo MIDIWeb Browser, da App Store.'); return null; }
     try { return await navigator.requestMIDIAccess({ sysex: true }); } catch (e) { diz('O navegador não deixou usar MIDI. No Google Chrome, clique no ícone ao lado do endereço do site, deixe “Dispositivos MIDI” em Permitir e clique de novo.'); return null; }
   }
   const novoUp = async (midi) => { const { Updater } = await import('./fm1ota.js?v=1300'); return new Updater(midi); };
@@ -1099,7 +1099,7 @@
       const nome = ($('cfgnome').value.trim() || 'meus timbres').replace(/[\\/:*?"<>|]/g, ' ');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([pkg], { type: 'application/octet-stream' }));
-      a.download = 'stage37 v1.3.0-beta8 ' + md.nome + ' - ' + nome + '.fwsc';
+      a.download = 'stage37 v1.3.0-beta9 ' + md.nome + ' - ' + nome + '.fwsc';
       a.click();
       msg(`Firmware do ${md.nome} pronto (${Math.round(pkg.length / 1024)} KB, variante ${v}). Grave com o M-Flasher, depois do backup.`, 8000);
     } catch (e) {
@@ -1278,13 +1278,14 @@
     document.querySelectorAll('.noteclado').forEach((x) => { x.textContent = t; });
   }
   /* quem guardou os 8 timbres de fabrica da 1.1 sem mexer (com o ENSEMBLE, que nao cabe mais no SMK-37 com Bluetooth e
-   * pendrive) passa para os de fabrica de agora: MOOG BASS no lugar do ENSEMBLE e GOSPEL no do JAZZ B3 */
+   * pendrive) passa para os de fabrica de agora (B.PADRAO_SMK) */
+  const FABRICA_12 = ['PIANO', 'DX PIANO', 'MOOG BASS', 'PAD LOW', 'GOSPEL', 'FULL ORGAN', 'FLAUTA', 'MINI LEAD'];
   const FABRICA_11 = ['PIANO', 'DX PIANO', 'ENSEMBLE', 'PAD LOW', 'JAZZ B3', 'FULL ORGAN', 'FLAUTA', 'MINI LEAD'];
   const migra = (o) => {
     if (modelo === 'mke' || !o || !Array.isArray(o.pads) || o.pads.length !== 8) return o;
     const deFab = (l) => o.pads.every((p, i) => p && p.id === l[i] && !p.b64);
-    if (!deFab(FABRICA_11) && !(MD().usb && deFab(B.PADRAO))) return o;      /* os da 1.2 (com o PIANO grande) nao cabem mais no Pro, no Elite e no FM-1 */
-    o.pads = o.pads.map((p, i) => { const t = lib.find((x) => x.name === PADRAO()[i]); return t ? { id: t.id, cat: t.cat } : p; });
+    if (!deFab(FABRICA_11) && !(MD().usb && deFab(FABRICA_12))) return o;      /* os da 1.2 (com o PIANO grande) nao cabem mais no Pro, no Elite e no FM-1 */
+    o.pads = Array.from({ length: NP }, (_, i) => { const t = lib.find((x) => x.name === PADRAO()[i]); return t ? { id: t.id, cat: t.cat } : null; });
     return o;
   };
   try { const j = localStorage.getItem(LS.cfg); if (j) { cfgPara(migra(JSON.parse(j))); salvo = j; } } catch (e) { /* registro velho ou quebrado: fica o padrao */ }

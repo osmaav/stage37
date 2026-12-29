@@ -10,7 +10,9 @@ const lib = B.library(piano, fs.existsSync(path.join(SITE, 'fmini.js')) ? jsv('f
 if (fs.existsSync(path.join(SITE, 'extras.js')))
   for (const e of JSON.parse(fs.readFileSync(path.join(SITE, 'extras.js'), 'utf8').replace(/^window\.PALCO_EXTRAS=/, '').replace(/;\s*$/, '')))
     lib.push({ id: e.name, cat: e.cat, name: e.name, sub: e.sub, type: B.T.SAMPLE, icon: e.icon, fx: e.fx, data: new Uint8Array(Buffer.from(e.b64, 'base64')) });
-const pick = (process.argv[3] ? process.argv[3].split(',') : B.PADRAO).map((n) => lib.find((t) => t.name === n) || null);
+/* o banco dos testes do simulador: os 8 de fabrica ate a beta 8 (os testes contam com esta ordem; o firmware sai sem banco) */
+const TESTE = ['PIANO', 'DX PIANO', 'MOOG BASS', 'PAD LOW', 'GOSPEL', 'FULL ORGAN', 'FLAUTA', 'MINI LEAD'];
+const pick = (process.argv[3] ? process.argv[3].split(',') : TESTE).map((n) => lib.find((t) => t.name === n) || null);
 const bank = B.buildBank(pick, B.ctlPadrao());   /* com o mapa: leva o padrao de fabrica de cada timbre */
 fs.writeFileSync(path.join(R, process.argv[4] || 'sim/banco.plb'), bank);
 if (!process.argv[3]) {

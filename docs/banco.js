@@ -859,8 +859,9 @@
       }
     return L;
   }
-  const PADRAO = ['PIANO', 'DX PIANO', 'MOOG BASS', 'PAD LOW', 'GOSPEL', 'FULL ORGAN', 'FLAUTA', 'MINI LEAD'];   /* 1.1 com Bluetooth e pendrive: MOOG BASS no lugar do ENSEMBLE e GOSPEL no do JAZZ B3 (o banco cabe) */
-  const PADRAO_SMK = ['PNO COMPACT', ...PADRAO.slice(1)];   /* 1.3 no SMK-37 Pro e Elite: com o Bluetooth que procura teclados, o PIANO grande nao cabe junto dos outros sete */
+  /* o banco de fabrica, montado pelo William (beta 9): 8 no banco 1 e 4 no banco 2; os pads 13 a 16 levam os drum pads (samples_padrao.js) */
+  const PADRAO_SMK = ['PNO COMPACT', 'DX PIANO', 'PAD LOW', 'CRISTAL', 'GOSPEL', 'FULL ORGAN', 'MINI BASS', 'MINI LEAD', 'DX FULLTINES', 'PULSAR', 'BRASS SWELL', 'STRINGS SLOW'];
+  const PADRAO = PADRAO_SMK;   /* no MKE-P37 tambem: com as STRINGS SLOW, o PIANO grande passaria do espaco */
 
   const api = { MAX_CTL, T_SPAD, SPAD0, NSPAD, NSAMP, padFw, padJunta, SPAD, padSample, padAjusta, padLe, padPcm, padOk, T, FX, TIPO, fmFabrica, BANK_MAX, BANK_MAX_MKE, BANK_MAX_FM1, fmVoice, syxParse, limpa, adpcm, pcm16, bloco8, makeZone, sampleBlob, audioToTimbre, comRelease, resample, passaBaixa, sf2Parse, sf2Zones, sf2Convert, buildBank, sizeOf, MOTOR, motorOf, ctlPadrao, CORES, hexBytes,
     library, PADRAO, PADRAO_SMK, organ, f32 };

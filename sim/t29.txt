@@ -86,7 +86,7 @@ expect menu 0
 press ENV
 wait 60
 expect menu 2
-wait 1500
+wait 1200
 release ENV
 wait 100
 expect menu 2
@@ -281,13 +281,13 @@ wait 400
 expect esc_t 0
 expect esc_k 0
 expect ac_n 0
-echo um clique liga e abre, mesmo segurando 2 segundos; outro sai e continua ligado; 3 segundos desligam
+echo um clique liga e abre, mesmo segurando 1,2 s; outro sai e continua ligado; 1,5 s desliga
 expect esc_on 0
 press SEL
 wait 60
 expect esc_on 1
 expect menu 2
-wait 2000
+wait 1200
 release SEL
 wait 100
 expect menu 2
@@ -303,7 +303,7 @@ expect menu 0
 expect ac_on 1
 expect esc_on 1
 press SEL
-wait 2000
+wait 1200
 expect menu 2
 expect esc_on 1
 release SEL
@@ -313,7 +313,7 @@ wait 60
 expect menu 0
 expect esc_on 1
 press SEL
-wait 3200
+wait 1600
 expect menu 0
 expect esc_on 0
 expect ac_on 1
@@ -321,7 +321,7 @@ release SEL
 wait 100
 expect esc_on 0
 expect menu 0
-echo segurar com a tela aberta: sai na hora e desliga aos 3 segundos
+echo segurar com a tela aberta: sai na hora e desliga em 1,5 s
 tap ENV
 wait 60
 expect menu 2
@@ -329,7 +329,7 @@ press ENV
 wait 60
 expect menu 0
 expect ac_on 1
-wait 3200
+wait 1600
 release ENV
 wait 60
 expect menu 0
