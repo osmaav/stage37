@@ -1,0 +1,24 @@
+# o pendrive sai com a musica em pausa e outra parte armada (PEN_TIRA=3000-5000)
+wait 300
+tap SEQ
+wait 300
+tap PLAY
+wait 600
+tap RIGHT
+wait 60
+expect pen_arma 1
+turn K3 2
+tap PLAY
+wait 200
+expect pen_pausa 1
+wait 2500
+expect pen_toca -1
+expect pen_pausa 0
+expect pen_partes 0
+wait 1800
+expect pen_n 4
+expect pen_tom 0
+tap PLAY
+wait 400
+expect pen_toca 0
+expect pen_partes 5

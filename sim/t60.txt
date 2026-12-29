@@ -1,0 +1,99 @@
+# musica com partes (PALCO_PEN: musicas_partes.py): cada parte tem 2 s
+wait 300
+tap SEQ
+wait 300
+expect pen_n 4
+tap PLAY
+wait 500
+expect pen_toca 0
+expect pen_partes 5
+expect pen_parte 0
+expect pen_arma -1
+shot t60_1.png
+wav t60_a.wav
+# toque para a frente arma a seguinte; outro, a outra; a troca acontece no fim da parte
+tap RIGHT
+wait 100
+expect pen_arma 1
+tap RIGHT
+wait 100
+expect pen_arma 2
+expect pen_parte 0
+shot t60_2.png
+wait 1500
+expect pen_parte 2
+expect pen_arma -1
+# para tras: repete a de agora
+wait 300
+tap LEFT
+wait 100
+expect pen_arma 2
+shot t60_3.png
+wait 2000
+expect pen_parte 2
+wait 1700
+expect pen_parte 3
+# segurar vai ja
+press RIGHT
+wait 750
+release RIGHT
+wait 100
+expect pen_parte 4
+# pausa: guarda o lugar; continua ao soltar
+tap PLAY
+wait 200
+expect pen_pausa 1
+expect pen_toca 0
+shot t60_4.png
+wait 1500
+expect pen_parte 4
+# em pausa a seta vai ja, e continua em pausa
+tap LEFT
+wait 200
+expect pen_parte 3
+expect pen_pausa 1
+tap PLAY
+wait 200
+expect pen_pausa 0
+expect pen_parte 3
+wavstop
+# segurar para
+press PLAY
+wait 1000
+release PLAY
+wait 200
+expect pen_toca -1
+expect pen_sel 0
+# as partes depois do som (um editor de audio), a mesma coisa
+tap RIGHT
+wait 50
+tap PLAY
+wait 300
+expect pen_toca 1
+expect pen_partes 5
+tap LEFT
+wait 2000
+expect pen_parte 0
+# chega ao fim sozinha
+turn K2 1
+wait 300
+wait 6000
+expect pen_toca -1
+# fora da tela: PLAY pausa e continua, segurar para e devolve a porta
+tap PLAY
+wait 200
+tap SEQ
+wait 200
+tap PLAY
+wait 200
+expect pen_pausa 1
+tap PLAY
+wait 200
+expect pen_pausa 0
+expect pen_toca 1
+press PLAY
+wait 1000
+release PLAY
+wait 200
+expect pen_toca -1
+expect pen_est 0

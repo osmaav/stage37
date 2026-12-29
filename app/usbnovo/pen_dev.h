@@ -25,7 +25,8 @@
 #include "fatfs/ff.c"
 #include "fatfs/ffunicode.c"
 
-static FATFS pen_fs;
+static FATFS pen_fs PLAT_POOL;                /* (a RAM pequena esta cheia) */
+static DWORD pen_mapa[64] PLAT_POOL;         /* onde estao os pedacos do arquivo (FatFs, FF_USE_FASTSEEK): le sem passar pela FAT */
 static FIL pen_f;
 static DIR pen_d;
 static uint8_t pen_on, pen_st, pen_aberto;
@@ -135,6 +136,15 @@ static int pen_arq_abre(const char *nome)
         return 0;
     pen_aberto = 1;
     return 1;
+}
+static int pen_arq_mapa(void)                /* 0: o arquivo esta em pedacos demais (segue sem o mapa) */
+{
+    pen_mapa[0] = sizeof pen_mapa / sizeof pen_mapa[0];
+    pen_f.cltbl = pen_mapa;
+    if (f_lseek(&pen_f, CREATE_LINKMAP) == FR_OK)
+        return 1;
+    pen_f.cltbl = 0;
+    return 0;
 }
 static int pen_arq_vai(uint32_t pos) { return pen_aberto && f_lseek(&pen_f, pos) == FR_OK; }
 /* ate n bytes; devolve quantos (0: fim), -1 erro (o pendrive saiu) */

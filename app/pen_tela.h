@@ -2,19 +2,26 @@
 /* Stage 37: a tela e os botoes do pendrive (modo dos timbres). Incluido pelo app.c depois da tela de ajustes.
  *   SEQ          abre e fecha a tela do pendrive (abrir faz a porta USB procurar o pendrive; o computador deixa de ver o
  *                teclado ate fechar a tela com nada tocando)
- *   < >          a musica anterior / a proxima        SEQ PLAY  toca a escolhida / para
- *   K1           o volume da musica (so nesta tela; os outros knobs seguem como sempre)
+ *   < >          a musica anterior / a proxima        SEQ PLAY  toca a escolhida; tocando, pausa e continua; segurar para
+ *   < >          com uma musica que tem partes marcadas: arma a parte de antes / a seguinte, para quando a de agora
+ *                acabar. Segurar vai ja. Em pausa, vai ja
+ *   K1           o volume da musica       K2  anda 5 s por passo       K3  o tom (-6 a 6), sem mudar o andamento
  * Com um teclado MIDI no lugar do pendrive, ele toca os timbres daqui: fechar a tela nao desliga, SEQ PLAY na tela sim.
  * Se ele sair, a porta volta ao computador em 10 s.
- * Fora da tela, SEQ PLAY para a musica. Ir para o controlador (PATCH) para a musica e devolve a porta ao computador.
- * No FM-1: segurar a segunda tecla preta 1 s abre e fecha a tela (um toque, fora dela, para a musica); SELECT escolhe,
- * SAVE toca / para, K1 e o volume, GLO sai. */
+ * Fora da tela, SEQ PLAY pausa e continua, e segurar para. Ir para o controlador (PATCH) para a musica e devolve a porta ao computador.
+ * No FM-1: segurar a segunda tecla preta 1 s abre e fecha a tela (um toque, fora dela, pausa e continua); SELECT escolhe
+ * a musica ou a parte, SAVE faz o que o SEQ PLAY faz, K1 a K3 iguais, GLO sai. */
 #if PEN
 static struct {
     uint8_t aberta, desenha, estado;
     uint32_t t;
     const char *aviso;                       /* o ultimo problema (WAV recusado...), ate a proxima acao */
 } pt;
+static struct {
+    uint32_t t, st;                          /* desde quando o PLAY e a seta estao apertados */
+    uint8_t play, seta, foi;                 /* play: 1 pausou, 2 vai continuar ao soltar; seta: a apertada (bit); foi: ja pulou */
+    int8_t parte;                            /* a parte desenhada */
+} pc_ PLAT_POOL;                             /* (a RAM pequena esta cheia) */
 
 /* A medicao da leitura do pendrive (so no firmware de teste: compila.py --mede; e no simulador). Com a tela do pendrive
  * aberta e nada tocando, KNOB BANK liga e desliga. A cada volta do laco principal le um pedaco direto do pendrive, como
@@ -194,6 +201,69 @@ static ENXUTA void pen_tempo(char *t, uint32_t s)
     cat_(t, s % 60u < 10u ? ":0" : ":");
     num_(t, (int)(s % 60u));
 }
+/* o tom da musica aberta, ou o que a escolhida na lista vai ter */
+static ENXUTA int pen_tom_ver(void) { return pen.atual >= 0 ? pe.tom : pen.n && pen_tipo[pen.sel] != 2u ? pe.toms[pen.sel] : 0; }
+static ENXUTA void pen_tom_gira(int d)
+{
+    const int k = pen.atual >= 0 ? pen.atual : pen.sel;
+    if (!pen.n || pen_tipo[k] == 2u)
+        return;
+    pe.toms[k] = (int8_t)clamp(pe.toms[k] + (d > 0 ? 1 : -1), -6, 6);
+    if (pen.atual >= 0)
+        pe.tom = pe.toms[k];
+    pt.desenha = 1;
+}
+static int pen_partes(void) { return pen.atual >= 0 && pe.n; }
+/* uma parte para a frente (d 1) ou para tras (-1). Tocando, arma; para tras, a primeira vez repete a de agora. ja: vai agora */
+static ENXUTA void pen_parte_vai(int d, int ja)
+{
+    const int vem = pe.arma >= 0 ? pe.arma : pe.vai;
+    int k = vem >= 0 ? vem + d : d > 0 ? pe.parte + 1 : pe.parte;
+    if (ja) {
+        k = vem >= 0 ? vem : pe.parte;
+    } else if (pen.pausa) {                  /* em pausa: para tras, o comeco da parte; ja no comeco, a de antes */
+        k = d > 0 ? pe.parte + 1 : pe.parte - (pen_onde() - pe.pos[pe.parte] < 66150u);
+        ja = 1;
+    }
+    k = clamp(k, 0, (int)pe.n - 1);
+    if (ja) pen_vai(pe.pos[k]), pe.parte = (int8_t)k;
+    else pen_arma(k);
+    pt.desenha = 1;
+}
+/* PLAY (SMK-37) ou SAVE (FM-1) com uma musica aberta: um toque pausa, outro continua (ao soltar); segurar 0,8 s para */
+static ENXUTA void pen_play(void)
+{
+    pc_.play = pen.pausa ? 2u : 1u;
+    pc_.t = plat_ms();
+    if (!pen.pausa) {
+        pen.pausa = 1;
+        if (!pt.aberta) app_say("PENDRIVE", "PAUSADA");
+    }
+    pt.desenha = ui.head = 1;
+}
+static ENXUTA void pen_play_passo(void)
+{
+    const int seg = (int)(plat_buttons() >> (STAGE_SMK ? B_PLAY : B_SAVE) & 1u);
+    if (!pc_.play)
+        return;
+    if (pen.atual < 0) {
+        pc_.play = 0;
+    } else if (!seg) {
+        if (pc_.play == 2u) {
+            pen.pausa = 0;
+            if (!pt.aberta) app_say("PENDRIVE", "TOCANDO");
+        }
+        pc_.play = 0, pt.desenha = ui.head = 1;
+    } else if (plat_ms() - pc_.t >= 800u) {
+        pc_.play = 0;
+        pen_para();
+        if (!pt.aberta) {
+            app_say("PENDRIVE", "M\xDASICA PAROU");
+            if (!SOM_ESPERA) pen_liga(0);
+        }
+        pt.desenha = ui.head = 1;
+    }
+}
 static ENXUTA void draw_pen(void)
 {
     char t[48] = "";
@@ -207,6 +277,17 @@ static ENXUTA void draw_pen(void)
     cv_begin(240, 92, K_FUNDO);
     carta(6, 0, 228, 90, K_CARTA);
     cv_text(18, 10, &F_CAMADA, st == PEN_TECLADO ? "TECLADO USB" : st == PEN_ESPERA || st == PEN_OUTRO ? "PORTA USB" : "PENDRIVE", K_BRANCO);
+    if (st == PEN_PRONTO && !SOM_ON) {       /* o volume e o tom, na direita */
+        const int tom = pen_tom_ver();
+        cat_(t, "VOL "), num_(t, pen.vol);
+        cv_text(222 - text_w(&F_TXT, t), 8, &F_TXT, t, K_FRACO);
+        t[0] = 0;
+        cat_(t, tom > 0 ? "TOM +" : "TOM "), num_(t, tom);
+        if (pen.atual >= 0 && pe.tom0 < 12u)
+            cat_(t, "  \xB7  "), cat_(t, TONICA[(pe.tom0 + 12 + tom) % 12]);
+        cv_text(222 - text_w(&F_TXT, t), 24, &F_TXT, t, tom ? K_VERDE : K_FRACO);
+        t[0] = 0;
+    }
     if (st == PEN_TECLADO) {
         cv_text(19, 46, &F_TXT, "LIGADO: TOQUE NELE", K_VERDE);
         cv_text(19, 64, &F_TXT, STAGE_SMK ? "SEQ fecha e ele segue tocando" : "GLO fecha e ele segue tocando", K_FRACO);
@@ -244,14 +325,16 @@ static ENXUTA void draw_pen(void)
         }
 #endif
     } else if (pen.atual >= 0) {
-        cat_(t, "\xBB ");
+        cat_(t, pen.pausa ? "|| " : "\xBB ");
         cat_(t, pen_nomes[pen.atual]);
         pen_corta(t, 196);
         cv_text(19, 46, &F_TXT, t, K_VERDE);
         t[0] = 0;
-        pen_tempo(t, pen_seg(pen.total - pen.resta - (pa_w - pa_r)));
+        pen_tempo(t, pen_seg(pen_onde()));
         cat_(t, " / ");
-        pen_tempo(t, pen_seg(pen.total));
+        pen_tempo(t, pen_seg(pe.total));
+        if (pen.pausa) cat_(t, "  \xB7  PAUSADA");
+        else if (pe.volta) cat_(t, "  \xB7  SEM PARAR");
         cv_text(19, 64, &F_TXT, t, K_TEXTO);
     } else {
         if (pen.ns)
@@ -288,6 +371,25 @@ static ENXUTA void draw_pen(void)
         }
     }
 #endif
+    pc_.parte = pe.parte;
+    if (pen_partes()) {                      /* as partes da musica no lugar da lista: a de agora, e a que vem se outra foi armada */
+        const int vem = pe.arma >= 0 ? pe.arma : pe.vai, foco = vem >= 0 ? vem : pe.parte;
+        top = foco < 2 ? 0 : foco - 2;
+        if (top > (int)pe.n - 5) top = (int)pe.n - 5 < 0 ? 0 : (int)pe.n - 5;
+        for (i = 0; i < 5 && top + i < (int)pe.n; i++) {
+            const int k = top + i, y = 6 + i * 16;
+            if (k == vem)
+                cv_rect(12, y - 1, 216, 15, K_VERDE2);
+            if (k == pe.parte)
+                cv_text(17, y, &F_TXT, "\xBB", K_VERDE);
+            cv_text(29, y, &F_TXT, pe.nome[k], k == vem ? K_BRANCO : k == pe.parte ? K_VERDE : K_TEXTO);
+            t[0] = 0;
+            if (k == vem) cat_(t, k == pe.parte ? "repete" : "a seguir");
+            else pen_tempo(t, pen_seg(pe.pos[k]));
+            cv_text(222 - text_w(&F_TXT, t), y, &F_TXT, t, k == vem ? K_BRANCO : K_FRACO);
+        }
+        t[0] = 0;
+    } else {
     top = pen.sel < 2 ? 0 : pen.sel - 2;
     if (top > (int)pen.n - 5) top = (int)pen.n - 5 < 0 ? 0 : (int)pen.n - 5;
     for (i = 0; i < 5 && top + i < (int)pen.n; i++) {
@@ -313,18 +415,23 @@ static ENXUTA void draw_pen(void)
             cv_text(17, y, &F_TXT, "\xBB", K_VERDE);
         cv_text(29, y, &F_TXT, t, k == pen.sel ? K_BRANCO : K_TEXTO);
     }
+    }
     cv_blit(0, 120);
     cv_begin(240, 28, K_FUNDO);
     t[0] = 0;
     if (st == PEN_TECLADO) {
         cat_(t, STAGE_SMK ? "< > junta ou separa  \xB7  PLAY desliga" : "SAVE desliga o teclado");
     } else {
-        cat_(t, STAGE_SMK ? "< > escolhe  \xB7  PLAY toca  \xB7  K1 vol " : "SAVE toca/para  \xB7  GLO sai  \xB7  K1 vol ");
-        num_(t, pen.vol);
+        if (pen.atual < 0)
+            cat_(t, STAGE_SMK ? "< > escolhe  \xB7  PLAY toca  \xB7  K3 tom" : "SAVE toca  \xB7  GLO sai  \xB7  K3 tom");
+        else if (pen.pausa)
+            cat_(t, STAGE_SMK ? "PLAY continua  \xB7  segurar PLAY para" : "SAVE continua  \xB7  segurar SAVE para");
+        else
+            cat_(t, STAGE_SMK ? pe.n ? "< > parte  \xB7  segurar PLAY para" : "K3 tom  \xB7  segurar PLAY para" : "K3 tom  \xB7  segurar SAVE para");
         if (SOM_ON)
             t[0] = 0, cat_(t, STAGE_SMK ? "PLAY liga e desliga  \xB7  SEQ sai" : "SAVE liga e desliga  \xB7  GLO sai");
 #if PEN_MEDE
-        if (STAGE_SMK) t[0] = 0, cat_(t, "PLAY toca  \xB7  KNOB BANK mede");
+        if (STAGE_SMK && pen.atual < 0) t[0] = 0, cat_(t, "PLAY toca  \xB7  KNOB BANK mede");
 #endif
     }
     cv_text(12, 6, &F_TXT, t, K_FRACO);
@@ -400,8 +507,11 @@ static ENXUTA void pen_fundo(void)
             pn.musica = 0, pt.aviso = pen_toca(pen.sel), ui.head = 1, pn_l.visto[4] = 255u;
     }
 #endif
+    pen_play_passo();
     if (pen.atual >= 0) {
-        pen_enche();
+        pen_passo();
+        if (pe.parte != pc_.parte)
+            pt.desenha = 1;
         if (pen_acabou()) {                  /* chegou ao fim */
             pen_para();
             pt.desenha = ui.head = 1;
@@ -456,12 +566,10 @@ static ENXUTA void pen_tecla_fm1(int apertada)
     static uint8_t feito;
     if (!apertada) {
         if (t && !feito && !pt.aberta) {
-            if (pen.atual >= 0) {            /* fora da tela, um toque para a musica */
-                pen_para();
+            if (pen.atual >= 0) {            /* fora da tela, um toque pausa e continua */
+                pen.pausa ^= 1u;
                 ui.head = 1;
-                if (!SOM_ESPERA)
-                    pen_liga(0);
-                app_say("PENDRIVE", "M\xDASICA PAROU");
+                app_say("PENDRIVE", pen.pausa ? "PAUSADA" : "TOCANDO");
             } else {
                 app_say("PENDRIVE", "SEGURE 1 SEGUNDO");
             }
@@ -481,18 +589,20 @@ static ENXUTA void pen_tecla_fm1(int apertada)
         }
     }
 }
-static ENXUTA void pen_controles_fm1(int gira, int k1, int save)
+static ENXUTA void pen_controles_fm1(int gira, int k1, int k2, int k3, int save)
 {
-    if (gira && pen.n) {
+    if (gira && pen_partes()) {
+        pen_parte_vai(gira, 0);
+    } else if (gira && pen.n) {
         pen.sel = (uint8_t)(gira > 0 ? pen.sel + 1 < pen.n ? pen.sel + 1 : 0 : pen.sel ? pen.sel - 1 : pen.n - 1);
         pt.desenha = 1, pt.aviso = 0;
     }
     if (save && pen_estado() == PEN_TECLADO) {
         pen_liga(0), pen_fecha_tela();
+    } else if (save && pen.atual >= 0 && (pe.n || pen.atual == pen.sel)) {
+        pen_play();
     } else if (save && !pen_som_toca()) {
-        if (pen.atual >= 0 && pen.atual == pen.sel)
-            pen_para();
-        else if (pen.n && pen_estado() == PEN_PRONTO)
+        if (pen.n && pen_estado() == PEN_PRONTO)
             pt.aviso = pen_toca(pen.sel);
         pt.desenha = ui.head = 1;
     }
@@ -500,8 +610,26 @@ static ENXUTA void pen_controles_fm1(int gira, int k1, int save)
         pen.vol = (uint8_t)clamp(pen.vol + (k1 > 0 ? 2 : -2), 0, 100);
         pt.desenha = 1;
     }
+    if (k2 && pen.atual >= 0)
+        pen_anda(k2 > 0 ? 5 : -5), pt.desenha = 1;
+    if (k3)
+        pen_tom_gira(k3);
 }
 #else
+/* as setas numa musica com partes: um toque arma, segurar 0,6 s vai ja */
+static ENXUTA void pen_setas(uint32_t sh)
+{
+    const uint32_t dois = 1u << SB_LEFT | 1u << SB_RIGHT, sb = plat_smk_buttons() & dois;
+    if (sh & dois) {
+        pen_parte_vai(sh >> SB_RIGHT & 1u ? 1 : -1, 0);
+        pc_.seta = (uint8_t)(sh & dois), pc_.foi = pen.pausa, pc_.st = plat_ms();
+    } else if (!(sb & pc_.seta)) {
+        pc_.seta = 0;
+    } else if (!pc_.foi && plat_ms() - pc_.st >= 600u) {
+        pc_.foi = 1;
+        pen_parte_vai(0, 1);
+    }
+}
 /* os botoes; devolve 1 se a tela do pendrive esta aberta (os outros controles do modo dos timbres ficam de fora,
  * menos as teclas, os pads, os faders e os knobs K5 a K8) */
 static ENXUTA int pen_botoes(uint32_t hit, uint32_t sh)
@@ -518,18 +646,18 @@ static ENXUTA int pen_botoes(uint32_t hit, uint32_t sh)
         return 1;
     }
     if (!pt.aberta) {
-        if ((hit >> B_PLAY & 1u) && pen.atual >= 0) {   /* fora da tela: PLAY so para */
-            pen_para();
-            ui.head = 1;
-            if (!SOM_ESPERA)
-                pen_liga(0);
-        }
+        if ((hit >> B_PLAY & 1u) && pen.atual >= 0)     /* fora da tela: PLAY pausa e continua, segurar para */
+            pen_play();
         return 0;
     }
     if (pen_estado() == PEN_TECLADO && (sh & (1u << SB_LEFT | 1u << SB_RIGHT))) {
         set.junto ^= 1u;
         changed();
         pt.desenha = ui.cards = 1;
+        sh &= ~(1u << SB_LEFT | 1u << SB_RIGHT);
+    }
+    if (pen_partes()) {
+        pen_setas(sh);
         sh &= ~(1u << SB_LEFT | 1u << SB_RIGHT);
     }
     if ((sh >> SB_LEFT & 1u) && pen.n)
@@ -555,12 +683,12 @@ static ENXUTA int pen_botoes(uint32_t hit, uint32_t sh)
         pen_liga(0), pen_fecha_tela();
         return 0;
     }
+    if ((hit >> B_PLAY & 1u) && pen.atual >= 0 && (pe.n || pen.atual == pen.sel))
+        pen_play(), hit &= ~(1u << B_PLAY);
     if ((hit >> B_PLAY & 1u) && pen_som_toca())
         hit &= ~(1u << B_PLAY);
     if (hit >> B_PLAY & 1u) {
-        if (pen.atual >= 0 && pen.atual == pen.sel)
-            pen_para();
-        else if (pen.n && pen_estado() == PEN_PRONTO)
+        if (pen.n && pen_estado() == PEN_PRONTO)
             pt.aviso = pen_toca(pen.sel);
         pt.desenha = ui.head = 1;
     }
@@ -568,7 +696,11 @@ static ENXUTA int pen_botoes(uint32_t hit, uint32_t sh)
         pen.vol = (uint8_t)clamp(pen.vol + (e > 0 ? 2 : -2), 0, 100);
         pt.desenha = 1;
     }
-    plat_enc(EN_K2), plat_enc(EN_K3), plat_enc(EN_K4);
+    if ((e = plat_enc(EN_K2)) && pen.atual >= 0)
+        pen_anda(e > 0 ? 5 : -5), pt.desenha = 1;
+    if ((e = plat_enc(EN_K3)))
+        pen_tom_gira(e);
+    plat_enc(EN_K4);
     return 1;
 }
 #endif

@@ -71,12 +71,11 @@ static struct { uint8_t *p, *fim; } pn_m[2] PLAT_POOL;     /* os dois pedacos de
 #ifdef PLAT_HOST
 static uint8_t pn_sobra[120000];
 #define PN_SOBRA pn_sobra
-#define PN_SOBRA_FIM (pn_sobra + (getenv("PEN_SOBRA") ? (uint32_t)atoi(getenv("PEN_SOBRA")) : 42500u))   /* a versao com orgao */
+#define PN_SOBRA_FIM (pn_sobra + (getenv("PEN_SOBRA") ? (uint32_t)atoi(getenv("PEN_SOBRA")) : 25900u))   /* a versao completa */
 #else
 extern uint32_t _pool_end[];                 /* (_guard0: fm1_guard.h) */
 #define PN_SOBRA ((uint8_t *)_pool_end)
 #define PN_SOBRA_FIM ((uint8_t *)_guard0)
-static DWORD pn_mapa[64] PLAT_POOL;          /* onde estao os pedacos do arquivo (FatFs, FF_USE_FASTSEEK): le sem passar pela FAT */
 #endif
 static ENXUTA void *pn_pega(uint32_t n)
 {
@@ -143,12 +142,8 @@ static ENXUTA const char *pn_abre(int idx)
     static const char RUIM[] = "ARQUIVO DANIFICADO", GRANDE[] = "TIMBRE GRANDE DEMAIS";
     if (!pen_abre_n(idx))
         return "N\xC3O ABRIU";
-#ifndef PLAT_HOST
-    pn_mapa[0] = sizeof pn_mapa / sizeof pn_mapa[0];
-    pen_f.cltbl = pn_mapa;
-    if (f_lseek(&pen_f, CREATE_LINKMAP) != FR_OK)
+    if (!pen_arq_mapa())
         return "COPIE DE NOVO NO PENDRIVE";  /* o arquivo ficou em pedacos demais */
-#endif
     if (!pen_arq_vai(0) || pen_arq_le(h, 512) != 512 || le32(h) != 0x50373353u)   /* "S37P" */
         return RUIM;
     if (h[4] != 1u && h[4] != 2u)            /* 2: tem gravacao de 6 ou 8 bits */
@@ -272,7 +267,7 @@ static ENXUTA void pn_ve(void)
         return;
     if (a[4] || (casa >= 0 && (casa == a[2] || casa == a[3]))) {
         if (mudou)
-            app_say(a[4] ? "M\xDASICA TOCANDO" : "EM USO NO OUTRO", STAGE_SMK ? "TIMBRE DO PAD" : "TIMBRE DA TECLA");
+            app_say(a[4] ? pen.pausa ? "M\xDASICA EM PAUSA" : "M\xDASICA TOCANDO" : "EM USO NO OUTRO", STAGE_SMK ? "TIMBRE DO PAD" : "TIMBRE DA TECLA");
         return;
     }
     pn_abre_pad(k);

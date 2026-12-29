@@ -14,7 +14,9 @@ wait 200
 expect pen 0
 wait 1500
 expect pen_toca 0
-tap PLAY
+press PLAY
+wait 1000
+release PLAY
 wait 300
 expect pen_toca -1
 expect pen_est 0

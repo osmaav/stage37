@@ -1,0 +1,688 @@
+# musicas com as marcas estragadas (musicas_marcas_ruins.py): nada trava, e a tela segue
+wait 300
+tap SEQ
+wait 300
+expect pen_n 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 -1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 -1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 -1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 -1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 -1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 -1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 -1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 -1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 -1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 -1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 -1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 -1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 -1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 -1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 -1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 -1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 -1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 -1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 -1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 -1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap PLAY
+wait 150
+tap RIGHT
+wait 60
+tap LEFT
+wait 60
+turn K2 -1
+wait 60
+turn K3 1
+wait 100
+press PLAY
+wait 900
+release PLAY
+wait 60
+expect pen_toca -1
+tap RIGHT
+wait 40
+tap SEQ
+wait 200
+expect pen 0

@@ -321,9 +321,10 @@
     addEventListener('keydown', (e) => key(e, true));
     addEventListener('keyup', (e) => key(e, false));
   }
+  $('copiaend').onclick = () => { const b = $('copiaend'), u = location.origin + location.pathname, ok = () => { b.textContent = 'Endereço copiado'; }, nao = () => { b.textContent = u; }; if (navigator.clipboard) navigator.clipboard.writeText(u).then(ok, nao); else nao(); };
   const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   /* o iPad se apresenta como Mac */
   function midi() {
-    if (!navigator.requestMIDIAccess) { $('status').textContent = iOS ? 'Neste navegador dá para ouvir, montar os timbres e salvar o arquivo. Para instalar pelo iPhone, abra o site no aplicativo MIDIWeb Browser, da App Store.' : 'Este navegador não fala com teclados MIDI: use o Chrome ou o Edge. Dá para tocar com o mouse.'; return; }
+    if (!navigator.requestMIDIAccess) { $('status').textContent = iOS ? 'Neste navegador dá para ouvir, montar os timbres e salvar o arquivo. Para instalar pelo iPhone ou iPad, abra o site no aplicativo MIDIWeb Browser, da App Store.' : 'Este navegador não fala com teclados MIDI: use o Chrome ou o Edge. Dá para tocar com o mouse.'; return; }
     navigator.requestMIDIAccess().then((acc) => {
       midiPediu = true;
       const liga = () => {
@@ -832,7 +833,7 @@
   $('c_les').onchange = (e) => M.send('leslie', +e.target.value);
   /* o pacote de instalacao: a variante do firmware que os timbres pedem (com ou sem a peca do Rhodes e a do orgao)
    * e o banco colado depois dela; fwpkg.js monta no mesmo formato da fm1-base */
-  const pega = async (f) => { const r = await fetch('fw/' + f + '?v=156'); if (!r.ok) throw new Error('não achei fw/' + f); return new Uint8Array(await r.arrayBuffer()); };
+  const pega = async (f) => { const r = await fetch('fw/' + f + '?v=158'); if (!r.ok) throw new Error('não achei fw/' + f); return new Uint8Array(await r.arrayBuffer()); };
   const variante = () => { const r = pads.some((t) => t && t.type === B.T.RHODES), o = pads.some((t) => t && t.type === B.T.ORGAN); return r && o ? 'completo' : r ? 'sem-orgao' : o ? 'sem-rhodes' : 'basico'; };
   async function pacote() {
     const v = variante();
@@ -863,7 +864,7 @@
    * os passos sao os do Gerenciador de Tarefas. Quem ja esta com o Stage 37 nao ve */
   const aoLado = async (x) => { document.body.classList.toggle('travou', x && /Windows/.test(navigator.userAgent)); if (x) await espera(700); };
   async function acessoMidi(diz) {
-    if (!navigator.requestMIDIAccess) { diz('Este navegador não fala com o teclado. Use o Chrome ou o Edge, no computador ou no Android. No iPhone, abra pelo aplicativo MIDIWeb Browser, da App Store.'); return null; }
+    if (!navigator.requestMIDIAccess) { diz('Este navegador não fala com o teclado. Use o Chrome ou o Edge, no computador ou no Android. No iPhone ou iPad, abra pelo aplicativo MIDIWeb Browser, da App Store.'); return null; }
     try { return await navigator.requestMIDIAccess({ sysex: true }); } catch (e) { diz('O navegador não deixou usar MIDI. No Google Chrome, clique no ícone ao lado do endereço do site, deixe “Dispositivos MIDI” em Permitir e clique de novo.'); return null; }
   }
   const novoUp = async (midi) => { const { Updater } = await import('./fm1ota.js?v=1300'); return new Updater(midi); };
@@ -1111,7 +1112,7 @@
       const nome = ($('cfgnome').value.trim() || 'meus timbres').replace(/[\\/:*?"<>|]/g, ' ');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([pkg], { type: 'application/octet-stream' }));
-      a.download = 'stage37 v1.3.0-beta9 ' + md.nome + ' - ' + nome + '.fwsc';
+      a.download = 'stage37 v1.3.0-beta10 ' + md.nome + ' - ' + nome + '.fwsc';
       a.click();
       msg(`Firmware do ${md.nome} pronto (${Math.round(pkg.length / 1024)} KB, variante ${v}). Grave com o M-Flasher, depois do backup.`, 8000);
     } catch (e) {
@@ -1293,7 +1294,13 @@
    * pendrive) passa para os de fabrica de agora (B.PADRAO_SMK) */
   const FABRICA_12 = ['PIANO', 'DX PIANO', 'MOOG BASS', 'PAD LOW', 'GOSPEL', 'FULL ORGAN', 'FLAUTA', 'MINI LEAD'];
   const FABRICA_11 = ['PIANO', 'DX PIANO', 'ENSEMBLE', 'PAD LOW', 'JAZZ B3', 'FULL ORGAN', 'FLAUTA', 'MINI LEAD'];
+  const FABRICA_B9 = [...B.PADRAO_SMK.slice(0, 11), 'STRINGS SLOW'];   /* a da beta 9: so o ultimo mudou (FLAUTA) */
   const migra = (o) => {
+    if (o && Array.isArray(o.pads) && o.pads.length === NP && o.pads.every((p, i) => (i < 12 ? p && p.id === FABRICA_B9[i] && !p.b64 : !p))) {
+      const t = lib.find((x) => x.name === 'FLAUTA');
+      o.pads[11] = { id: t.id, cat: t.cat };
+      return o;
+    }
     if (modelo === 'mke' || !o || !Array.isArray(o.pads) || o.pads.length !== 8) return o;
     const deFab = (l) => o.pads.every((p, i) => p && p.id === l[i] && !p.b64);
     if (!deFab(FABRICA_11) && !(MD().usb && deFab(FABRICA_12))) return o;      /* os da 1.2 (com o PIANO grande) nao cabem mais no Pro, no Elite e no FM-1 */

@@ -1,0 +1,65 @@
+# o tom (K3), andar (K2), o pad sem parar e a musica sem partes
+wait 300
+tap SEQ
+wait 300
+turn K3 2
+expect pen_tom 2
+tap PLAY
+wait 300
+expect pen_tom 2
+shot t61_1.png
+wav t61_a.wav
+wait 1500
+wavstop
+turn K3 -20
+wait 100
+expect pen_tom -6
+turn K3 9
+wait 100
+expect pen_tom 3
+# outra musica tem o seu tom; a primeira lembra
+press PLAY
+wait 1000
+release PLAY
+wait 100
+tap RIGHT
+tap RIGHT
+wait 50
+expect pen_tom 0
+tap PLAY
+wait 300
+expect pen_toca 2
+expect pen_partes 0
+shot t61_2.png
+wav t61_b.wav
+wait 7000
+expect pen_toca 2
+turn K3 -4
+wait 4000
+wavstop
+expect pen_toca 2
+expect pen_faltou 0
+# sem partes as setas andam na lista, com a musica tocando
+tap RIGHT
+wait 50
+expect pen_sel 3
+expect pen_toca 2
+tap PLAY
+wait 300
+expect pen_toca 3
+expect pen_tom 0
+turn K2 1
+wait 300
+expect pen_ds >50
+turn K2 -3
+wait 300
+expect pen_ds <6
+expect pen_toca 3
+tap LEFT
+tap LEFT
+tap LEFT
+wait 50
+tap PLAY
+wait 200
+expect pen_toca 0
+expect pen_tom 3

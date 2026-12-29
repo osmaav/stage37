@@ -87,7 +87,9 @@ tap SAVE
 wait 500
 expect som_st 0
 expect pen_toca 1
-tap SAVE
+press SAVE
+wait 1000
+release SAVE
 wait 1200
 expect pen_toca -1
 # a musica parou: o timbre da tecla volta sozinho

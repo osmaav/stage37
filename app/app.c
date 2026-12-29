@@ -1620,7 +1620,7 @@ static ENXUTA void draw_head(void)
     } else {
         cv_text(12, 4, &F_TXT, set.ctrl ? (TEM_BLE && stage_ble_estado() == 2 ? "STAGE 37  \xB7  CONTROLADOR  \xB7  BT" : "STAGE 37  \xB7  CONTROLADOR") : sem_banco ? "SEM TIMBRES: INSTALE PELO SITE" :
 #if PEN
-                pen.atual >= 0 ? "STAGE 37  \xB7  PENDRIVE \xBB" :
+                pen.atual >= 0 ? pen.pausa ? "STAGE 37  \xB7  PENDRIVE ||" : "STAGE 37  \xB7  PENDRIVE \xBB" :
                 tecl_usb == 1u ? "STAGE 37  \xB7  TECLADO USB" :
 #endif
                 tecl_bt == 1u ? "STAGE 37  \xB7  TECLADO BT" :
@@ -2986,7 +2986,7 @@ static ENXUTA void input_fm1(void)
     input_esc(btn);
 #if PEN
     if (pt.aberta && !ui.menu) {             /* a tela do pendrive: SELECT, SAVE e os quatro knobs sao dela */
-        pen_controles_fm1(e, k1, (int)(hit >> B_SAVE & 1u));
+        pen_controles_fm1(e, k1, k2, k3, (int)(hit >> B_SAVE & 1u));
         save_bt = 1, e = k1 = k2 = k3 = k4 = 0;
         hit &= ~(1u << B_EDIT);
     }
@@ -3882,7 +3882,7 @@ static ENXUTA void input(void)
     plat_smk_leds((ui.edit ? 1u << SB_KNOB_BANK : 0u)   /* KNOB BANK aceso: banco B (a camada e o equalizador) */
                   | (ui.fix58 ? 1u << SB_FADER_BANK : 0u));   /* FADER BANK aceso: a tela fica nos knobs 5 a 8 */
 #if PEN
-    btn |= (pt.aberta ? 1u << B_SEQ : 0u) | (pen.atual >= 0 || SOM_ON ? 1u << B_PLAY : 0u);   /* SEQ: a tela; PLAY: tocando */
+    btn |= (pt.aberta ? 1u << B_SEQ : 0u) | ((pen.atual >= 0 && !(pen.pausa && plat_ms() & 256u)) || SOM_ON ? 1u << B_PLAY : 0u);   /* SEQ: a tela; PLAY: tocando (piscando: em pausa) */
 #endif
     plat_leds(btn | (ui.fz ? 1u << B_FX : 0u) | oct_leds(ui.edit && set.layer != S_OFF ? set.loct : set.moct), 0);
 #endif
@@ -4046,6 +4046,7 @@ void app_host_reboot(void)                   /* (simulador) o que o pendrive gua
     pen_liga(0);
     memset(&pt, 0, sizeof pt);
     memset(&pen, 0, sizeof pen);
+    memset(&pe, 0, sizeof pe);
     pen.vol = 80, pen.atual = -1;
 #if PEN_SOM
     pk_pen_poe(0, -1);
@@ -4080,6 +4081,13 @@ int app_expect(const char *what, int *got)
     else if (!strcmp(what, "pen_n")) *got = pen.n;
     else if (!strcmp(what, "pen_sel")) *got = pen.sel;
     else if (!strcmp(what, "pen_toca")) *got = pen.atual;
+    else if (!strcmp(what, "pen_pausa")) *got = pen.pausa;
+    else if (!strcmp(what, "pen_partes")) *got = pe.n;
+    else if (!strcmp(what, "pen_parte")) *got = pe.parte;
+    else if (!strcmp(what, "pen_arma")) *got = pe.arma >= 0 ? pe.arma : pe.vai;
+    else if (!strcmp(what, "pen_tom")) *got = pen_tom_ver();
+    else if (!strcmp(what, "pen_ds")) *got = (int)(pen_onde() / 4410u);   /* decimos de segundo */
+    else if (!strcmp(what, "pen_faltou")) *got = (int)pe.faltou;
 #if PEN_SOM
     else if (!strcmp(what, "som")) *got = pn.atual;
     else if (!strcmp(what, "som_st")) *got = pn.st;

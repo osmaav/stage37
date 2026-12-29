@@ -8,9 +8,9 @@
   const TIPO = ['Piano calculado', 'FM (DX7)', 'Piano elétrico', 'Cordas', 'Órgão', 'Amostra', 'Sintetizador'];
   /* medido na compilacao de 17/12 (sim/compila.py --medir): o firmware tem 605 KB; o motor basico ocupa 182 KB.
    * O Rhodes e o orgao com Leslie sao pecas opcionais do firmware: so entram (e so gastam) se algum pad usar. */
-  const BANK_MAX = 299500;                     /* o que sobra para os timbres no firmware mais enxuto (fw/elite/basico.bin da v152, com Bluetooth, pendrive, segundo teclado e timbres do pendrive: 299.552 B) */
+  const BANK_MAX = 293300;                     /* o que sobra para os timbres no firmware mais enxuto (fw/elite/basico.bin da v157, com Bluetooth, pendrive, segundo teclado e timbres do pendrive: 293.408 B) */
   const BANK_MAX_MKE = 378 * 1024;             /* o mesmo no MKE-P37, que nao tem Bluetooth nem pendrive (fw/mke/basico.bin: 387.200 B) */
-  const BANK_MAX_FM1 = 304200;             /* o mesmo no FM-1, com Bluetooth, pendrive e timbres do pendrive (fw/fm1/basico.bin da v153: 304.348 B) */
+  const BANK_MAX_FM1 = 297900;             /* o mesmo no FM-1, com Bluetooth, pendrive e timbres do pendrive (fw/fm1/basico.bin da v157: 297.952 B) */
   const MOTOR = { 2: 150 * 1024, 4: 65 * 1024 };
 
   const f32 = (...a) => new Uint8Array(new Float32Array(a).buffer);
@@ -860,8 +860,8 @@
     return L;
   }
   /* o banco de fabrica, montado pelo William (beta 9): 8 no banco 1 e 4 no banco 2; os pads 13 a 16 levam os drum pads (samples_padrao.js) */
-  const PADRAO_SMK = ['PNO COMPACT', 'DX PIANO', 'PAD LOW', 'CRISTAL', 'GOSPEL', 'FULL ORGAN', 'MINI BASS', 'MINI LEAD', 'DX FULLTINES', 'PULSAR', 'BRASS SWELL', 'STRINGS SLOW'];
-  const PADRAO = PADRAO_SMK;   /* no MKE-P37 tambem: com as STRINGS SLOW, o PIANO grande passaria do espaco */
+  const PADRAO_SMK = ['PNO COMPACT', 'DX PIANO', 'PAD LOW', 'CRISTAL', 'GOSPEL', 'FULL ORGAN', 'MINI BASS', 'MINI LEAD', 'DX FULLTINES', 'PULSAR', 'BRASS SWELL', 'FLAUTA'];
+  const PADRAO = PADRAO_SMK;   /* no MKE-P37 tambem */
 
   const api = { MAX_CTL, T_SPAD, SPAD0, NSPAD, NSAMP, padFw, padJunta, SPAD, padSample, padAjusta, padLe, padPcm, padOk, T, FX, TIPO, fmFabrica, BANK_MAX, BANK_MAX_MKE, BANK_MAX_FM1, fmVoice, syxParse, limpa, adpcm, pcm16, bloco8, makeZone, sampleBlob, audioToTimbre, comRelease, resample, passaBaixa, sf2Parse, sf2Zones, sf2Convert, buildBank, sizeOf, MOTOR, motorOf, ctlPadrao, CORES, hexBytes,
     library, PADRAO, PADRAO_SMK, organ, f32 };

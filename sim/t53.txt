@@ -109,7 +109,9 @@ wait 100
 expect notas0 1
 expect som_vivas 0
 keybed 0 up
-tap PLAY
+press PLAY
+wait 1000
+release PLAY
 wait 500
 expect pen_toca -1
 expect som_st 4
