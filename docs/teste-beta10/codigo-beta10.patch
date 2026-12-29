@@ -1,0 +1,1134 @@
+--- a/app/app.c
++++ b/app/app.c
+@@ -1620,7 +1620,7 @@
+     } else {
+         cv_text(12, 4, &F_TXT, set.ctrl ? (TEM_BLE && stage_ble_estado() == 2 ? "STAGE 37  \xB7  CONTROLADOR  \xB7  BT" : "STAGE 37  \xB7  CONTROLADOR") : sem_banco ? "SEM TIMBRES: INSTALE PELO SITE" :
+ #if PEN
+-                pen.atual >= 0 ? "STAGE 37  \xB7  PENDRIVE \xBB" :
++                pen.atual >= 0 ? pen.pausa ? "STAGE 37  \xB7  PENDRIVE ||" : "STAGE 37  \xB7  PENDRIVE \xBB" :
+                 tecl_usb == 1u ? "STAGE 37  \xB7  TECLADO USB" :
+ #endif
+                 tecl_bt == 1u ? "STAGE 37  \xB7  TECLADO BT" :
+@@ -2986,7 +2986,7 @@
+     input_esc(btn);
+ #if PEN
+     if (pt.aberta && !ui.menu) {             /* a tela do pendrive: SELECT, SAVE e os quatro knobs sao dela */
+-        pen_controles_fm1(e, k1, (int)(hit >> B_SAVE & 1u));
++        pen_controles_fm1(e, k1, k2, k3, (int)(hit >> B_SAVE & 1u));
+         save_bt = 1, e = k1 = k2 = k3 = k4 = 0;
+         hit &= ~(1u << B_EDIT);
+     }
+@@ -3882,7 +3882,7 @@
+     plat_smk_leds((ui.edit ? 1u << SB_KNOB_BANK : 0u)   /* KNOB BANK aceso: banco B (a camada e o equalizador) */
+                   | (ui.fix58 ? 1u << SB_FADER_BANK : 0u));   /* FADER BANK aceso: a tela fica nos knobs 5 a 8 */
+ #if PEN
+-    btn |= (pt.aberta ? 1u << B_SEQ : 0u) | (pen.atual >= 0 || SOM_ON ? 1u << B_PLAY : 0u);   /* SEQ: a tela; PLAY: tocando */
++    btn |= (pt.aberta ? 1u << B_SEQ : 0u) | ((pen.atual >= 0 && !(pen.pausa && plat_ms() & 256u)) || SOM_ON ? 1u << B_PLAY : 0u);   /* SEQ: a tela; PLAY: tocando (piscando: em pausa) */
+ #endif
+     plat_leds(btn | (ui.fz ? 1u << B_FX : 0u) | oct_leds(ui.edit && set.layer != S_OFF ? set.loct : set.moct), 0);
+ #endif
+@@ -4046,6 +4046,7 @@
+     pen_liga(0);
+     memset(&pt, 0, sizeof pt);
+     memset(&pen, 0, sizeof pen);
++    memset(&pe, 0, sizeof pe);
+     pen.vol = 80, pen.atual = -1;
+ #if PEN_SOM
+     pk_pen_poe(0, -1);
+@@ -4080,6 +4081,13 @@
+     else if (!strcmp(what, "pen_n")) *got = pen.n;
+     else if (!strcmp(what, "pen_sel")) *got = pen.sel;
+     else if (!strcmp(what, "pen_toca")) *got = pen.atual;
++    else if (!strcmp(what, "pen_pausa")) *got = pen.pausa;
++    else if (!strcmp(what, "pen_partes")) *got = pe.n;
++    else if (!strcmp(what, "pen_parte")) *got = pe.parte;
++    else if (!strcmp(what, "pen_arma")) *got = pe.arma >= 0 ? pe.arma : pe.vai;
++    else if (!strcmp(what, "pen_tom")) *got = pen_tom_ver();
++    else if (!strcmp(what, "pen_ds")) *got = (int)(pen_onde() / 4410u);   /* decimos de segundo */
++    else if (!strcmp(what, "pen_faltou")) *got = (int)pe.faltou;
+ #if PEN_SOM
+     else if (!strcmp(what, "som")) *got = pn.atual;
+     else if (!strcmp(what, "som_st")) *got = pn.st;
+--- a/app/app.h
++++ b/app/app.h
+@@ -15,7 +15,7 @@
+ #define APP_SPLASH                       /* a tela de abertura e nossa (app_splash, app.c) */
+ void app_splash(void);
+ #ifndef APP_VERSION
+-#define APP_VERSION "1.3.0 BETA 9"
++#define APP_VERSION "1.3.0 BETA 10"
+ #endif
+ #define APP_BLOCK 256u
+ #define APP_CANVAS_PX (240u * 92u)
+--- a/app/pen_som.h
++++ b/app/pen_som.h
+@@ -71,12 +71,11 @@
+ #ifdef PLAT_HOST
+ static uint8_t pn_sobra[120000];
+ #define PN_SOBRA pn_sobra
+-#define PN_SOBRA_FIM (pn_sobra + (getenv("PEN_SOBRA") ? (uint32_t)atoi(getenv("PEN_SOBRA")) : 42500u))   /* a versao com orgao */
++#define PN_SOBRA_FIM (pn_sobra + (getenv("PEN_SOBRA") ? (uint32_t)atoi(getenv("PEN_SOBRA")) : 25900u))   /* a versao completa */
+ #else
+ extern uint32_t _pool_end[];                 /* (_guard0: fm1_guard.h) */
+ #define PN_SOBRA ((uint8_t *)_pool_end)
+ #define PN_SOBRA_FIM ((uint8_t *)_guard0)
+-static DWORD pn_mapa[64] PLAT_POOL;          /* onde estao os pedacos do arquivo (FatFs, FF_USE_FASTSEEK): le sem passar pela FAT */
+ #endif
+ static ENXUTA void *pn_pega(uint32_t n)
+ {
+@@ -143,12 +142,8 @@
+     static const char RUIM[] = "ARQUIVO DANIFICADO", GRANDE[] = "TIMBRE GRANDE DEMAIS";
+     if (!pen_abre_n(idx))
+         return "N\xC3O ABRIU";
+-#ifndef PLAT_HOST
+-    pn_mapa[0] = sizeof pn_mapa / sizeof pn_mapa[0];
+-    pen_f.cltbl = pn_mapa;
+-    if (f_lseek(&pen_f, CREATE_LINKMAP) != FR_OK)
++    if (!pen_arq_mapa())
+         return "COPIE DE NOVO NO PENDRIVE";  /* o arquivo ficou em pedacos demais */
+-#endif
+     if (!pen_arq_vai(0) || pen_arq_le(h, 512) != 512 || le32(h) != 0x50373353u)   /* "S37P" */
+         return RUIM;
+     if (h[4] != 1u && h[4] != 2u)            /* 2: tem gravacao de 6 ou 8 bits */
+@@ -272,7 +267,7 @@
+         return;
+     if (a[4] || (casa >= 0 && (casa == a[2] || casa == a[3]))) {
+         if (mudou)
+-            app_say(a[4] ? "M\xDASICA TOCANDO" : "EM USO NO OUTRO", STAGE_SMK ? "TIMBRE DO PAD" : "TIMBRE DA TECLA");
++            app_say(a[4] ? pen.pausa ? "M\xDASICA EM PAUSA" : "M\xDASICA TOCANDO" : "EM USO NO OUTRO", STAGE_SMK ? "TIMBRE DO PAD" : "TIMBRE DA TECLA");
+         return;
+     }
+     pn_abre_pad(k);
+--- a/app/pen_tela.h
++++ b/app/pen_tela.h
+@@ -2,19 +2,26 @@
+ /* Stage 37: a tela e os botoes do pendrive (modo dos timbres). Incluido pelo app.c depois da tela de ajustes.
+  *   SEQ          abre e fecha a tela do pendrive (abrir faz a porta USB procurar o pendrive; o computador deixa de ver o
+  *                teclado ate fechar a tela com nada tocando)
+- *   < >          a musica anterior / a proxima        SEQ PLAY  toca a escolhida / para
+- *   K1           o volume da musica (so nesta tela; os outros knobs seguem como sempre)
++ *   < >          a musica anterior / a proxima        SEQ PLAY  toca a escolhida; tocando, pausa e continua; segurar para
++ *   < >          com uma musica que tem partes marcadas: arma a parte de antes / a seguinte, para quando a de agora
++ *                acabar. Segurar vai ja. Em pausa, vai ja
++ *   K1           o volume da musica       K2  anda 5 s por passo       K3  o tom (-6 a 6), sem mudar o andamento
+  * Com um teclado MIDI no lugar do pendrive, ele toca os timbres daqui: fechar a tela nao desliga, SEQ PLAY na tela sim.
+  * Se ele sair, a porta volta ao computador em 10 s.
+- * Fora da tela, SEQ PLAY para a musica. Ir para o controlador (PATCH) para a musica e devolve a porta ao computador.
+- * No FM-1: segurar a segunda tecla preta 1 s abre e fecha a tela (um toque, fora dela, para a musica); SELECT escolhe,
+- * SAVE toca / para, K1 e o volume, GLO sai. */
++ * Fora da tela, SEQ PLAY pausa e continua, e segurar para. Ir para o controlador (PATCH) para a musica e devolve a porta ao computador.
++ * No FM-1: segurar a segunda tecla preta 1 s abre e fecha a tela (um toque, fora dela, pausa e continua); SELECT escolhe
++ * a musica ou a parte, SAVE faz o que o SEQ PLAY faz, K1 a K3 iguais, GLO sai. */
+ #if PEN
+ static struct {
+     uint8_t aberta, desenha, estado;
+     uint32_t t;
+     const char *aviso;                       /* o ultimo problema (WAV recusado...), ate a proxima acao */
+ } pt;
++static struct {
++    uint32_t t, st;                          /* desde quando o PLAY e a seta estao apertados */
++    uint8_t play, seta, foi;                 /* play: 1 pausou, 2 vai continuar ao soltar; seta: a apertada (bit); foi: ja pulou */
++    int8_t parte;                            /* a parte desenhada */
++} pc_ PLAT_POOL;                             /* (a RAM pequena esta cheia) */
+ 
+ /* A medicao da leitura do pendrive (so no firmware de teste: compila.py --mede; e no simulador). Com a tela do pendrive
+  * aberta e nada tocando, KNOB BANK liga e desliga. A cada volta do laco principal le um pedaco direto do pendrive, como
+@@ -194,6 +201,69 @@
+     cat_(t, s % 60u < 10u ? ":0" : ":");
+     num_(t, (int)(s % 60u));
+ }
++/* o tom da musica aberta, ou o que a escolhida na lista vai ter */
++static ENXUTA int pen_tom_ver(void) { return pen.atual >= 0 ? pe.tom : pen.n && pen_tipo[pen.sel] != 2u ? pe.toms[pen.sel] : 0; }
++static ENXUTA void pen_tom_gira(int d)
++{
++    const int k = pen.atual >= 0 ? pen.atual : pen.sel;
++    if (!pen.n || pen_tipo[k] == 2u)
++        return;
++    pe.toms[k] = (int8_t)clamp(pe.toms[k] + (d > 0 ? 1 : -1), -6, 6);
++    if (pen.atual >= 0)
++        pe.tom = pe.toms[k];
++    pt.desenha = 1;
++}
++static int pen_partes(void) { return pen.atual >= 0 && pe.n; }
++/* uma parte para a frente (d 1) ou para tras (-1). Tocando, arma; para tras, a primeira vez repete a de agora. ja: vai agora */
++static ENXUTA void pen_parte_vai(int d, int ja)
++{
++    const int vem = pe.arma >= 0 ? pe.arma : pe.vai;
++    int k = vem >= 0 ? vem + d : d > 0 ? pe.parte + 1 : pe.parte;
++    if (ja) {
++        k = vem >= 0 ? vem : pe.parte;
++    } else if (pen.pausa) {                  /* em pausa: para tras, o comeco da parte; ja no comeco, a de antes */
++        k = d > 0 ? pe.parte + 1 : pe.parte - (pen_onde() - pe.pos[pe.parte] < 66150u);
++        ja = 1;
++    }
++    k = clamp(k, 0, (int)pe.n - 1);
++    if (ja) pen_vai(pe.pos[k]), pe.parte = (int8_t)k;
++    else pen_arma(k);
++    pt.desenha = 1;
++}
++/* PLAY (SMK-37) ou SAVE (FM-1) com uma musica aberta: um toque pausa, outro continua (ao soltar); segurar 0,8 s para */
++static ENXUTA void pen_play(void)
++{
++    pc_.play = pen.pausa ? 2u : 1u;
++    pc_.t = plat_ms();
++    if (!pen.pausa) {
++        pen.pausa = 1;
++        if (!pt.aberta) app_say("PENDRIVE", "PAUSADA");
++    }
++    pt.desenha = ui.head = 1;
++}
++static ENXUTA void pen_play_passo(void)
++{
++    const int seg = (int)(plat_buttons() >> (STAGE_SMK ? B_PLAY : B_SAVE) & 1u);
++    if (!pc_.play)
++        return;
++    if (pen.atual < 0) {
++        pc_.play = 0;
++    } else if (!seg) {
++        if (pc_.play == 2u) {
++            pen.pausa = 0;
++            if (!pt.aberta) app_say("PENDRIVE", "TOCANDO");
++        }
++        pc_.play = 0, pt.desenha = ui.head = 1;
++    } else if (plat_ms() - pc_.t >= 800u) {
++        pc_.play = 0;
++        pen_para();
++        if (!pt.aberta) {
++            app_say("PENDRIVE", "M\xDASICA PAROU");
++            if (!SOM_ESPERA) pen_liga(0);
++        }
++        pt.desenha = ui.head = 1;
++    }
++}
+ static ENXUTA void draw_pen(void)
+ {
+     char t[48] = "";
+@@ -207,6 +277,17 @@
+     cv_begin(240, 92, K_FUNDO);
+     carta(6, 0, 228, 90, K_CARTA);
+     cv_text(18, 10, &F_CAMADA, st == PEN_TECLADO ? "TECLADO USB" : st == PEN_ESPERA || st == PEN_OUTRO ? "PORTA USB" : "PENDRIVE", K_BRANCO);
++    if (st == PEN_PRONTO && !SOM_ON) {       /* o volume e o tom, na direita */
++        const int tom = pen_tom_ver();
++        cat_(t, "VOL "), num_(t, pen.vol);
++        cv_text(222 - text_w(&F_TXT, t), 8, &F_TXT, t, K_FRACO);
++        t[0] = 0;
++        cat_(t, tom > 0 ? "TOM +" : "TOM "), num_(t, tom);
++        if (pen.atual >= 0 && pe.tom0 < 12u)
++            cat_(t, "  \xB7  "), cat_(t, TONICA[(pe.tom0 + 12 + tom) % 12]);
++        cv_text(222 - text_w(&F_TXT, t), 24, &F_TXT, t, tom ? K_VERDE : K_FRACO);
++        t[0] = 0;
++    }
+     if (st == PEN_TECLADO) {
+         cv_text(19, 46, &F_TXT, "LIGADO: TOQUE NELE", K_VERDE);
+         cv_text(19, 64, &F_TXT, STAGE_SMK ? "SEQ fecha e ele segue tocando" : "GLO fecha e ele segue tocando", K_FRACO);
+@@ -244,14 +325,16 @@
+         }
+ #endif
+     } else if (pen.atual >= 0) {
+-        cat_(t, "\xBB ");
++        cat_(t, pen.pausa ? "|| " : "\xBB ");
+         cat_(t, pen_nomes[pen.atual]);
+         pen_corta(t, 196);
+         cv_text(19, 46, &F_TXT, t, K_VERDE);
+         t[0] = 0;
+-        pen_tempo(t, pen_seg(pen.total - pen.resta - (pa_w - pa_r)));
++        pen_tempo(t, pen_seg(pen_onde()));
+         cat_(t, " / ");
+-        pen_tempo(t, pen_seg(pen.total));
++        pen_tempo(t, pen_seg(pe.total));
++        if (pen.pausa) cat_(t, "  \xB7  PAUSADA");
++        else if (pe.volta) cat_(t, "  \xB7  SEM PARAR");
+         cv_text(19, 64, &F_TXT, t, K_TEXTO);
+     } else {
+         if (pen.ns)
+@@ -288,6 +371,25 @@
+         }
+     }
+ #endif
++    pc_.parte = pe.parte;
++    if (pen_partes()) {                      /* as partes da musica no lugar da lista: a de agora, e a que vem se outra foi armada */
++        const int vem = pe.arma >= 0 ? pe.arma : pe.vai, foco = vem >= 0 ? vem : pe.parte;
++        top = foco < 2 ? 0 : foco - 2;
++        if (top > (int)pe.n - 5) top = (int)pe.n - 5 < 0 ? 0 : (int)pe.n - 5;
++        for (i = 0; i < 5 && top + i < (int)pe.n; i++) {
++            const int k = top + i, y = 6 + i * 16;
++            if (k == vem)
++                cv_rect(12, y - 1, 216, 15, K_VERDE2);
++            if (k == pe.parte)
++                cv_text(17, y, &F_TXT, "\xBB", K_VERDE);
++            cv_text(29, y, &F_TXT, pe.nome[k], k == vem ? K_BRANCO : k == pe.parte ? K_VERDE : K_TEXTO);
++            t[0] = 0;
++            if (k == vem) cat_(t, k == pe.parte ? "repete" : "a seguir");
++            else pen_tempo(t, pen_seg(pe.pos[k]));
++            cv_text(222 - text_w(&F_TXT, t), y, &F_TXT, t, k == vem ? K_BRANCO : K_FRACO);
++        }
++        t[0] = 0;
++    } else {
+     top = pen.sel < 2 ? 0 : pen.sel - 2;
+     if (top > (int)pen.n - 5) top = (int)pen.n - 5 < 0 ? 0 : (int)pen.n - 5;
+     for (i = 0; i < 5 && top + i < (int)pen.n; i++) {
+@@ -313,18 +415,23 @@
+             cv_text(17, y, &F_TXT, "\xBB", K_VERDE);
+         cv_text(29, y, &F_TXT, t, k == pen.sel ? K_BRANCO : K_TEXTO);
+     }
++    }
+     cv_blit(0, 120);
+     cv_begin(240, 28, K_FUNDO);
+     t[0] = 0;
+     if (st == PEN_TECLADO) {
+         cat_(t, STAGE_SMK ? "< > junta ou separa  \xB7  PLAY desliga" : "SAVE desliga o teclado");
+     } else {
+-        cat_(t, STAGE_SMK ? "< > escolhe  \xB7  PLAY toca  \xB7  K1 vol " : "SAVE toca/para  \xB7  GLO sai  \xB7  K1 vol ");
+-        num_(t, pen.vol);
++        if (pen.atual < 0)
++            cat_(t, STAGE_SMK ? "< > escolhe  \xB7  PLAY toca  \xB7  K3 tom" : "SAVE toca  \xB7  GLO sai  \xB7  K3 tom");
++        else if (pen.pausa)
++            cat_(t, STAGE_SMK ? "PLAY continua  \xB7  segurar PLAY para" : "SAVE continua  \xB7  segurar SAVE para");
++        else
++            cat_(t, STAGE_SMK ? pe.n ? "< > parte  \xB7  K2 anda  \xB7  K3 tom" : "PLAY pausa  \xB7  K2 anda  \xB7  K3 tom" : "SAVE pausa  \xB7  K2 anda  \xB7  K3 tom");
+         if (SOM_ON)
+             t[0] = 0, cat_(t, STAGE_SMK ? "PLAY liga e desliga  \xB7  SEQ sai" : "SAVE liga e desliga  \xB7  GLO sai");
+ #if PEN_MEDE
+-        if (STAGE_SMK) t[0] = 0, cat_(t, "PLAY toca  \xB7  KNOB BANK mede");
++        if (STAGE_SMK && pen.atual < 0) t[0] = 0, cat_(t, "PLAY toca  \xB7  KNOB BANK mede");
+ #endif
+     }
+     cv_text(12, 6, &F_TXT, t, K_FRACO);
+@@ -400,8 +507,11 @@
+             pn.musica = 0, pt.aviso = pen_toca(pen.sel), ui.head = 1, pn_l.visto[4] = 255u;
+     }
+ #endif
++    pen_play_passo();
+     if (pen.atual >= 0) {
+-        pen_enche();
++        pen_passo();
++        if (pe.parte != pc_.parte)
++            pt.desenha = 1;
+         if (pen_acabou()) {                  /* chegou ao fim */
+             pen_para();
+             pt.desenha = ui.head = 1;
+@@ -456,12 +566,10 @@
+     static uint8_t feito;
+     if (!apertada) {
+         if (t && !feito && !pt.aberta) {
+-            if (pen.atual >= 0) {            /* fora da tela, um toque para a musica */
+-                pen_para();
++            if (pen.atual >= 0) {            /* fora da tela, um toque pausa e continua */
++                pen.pausa ^= 1u;
+                 ui.head = 1;
+-                if (!SOM_ESPERA)
+-                    pen_liga(0);
+-                app_say("PENDRIVE", "M\xDASICA PAROU");
++                app_say("PENDRIVE", pen.pausa ? "PAUSADA" : "TOCANDO");
+             } else {
+                 app_say("PENDRIVE", "SEGURE 1 SEGUNDO");
+             }
+@@ -481,18 +589,20 @@
+         }
+     }
+ }
+-static ENXUTA void pen_controles_fm1(int gira, int k1, int save)
++static ENXUTA void pen_controles_fm1(int gira, int k1, int k2, int k3, int save)
+ {
+-    if (gira && pen.n) {
++    if (gira && pen_partes()) {
++        pen_parte_vai(gira, 0);
++    } else if (gira && pen.n) {
+         pen.sel = (uint8_t)(gira > 0 ? pen.sel + 1 < pen.n ? pen.sel + 1 : 0 : pen.sel ? pen.sel - 1 : pen.n - 1);
+         pt.desenha = 1, pt.aviso = 0;
+     }
+     if (save && pen_estado() == PEN_TECLADO) {
+         pen_liga(0), pen_fecha_tela();
++    } else if (save && pen.atual >= 0 && (pe.n || pen.atual == pen.sel)) {
++        pen_play();
+     } else if (save && !pen_som_toca()) {
+-        if (pen.atual >= 0 && pen.atual == pen.sel)
+-            pen_para();
+-        else if (pen.n && pen_estado() == PEN_PRONTO)
++        if (pen.n && pen_estado() == PEN_PRONTO)
+             pt.aviso = pen_toca(pen.sel);
+         pt.desenha = ui.head = 1;
+     }
+@@ -500,8 +610,26 @@
+         pen.vol = (uint8_t)clamp(pen.vol + (k1 > 0 ? 2 : -2), 0, 100);
+         pt.desenha = 1;
+     }
++    if (k2 && pen.atual >= 0)
++        pen_anda(k2 > 0 ? 5 : -5), pt.desenha = 1;
++    if (k3)
++        pen_tom_gira(k3);
+ }
+ #else
++/* as setas numa musica com partes: um toque arma, segurar 0,6 s vai ja */
++static ENXUTA void pen_setas(uint32_t sh)
++{
++    const uint32_t dois = 1u << SB_LEFT | 1u << SB_RIGHT, sb = plat_smk_buttons() & dois;
++    if (sh & dois) {
++        pen_parte_vai(sh >> SB_RIGHT & 1u ? 1 : -1, 0);
++        pc_.seta = (uint8_t)(sh & dois), pc_.foi = pen.pausa, pc_.st = plat_ms();
++    } else if (!(sb & pc_.seta)) {
++        pc_.seta = 0;
++    } else if (!pc_.foi && plat_ms() - pc_.st >= 600u) {
++        pc_.foi = 1;
++        pen_parte_vai(0, 1);
++    }
++}
+ /* os botoes; devolve 1 se a tela do pendrive esta aberta (os outros controles do modo dos timbres ficam de fora,
+  * menos as teclas, os pads, os faders e os knobs K5 a K8) */
+ static ENXUTA int pen_botoes(uint32_t hit, uint32_t sh)
+@@ -518,12 +646,8 @@
+         return 1;
+     }
+     if (!pt.aberta) {
+-        if ((hit >> B_PLAY & 1u) && pen.atual >= 0) {   /* fora da tela: PLAY so para */
+-            pen_para();
+-            ui.head = 1;
+-            if (!SOM_ESPERA)
+-                pen_liga(0);
+-        }
++        if ((hit >> B_PLAY & 1u) && pen.atual >= 0)     /* fora da tela: PLAY pausa e continua, segurar para */
++            pen_play();
+         return 0;
+     }
+     if (pen_estado() == PEN_TECLADO && (sh & (1u << SB_LEFT | 1u << SB_RIGHT))) {
+@@ -532,6 +656,10 @@
+         pt.desenha = ui.cards = 1;
+         sh &= ~(1u << SB_LEFT | 1u << SB_RIGHT);
+     }
++    if (pen_partes()) {
++        pen_setas(sh);
++        sh &= ~(1u << SB_LEFT | 1u << SB_RIGHT);
++    }
+     if ((sh >> SB_LEFT & 1u) && pen.n)
+         pen.sel = (uint8_t)(pen.sel ? pen.sel - 1 : pen.n - 1), pt.desenha = 1, pt.aviso = 0;
+     if ((sh >> SB_RIGHT & 1u) && pen.n)
+@@ -555,12 +683,12 @@
+         pen_liga(0), pen_fecha_tela();
+         return 0;
+     }
++    if ((hit >> B_PLAY & 1u) && pen.atual >= 0 && (pe.n || pen.atual == pen.sel))
++        pen_play(), hit &= ~(1u << B_PLAY);
+     if ((hit >> B_PLAY & 1u) && pen_som_toca())
+         hit &= ~(1u << B_PLAY);
+     if (hit >> B_PLAY & 1u) {
+-        if (pen.atual >= 0 && pen.atual == pen.sel)
+-            pen_para();
+-        else if (pen.n && pen_estado() == PEN_PRONTO)
++        if (pen.n && pen_estado() == PEN_PRONTO)
+             pt.aviso = pen_toca(pen.sel);
+         pt.desenha = ui.head = 1;
+     }
+@@ -568,7 +696,11 @@
+         pen.vol = (uint8_t)clamp(pen.vol + (e > 0 ? 2 : -2), 0, 100);
+         pt.desenha = 1;
+     }
+-    plat_enc(EN_K2), plat_enc(EN_K3), plat_enc(EN_K4);
++    if ((e = plat_enc(EN_K2)) && pen.atual >= 0)
++        pen_anda(e > 0 ? 5 : -5), pt.desenha = 1;
++    if ((e = plat_enc(EN_K3)))
++        pen_tom_gira(e);
++    plat_enc(EN_K4);
+     return 1;
+ }
+ #endif
+--- a/app/pen_toca.h
++++ b/app/pen_toca.h
+@@ -2,7 +2,8 @@
+ /* Stage 37: tocar musica (WAV) de um pendrive no SMK-37 e no FM-1, junto com os timbres. Incluido pelo app.c.
+  *
+  * O laco principal le o arquivo em pedacos de PEN_PEDACO bytes para um anel (PEN_ANEL, na area grande) e o audio tira
+- * dele amostra por amostra (um escreve, o outro le: nada e travado). WAV PCM de 16 bits a 44100 Hz, mono ou estereo, o
++ * dele quadro por quadro (um escreve, o outro le: nada e travado). O anel guarda tambem os ultimos PEN_HIST quadros que ja
++ * tocaram: a mudanca de tom (pen_tom.h) e feita com eles. As partes da musica (estrofe, refrao...) vem marcadas dentro do WAV. WAV PCM de 16 bits a 44100 Hz, mono ou estereo, o
+  * que o conversor do site entrega; o resto e recusado com um aviso. No aparelho o pendrive e o da fm1-base
+  * (usbnovo/pen_dev.h); no simulador, uma pasta (PALCO_PEN=pasta). */
+ #if defined(STAGE_PENDRIVE) || defined(PLAT_HOST)
+@@ -69,6 +70,7 @@
+ }
+ static int pen_arq_vai(uint32_t pos) { return pen_fp && fseek(pen_fp, (long)pos, SEEK_SET) == 0; }
+ static int pen_arq_le(void *buf, uint32_t n) { return pen_fp ? (int)fread(buf, 1, n, pen_fp) : -1; }
++static int pen_arq_mapa(void) { return 1; }
+ static void pen_arq_fecha(void)
+ {
+     if (pen_fp)
+@@ -96,22 +98,40 @@
+ #define PEN_NOME 34u                         /* o nome na tela (o arquivo e aberto pela posicao, nao pelo nome) */
+ #define PEN_PEDACO 4096u
+ #if defined(STAGE_PEN_ANEL_CURTO)                /* (sim/compila.py --pendrive, sem --sem-rhodes nem --sem-orgao) */
+-#define PEN_ANEL 24576u                      /* versao completa (Rhodes e orgao): a area grande e apertada; ~139 ms */
++#define PEN_ANEL (24576u + 13824u)           /* versao completa (Rhodes e orgao): a area grande e apertada; ~139 ms */
+ #else
+-#define PEN_ANEL 32768u                      /* ~186 ms de estereo: cobre a tela desenhando e o pendrive demorando */
++#define PEN_ANEL (32768u + 13824u)           /* ~186 ms de estereo: cobre a tela desenhando e o pendrive demorando */
+ #endif
++#define PEN_HIST 3400u                       /* quadros que ja tocaram e continuam no anel (13824 bytes, com sobra) */
+ static uint8_t pen_anel[PEN_ANEL] PLAT_POOL __attribute__((aligned(4)));
+ static char pen_nomes[PEN_N][PEN_NOME] PLAT_POOL;
+-static volatile uint32_t pa_w, pa_r;         /* bytes postos (laco principal) e tirados (audio) desde o comeco */
++static volatile uint32_t pa_w, pa_r;         /* quadros postos (laco principal) e tirados (audio) desde o comeco */
+ static struct {
+     uint8_t n, ns, sel, lido, toca, can;         /* lido: a lista desta conexao ja foi lida; toca: o audio tira do anel */
+     volatile uint8_t parar, parou;           /* parar: o laco pede, o audio desce o volume e responde parou */
+     uint8_t vol;                             /* o volume da musica, 0..100 (K1 na tela do pendrive) */
+-    int8_t atual;                            /* a musica tocando (-1: nenhuma) */
+-    uint32_t resta, total;                   /* bytes do arquivo ainda por ler; o tamanho dos dados */
++    int8_t atual;                            /* a musica tocando ou em pausa (-1: nenhuma) */
++    volatile uint8_t pausa;                  /* em pausa: o arquivo segue aberto no mesmo ponto */
+     float g;                                 /* o ganho de agora (sobe e desce em rampa: sem estalo) */
+-    uint32_t faltou;                         /* blocos em que o anel secou (o pendrive nao acompanhou) */
+ } pen = {.vol = 80, .atual = -1};
++#define MARCA_N 24u                          /* quantas partes uma musica pode ter */
++#define MARCA_NOME 15u
++#define MARCA_MIN 11025u                     /* 0,25 s: a menor parte */
++#define PEN_EMENDA 256u                      /* quadros da emenda de um pulo entre partes (6 ms) */
++static struct {                              /* o resto do estado, na area grande (a RAM pequena esta cheia) */
++    uint32_t ini, fp, arq, total;            /* onde os dados comecam no arquivo (bytes); em quadros: ate onde leu, onde o arquivo esta, o tamanho */
++    uint32_t faltou;                         /* blocos em que o anel secou (o pendrive nao acompanhou) */
++    uint32_t pos[MARCA_N], fim;              /* o comeco de cada parte (quadros); fim: onde a parte de agora acaba, com outra armada */
++    uint32_t js, jp;                         /* o ultimo pulo que ja esta no anel e ainda nao tocou: o quadro do anel, e onde a musica estava */
++    uint32_t salto;                          /* para onde ir ja (tem_salto) */
++    uint8_t n, volta, tom0;                  /* quantas partes; volta: ao acabar, recomeca; tom0: a tonica (0..11; 255: nao diz) */
++    int8_t arma, vai, parte;                 /* a parte armada; a do pulo que ja esta no anel; a que toca agora (-1: nenhuma) */
++    uint8_t tem_js, tem_salto, mist;
++    volatile int8_t tom;                     /* semitons, -6..6 */
++    int8_t toms[PEN_N];                      /* o tom escolhido para cada musica desta conexao */
++    char nome[MARCA_N][MARCA_NOME];
++    int16_t cauda[PEN_EMENDA * 2u];          /* o que viria depois do pulo: some em rampa */
++} pe PLAT_POOL;
+ 
+ static uint8_t pen_tipo[PEN_N] PLAT_POOL;     /* 1: musica (.wav); 2: timbre (.s37, pen_som.h) */
+ static int pen_eh(const char *s)
+@@ -126,12 +146,10 @@
+ #endif
+     return s[n - 4] == '.' && (s[n - 3] | 32) == 'w' && (s[n - 2] | 32) == 'a' && (s[n - 1] | 32) == 'v';
+ }
+-/* o nome (UTF-8) para a letra da tela (Latin-1): acentos de 2 bytes viram o seu; o resto, '?'. Sem o ".wav" */
+-static void pen_nome_tela(char *d, const char *s, uint32_t n)
++/* o nome (UTF-8) para a letra da tela (Latin-1): acentos de 2 bytes viram o seu; o resto, '?' (pen_nome_tela: sem o ".wav") */
++static void pen_latin(char *d, const char *s, uint32_t fim, uint32_t n)
+ {
+-    uint32_t i = 0, k = 0, fim = 0;
+-    while (s[fim]) fim++;
+-    if (fim >= 4) fim -= 4;
++    uint32_t i = 0, k = 0;
+     while (k < fim && i + 1u < n) {
+         uint8_t c = (uint8_t)s[k];
+         if (c < 0x80u) d[i++] = (char)c, k++;
+@@ -146,11 +164,18 @@
+     }
+     d[i] = 0;
+ }
++static void pen_nome_tela(char *d, const char *s, uint32_t n)
++{
++    uint32_t fim = 0;
++    while (s[fim]) fim++;
++    pen_latin(d, s, fim >= 4 ? fim - 4 : fim, n);
++}
+ static void pen_lista(void)                  /* os .wav da pasta de cima, na ordem em que estao no pendrive */
+ {
+     char nm[256];
+     uint32_t tam;
+     pen.n = pen.ns = 0;
++    memset(pe.toms, 0, sizeof pe.toms);
+     if (!pen_dir_abre())
+         return;
+     while (pen.n < PEN_N && pen_dir_le(nm, sizeof nm, &tam))
+@@ -176,17 +201,99 @@
+     return ok && pen_arq_abre(nm);
+ }
+ static uint32_t le32(const uint8_t *p) { return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
++/* As partes, no formato padrao do WAV (o conversor do site e os editores de audio escrevem assim): "cue " diz onde cada uma
++ * comeca e LIST/adtl/labl o nome. "s37m" e nosso: [1, tonica 0..11 ou 255, bit 0: repetir sem parar, 0] */
++static ENXUTA int pen_marcas(uint32_t id, uint32_t pos, uint32_t sz, uint32_t *ids)
++{
++    uint8_t h[32];
++    uint32_t i, k;
++    if (id == 0x20657563u && !pe.n) {        /* "cue " */
++        if (pen_arq_le(h, 4) != 4)
++            return 0;
++        k = le32(h);
++        for (i = 0; i < k && i < MARCA_N && 4u + (i + 1u) * 24u <= sz; i++) {
++            if (pen_arq_le(h, 24) != 24)
++                return 0;
++            ids[pe.n] = le32(h), pe.nome[pe.n][0] = 0;
++            pe.pos[pe.n++] = le32(h + 20);
++        }
++    } else if (id == 0x5453494Cu && sz >= 4u) {   /* "LIST" */
++        uint32_t o = 4;
++        if (pen_arq_le(h, 4) != 4 || le32(h) != 0x6C746461u)   /* "adtl" */
++            return 0;
++        for (k = 0; k < 96u && o + 12u <= sz; k++) {
++            uint32_t s2, n;
++            if (!pen_arq_vai(pos + 8u + o) || pen_arq_le(h, 8) != 8)
++                return 0;
++            s2 = le32(h + 4);
++            if (s2 > sz - o - 8u)
++                return 0;
++            if (le32(h) == 0x6C62616Cu && s2 > 4u) {   /* "labl" */
++                n = s2 < sizeof h ? s2 : sizeof h;
++                if (pen_arq_le(h, n) != (int)n)
++                    return 0;
++                for (i = 0; i < pe.n; i++)
++                    if (ids[i] == le32(h)) {
++                        uint32_t f = 4;
++                        while (f < n && h[f]) f++;
++                        pen_latin(pe.nome[i], (const char *)h + 4, f - 4u, MARCA_NOME);
++                    }
++            }
++            o += 8u + s2 + (s2 & 1u);
++        }
++    } else if (id == 0x6D373373u && sz >= 4u) {   /* "s37m" */
++        if (pen_arq_le(h, 4) != 4 || h[0] != 1u)
++            return 0;
++        pe.tom0 = h[1] < 12u ? h[1] : 255u;
++        pe.volta = h[2] & 1u;
++    }
++    return 1;
++}
++/* em ordem, a primeira no comeco da musica, nenhuma curta demais; com uma parte so, e como se nao houvesse */
++static ENXUTA void pen_marcas_arruma(void)
++{
++    uint32_t i, k, n = 0;
++    for (i = 1; i < pe.n; i++)
++        for (k = i; k && pe.pos[k] < pe.pos[k - 1u]; k--) {
++            char nm[MARCA_NOME];
++            uint32_t p = pe.pos[k];
++            pe.pos[k] = pe.pos[k - 1u], pe.pos[k - 1u] = p;
++            memcpy(nm, pe.nome[k], sizeof nm);
++            memcpy(pe.nome[k], pe.nome[k - 1u], sizeof nm);
++            memcpy(pe.nome[k - 1u], nm, sizeof nm);
++        }
++    if (pe.n && pe.pos[0] < MARCA_MIN) {
++        pe.pos[0] = 0;
++    } else if (pe.n) {
++        if (pe.n == MARCA_N) pe.n--;
++        for (i = pe.n++; i; i--)
++            pe.pos[i] = pe.pos[i - 1u], memcpy(pe.nome[i], pe.nome[i - 1u], MARCA_NOME);
++        pe.pos[0] = 0;
++        memcpy(pe.nome[0], "IN\xCD" "CIO", 7);
++    }
++    for (i = 0; i < pe.n; i++) {
++        if (pe.pos[i] + MARCA_MIN > pe.total || (n && pe.pos[i] - pe.pos[n - 1u] < MARCA_MIN))
++            continue;
++        pe.pos[n] = pe.pos[i];
++        if (n != i) memcpy(pe.nome[n], pe.nome[i], MARCA_NOME);
++        if (!pe.nome[n][0]) memcpy(pe.nome[n], "PARTE", 6);
++        n++;
++    }
++    pe.n = (uint8_t)(n > 1u ? n : 0u);
++}
+ /* o cabecalho do WAV: 0 e os dados prontos para ler; senao o motivo para a tela */
+ static const char *pen_wav(void)
+ {
+     uint8_t h[24];
+-    uint32_t pos = 12, fmt = 0, n;
++    uint32_t pos = 12, fmt = 0, n, ids[MARCA_N], riff;
++    pe.n = pe.volta = 0, pe.tom0 = 255u, pe.ini = 0;
+     if (pen_arq_le(h, 12) != 12 || le32(h) != 0x46464952u || le32(h + 8) != 0x45564157u)   /* RIFF ... WAVE */
+         return "N\xC3O \xC9 WAV";
++    riff = le32(h + 4);
+     for (n = 0; n < 64u; n++) {              /* (um arquivo danificado pode ter pedacos sem fim, ou que voltam para tras) */
+         uint32_t id, sz;
+         if (!pen_arq_vai(pos) || pen_arq_le(h, 8) != 8)
+-            return "WAV SEM DADOS";
++            break;
+         id = le32(h), sz = le32(h + 4);
+         if (id == 0x20746D66u) {             /* "fmt " */
+             uint32_t tag, can, hz, bits;
+@@ -199,37 +306,171 @@
+                 return "S\xD3 44100 HZ";
+             pen.can = (uint8_t)can;
+             fmt = 1;
+-        } else if (id == 0x61746164u) {      /* "data" */
++        } else if (id == 0x61746164u && !pe.ini) {   /* "data" */
+             if (!fmt)
+                 return "WAV ESTRANHO";
+-            if (!pen_arq_vai(pos + 8u))
+-                return "N\xC3O LEU";
+-            pen.total = pen.resta = sz / (pen.can * 2u) * (pen.can * 2u);
+-            return 0;
++            pe.ini = pos + 8u;
++            pe.total = sz / (pen.can * 2u);
++            /* as partes podem vir depois do som: so procura se o arquivo diz que ainda tem alguma coisa la */
++            if (pe.n || sz > 0x7FFFFFFFu || riff > 0x7FFFFFFFu || riff < pos + 8u + sz + (sz & 1u))
++                break;
++        } else if (!pen_marcas(id, pos, sz, ids)) {
++            pe.n = 0;
+         }
++        if (sz > 0x7FFFFFFFu)
++            break;
+         pos += 8u + sz + (sz & 1u);
+     }
+-    return "WAV ESTRANHO";
++    if (!pe.ini)
++        return n < 64u ? "WAV SEM DADOS" : "WAV ESTRANHO";
++    pen_marcas_arruma();
++    if (pe.n)
++        pen_arq_mapa();                      /* com o mapa do arquivo, voltar para uma parte nao le a FAT inteira */
++    return pen_arq_vai(pe.ini) ? 0 : "N\xC3O LEU";
++}
++#include "pen_tom.h"
++/* onde a musica esta para quem ouve (quadros do arquivo): o anel esta adiantado, e um pulo pode estar no meio dele */
++static uint32_t pen_onde(void)
++{
++    uint32_t at = pa_r - tom_atraso();
++    if (pe.tem_salto)
++        return pe.salto;
++    if (pe.tem_js && (int32_t)(at - pe.js) < 0)
++        return pe.jp > pe.js - at ? pe.jp - (pe.js - at) : 0u;
++    at = pa_w - at;
++    return pe.fp > at ? pe.fp - at : 0u;
++}
++static int pen_parte_de(uint32_t q)          /* a parte do quadro q */
++{
++    int i = (int)pe.n - 1;
++    while (i > 0 && pe.pos[i] > q) i--;
++    return i;
++}
++static uint32_t pen_fim_de(int i) { return i + 1 < (int)pe.n ? pe.pos[i + 1] : pe.total; }
++/* laco principal: quando a parte de agora acabar, vai para a parte k (a propria: repete). O que o anel ja leu depois do fim
++ * dela e jogado fora, se ainda der tempo; senao vale o fim da parte seguinte */
++static ENXUTA void pen_arma(int k)
++{
++    uint32_t e, b, h = pa_r;
++    if (pe.tem_js && (int32_t)(h - tom_atraso() - pe.js) < 0)
++        e = pe.jp, b = pe.js;
++    else
++        e = pen_fim_de(pen_parte_de(pen_onde())), b = pa_w - (pe.fp - e);
++    if (pe.arma < 0 && ((int32_t)(pe.fp - e) > 0 || b == pe.js)) {
++        if ((int32_t)(b - h) > 1024) {
++            pa_w = b;
++            pe.fp = e, pe.tem_js = pe.mist = 0, pe.vai = -1;
++        } else {
++            e = pen_fim_de(pen_parte_de(pe.fp));
++        }
++    }
++    if (pe.arma < 0)
++        pe.fim = e;
++    pe.arma = (int8_t)k;
+ }
++static void pen_erro(void) { pe.total = pe.fp, pe.volta = 0, pe.arma = -1; }   /* o pendrive saiu ou falhou: toca o que ja leu e para */
+ /* laco principal: completa o anel (no maximo dois pedacos por volta, para a tela seguir respondendo) */
+ static void pen_enche(void)
+ {
++    const uint32_t fb = pen.can * 2u, cap = PEN_ANEL / fb;
+     int v;
+-    for (v = 0; v < 2 && pen.atual >= 0 && pen.resta && PEN_ANEL - (pa_w - pa_r) >= PEN_PEDACO; v++) {
+-        uint32_t n = pen.resta < PEN_PEDACO ? pen.resta : PEN_PEDACO;
+-        int got = pen_arq_le(pen_anel + pa_w % PEN_ANEL, n);
+-        if (got <= 0) {                      /* o pendrive saiu ou falhou: toca o que ja leu e para */
+-            pen.resta = 0;
+-            break;
++    for (v = 0; v < 2 && pen.atual >= 0; v++) {
++        uint32_t fim = pe.arma >= 0 ? pe.fim : pe.total, n, k, off;
++        int got;
++        if (pe.fp >= fim) {                  /* o fim da musica, ou o da parte com outra armada: o pulo */
++            uint32_t alvo = 0;
++            if ((pe.arma < 0 && !pe.volta) || pe.tem_js)
++                return;
++            pe.mist = 0;
++            if (pe.arma >= 0) {
++                alvo = pe.pos[pe.arma];
++                if (fim + PEN_EMENDA <= pe.total && pe.arq == fim && pen_arq_le(pe.cauda, PEN_EMENDA * fb) == (int)(PEN_EMENDA * fb))
++                    pe.mist = 1;
++                pe.arq = ~0u;
++            }
++            pe.vai = pe.arma, pe.arma = -1;
++            pe.js = pa_w, pe.jp = fim, pe.tem_js = 1;
++            pe.fp = alvo;
++            fim = pe.total;
++        }
++        n = (PEN_PEDACO - ((pe.ini + pe.fp * fb) & 511u)) / fb;   /* termina num setor inteiro: a leitura seguinte vai direto */
++        off = pa_w % cap;
++        if (n > fim - pe.fp) n = fim - pe.fp;
++        if (n > cap - off) n = cap - off;
++        if (cap - PEN_HIST - (pa_w - pa_r) < n)
++            return;
++        if (pe.arq != pe.fp && !pen_arq_vai(pe.ini + pe.fp * fb)) {
++            pen_erro();
++            return;
++        }
++        pe.arq = pe.fp;
++        got = pen_arq_le(pen_anel + off * fb, n * fb);
++        if (got <= 0) {
++            pen_erro();
++            return;
++        }
++        k = (uint32_t)got / fb;
++        if (pe.mist) {                       /* a emenda do pulo: o que vinha some enquanto o novo aparece */
++            int16_t *d = (int16_t *)(pen_anel + off * fb);
++            uint32_t i, c, j = pa_w - pe.js;
++            for (i = 0; i < k && j < PEN_EMENDA; i++, j++)
++                for (c = 0; c < pen.can; c++, d++)
++                    *d = (int16_t)((*d * (int)(j + 1u) + pe.cauda[j * pen.can + c] * (int)(PEN_EMENDA - 1u - j)) / (int)PEN_EMENDA);
++            if (j >= PEN_EMENDA) pe.mist = 0;
+         }
+-        /* menos do que pediu: o arquivo acabou antes da hora (danificado). Nao le mais, e o anel fica em quadros inteiros */
+-        pen.resta = (uint32_t)got < n ? 0u : pen.resta - n;
+ #ifndef PLAT_HOST
+         RING_PUBLISH();
+ #endif
+-        pa_w = pa_w + (uint32_t)got / (pen.can * 2u) * (pen.can * 2u);
++        pa_w = pa_w + k;
++        pe.fp += k, pe.arq += k;
++        if (k < n)                           /* o arquivo acabou antes da hora (danificado): nao le mais */
++            pen_erro();
+     }
+ }
++static void pen_comeca(uint32_t q)           /* o anel vazio, a musica a partir do quadro q */
++{
++    pa_r = pa_w = 0;
++    pe.fp = q, pe.arma = pe.vai = -1, pe.tem_js = pe.tem_salto = pe.mist = 0;
++    pen.g = 0.0f;
++    pen_enche();
++    pen_enche();                             /* quatro pedacos antes de comecar */
++    tom_comeca();
++    pen.parar = pen.parou = 0;
++#ifndef PLAT_HOST
++    RING_PUBLISH();
++#endif
++    pen.toca = 1;
++}
++static ENXUTA void pen_vai(uint32_t q)       /* laco principal: vai ja para o quadro q (o audio desce o volume; pen_passo muda) */
++{
++    if (pen.atual < 0)
++        return;
++    pe.salto = q < pe.total ? q : 0u;
++    pe.tem_salto = 1;
++    pe.arma = pe.vai = -1;
++    pen.parar = 1;
++}
++static ENXUTA void pen_anda(int s)           /* avanca ou volta s segundos */
++{
++    uint32_t q = pen_onde(), d = (uint32_t)(s < 0 ? -s : s) * 44100u, max = pe.total > 44100u ? pe.total - 44100u : 0u;
++    pen_vai(s < 0 ? q > d ? q - d : 0u : q + d < max ? q + d : max);
++}
++static void pen_passo(void)                  /* laco principal, a cada volta, com uma musica aberta */
++{
++    if (pe.tem_salto) {
++        if (!pen.parou)
++            return;
++        pen.toca = 0;
++#ifndef PLAT_HOST
++        RING_PUBLISH();
++#endif
++        pen_comeca(pe.salto);
++    }
++    pen_enche();
++    if (pe.tem_js && (int32_t)(pa_r - tom_atraso() - pe.js) >= 0)
++        pe.tem_js = 0, pe.vai = -1;          /* o pulo ja tocou */
++    pe.parte = (int8_t)(pe.n ? pen_parte_de(pen_onde()) : -1);
++}
+ static void pen_para(void)                   /* laco principal: desce o volume e solta o arquivo */
+ {
+     if (pen.atual < 0)
+@@ -243,9 +484,9 @@
+     }
+ #endif
+     pen.toca = 0;
+-    pen.parar = pen.parou = 0;
++    pen.parar = pen.parou = pen.pausa = 0;
+     pen.atual = -1;
+-    pen.resta = 0;
++    pe.n = pe.tem_js = pe.tem_salto = 0, pe.arma = pe.vai = pe.parte = -1;
+     pa_r = pa_w = 0;
+     pen_arq_fecha();
+ }
+@@ -259,38 +500,13 @@
+         pen_arq_fecha();
+         return e;
+     }
+-    pa_r = pa_w = 0;
++    pe.arq = 0, pe.faltou = 0;
++    pe.tom = pe.toms[idx];
+     pen.atual = (int8_t)idx;
+-    pen.g = 0.0f;
+-    pen.faltou = 0;
+-    pen_enche();
+-    pen_enche();                             /* quatro pedacos antes de comecar */
+-    pen.toca = 1;
++    pen_comeca(0);
++    pe.parte = pe.n ? 0 : -1;
+     return 0;
+ }
+-/* audio (app_render): soma a musica em l e r, n amostras */
+-static void pen_mistura(float *l, float *r, uint32_t n)
+-{
+-    uint32_t i, fb = pen.can * 2u, w = pa_w, rd = pa_r;
+-    float alvo = pen.parar ? 0.0f : (float)pen.vol * pen.vol * (1.0f / (10000.0f * 32768.0f));
+-    if (!pen.toca || pen.parou)
+-        return;
+-    for (i = 0; i < n; i++) {
+-        const int16_t *s;
+-        pen.g += (alvo - pen.g) * 0.003f;
+-        if (w - rd < fb) {
+-            pen.faltou++;
+-            break;
+-        }
+-        s = (const int16_t *)(pen_anel + rd % PEN_ANEL);
+-        l[i] += s[0] * pen.g;
+-        r[i] += s[fb == 4u ? 1 : 0] * pen.g;
+-        rd += fb;
+-    }
+-    pa_r = rd;
+-    if (pen.parar && pen.g < 1e-7f)
+-        pen.parou = 1;
+-}
+-static int pen_acabou(void) { return pen.toca && !pen.resta && pa_w - pa_r < pen.can * 2u; }
+-static uint32_t pen_seg(uint32_t bytes) { return pen.can ? bytes / (pen.can * 2u * 44100u) : 0; }
++static int pen_acabou(void) { return pen.toca && !pe.tem_salto && pe.fp >= pe.total && pe.arma < 0 && !pe.volta && pa_w - pa_r < 4u; }
++static uint32_t pen_seg(uint32_t quadros) { return quadros / 44100u; }
+ #endif
+--- a/app/usbnovo/pen_dev.h
++++ b/app/usbnovo/pen_dev.h
+@@ -25,7 +25,8 @@
+ #include "fatfs/ff.c"
+ #include "fatfs/ffunicode.c"
+ 
+-static FATFS pen_fs;
++static FATFS pen_fs PLAT_POOL;                /* (a RAM pequena esta cheia) */
++static DWORD pen_mapa[64] PLAT_POOL;         /* onde estao os pedacos do arquivo (FatFs, FF_USE_FASTSEEK): le sem passar pela FAT */
+ static FIL pen_f;
+ static DIR pen_d;
+ static uint8_t pen_on, pen_st, pen_aberto;
+@@ -136,6 +137,15 @@
+     pen_aberto = 1;
+     return 1;
+ }
++static int pen_arq_mapa(void)                /* 0: o arquivo esta em pedacos demais (segue sem o mapa) */
++{
++    pen_mapa[0] = sizeof pen_mapa / sizeof pen_mapa[0];
++    pen_f.cltbl = pen_mapa;
++    if (f_lseek(&pen_f, CREATE_LINKMAP) == FR_OK)
++        return 1;
++    pen_f.cltbl = 0;
++    return 0;
++}
+ static int pen_arq_vai(uint32_t pos) { return pen_aberto && f_lseek(&pen_f, pos) == FR_OK; }
+ /* ate n bytes; devolve quantos (0: fim), -1 erro (o pendrive saiu) */
+ static int pen_arq_le(void *buf, uint32_t n)
+--- a/sim/f10.txt
++++ b/sim/f10.txt
+@@ -87,7 +87,9 @@
+ wait 500
+ expect som_st 0
+ expect pen_toca 1
+-tap SAVE
++press SAVE
++wait 1000
++release SAVE
+ wait 1200
+ expect pen_toca -1
+ # a musica parou: o timbre da tecla volta sozinho
+--- a/sim/t42.txt
++++ b/sim/t42.txt
+@@ -14,7 +14,9 @@
+ expect pen 0
+ wait 1500
+ expect pen_toca 0
+-tap PLAY
++press PLAY
++wait 1000
++release PLAY
+ wait 300
+ expect pen_toca -1
+ expect pen_est 0
+--- a/sim/t53.txt
++++ b/sim/t53.txt
+@@ -109,7 +109,9 @@
+ expect notas0 1
+ expect som_vivas 0
+ keybed 0 up
+-tap PLAY
++press PLAY
++wait 1000
++release PLAY
+ wait 500
+ expect pen_toca -1
+ expect som_st 4
+--- /dev/null
++++ b/app/pen_tom.h
+@@ -0,0 +1,183 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++/* Stage 37: a musica do pendrive (o audio tira do anel e soma no som) com a mudanca de tom sem mudar o andamento.
++ * Incluido pelo pen_toca.h.
++ *
++ * Quem le o anel e um leitor atrasado: com o tom acima ele anda mais depressa e o atraso diminui; abaixo, aumenta. Antes de
++ * o atraso acabar, procura no que ja tocou (PEN_HIST quadros) o lugar onde a onda mais se parece com a de agora e passa
++ * para la com uma emenda. A procura e dividida em TB_N blocos, para nao pesar de uma vez. No tom original e uma copia. */
++#define TB_JAN 1024                          /* quadros comparados, um a cada TB_PAS */
++#define TB_PAS 8
++#define TB_LARG 1280                         /* a faixa procurada, de 4 em 4 */
++#define TB_POR 10                            /* candidatos por bloco */
++#define TB_N (TB_LARG / 4 / TB_POR)
++#define TB_ESP ((TB_N + 2) * 32)             /* quadros entre o comeco da procura e a emenda */
++#define TB_XF 1024                           /* a emenda: 23 ms */
++#define TB_MAX ((int)PEN_HIST - 16)
++static struct {                              /* so o audio mexe (e tom_comeca, com a musica parada) */
++    volatile int32_t d;                      /* o atraso do leitor (quadros, Q16) */
++    int32_t d2;                              /* o da emenda: o leitor que esta saindo */
++    int32_t xf, est, passo;                  /* xf: quadros da emenda por fazer; est: o bloco da procura (0: nenhuma); passo: d por quadro */
++    int32_t base, melhor, alvo;              /* em quadros: o primeiro candidato, o escolhido, o atraso previsto do leitor na emenda */
++    uint32_t ref;
++    float v, e, k;                           /* a melhor semelhanca; a energia da janela; o ganho no meio da emenda */
++    int8_t tom;
++    float r[TB_JAN / TB_PAS];
++} tb PLAT_POOL;
++static uint32_t tom_atraso(void) { return (uint32_t)(tb.d >> 16); }
++static void tom_passo(int tom)
++{
++    tb.tom = (int8_t)tom;
++    tb.passo = tom ? (int32_t)((fm_exp2f((float)tom * (1.0f / 12.0f)) - 1.0f) * 65536.0f) : 0;
++}
++static void tom_comeca(void)                 /* laco principal, com a musica parada e o anel com o comeco */
++{
++    tb.xf = tb.est = tb.d = 0;
++    tom_passo(pe.tom);
++    if (pe.tom > 0 && pa_w > (uint32_t)TB_MAX + 64u)   /* acima: comeca com o atraso todo, ouvindo o primeiro quadro */
++        pa_r = (uint32_t)TB_MAX, tb.d = TB_MAX << 16;
++}
++static float tb_mono(uint32_t q, uint32_t cap)
++{
++    const int16_t *s = (const int16_t *)(pen_anel + q % cap * (pen.can * 2u));
++    return (float)(s[0] + s[pen.can - 1u]);
++}
++/* a semelhanca (com sinal, ao quadrado) entre a janela de agora e a que comeca no quadro q */
++static float tb_igual(uint32_t q, uint32_t cap)
++{
++    const uint32_t c = pen.can, fim = cap * c;
++    const int16_t *a = (const int16_t *)pen_anel;
++    uint32_t i = q % cap * c;
++    float s = 0.0f, e = 1.0f;
++    int k;
++    for (k = 0; k < TB_JAN / TB_PAS; k++) {
++        float x = (float)(a[i] + a[i + c - 1u]);
++        s += x * tb.r[k];
++        e += x * x;
++        i += TB_PAS * c;
++        if (i >= fim) i -= fim;
++    }
++    return s * fm_fabsf(s) / (e * tb.e);
++}
++static void tb_procura(uint32_t h, uint32_t w, uint32_t cap)   /* um bloco da procura (h: o quadro de agora) */
++{
++    int i, a, b, p;
++    if (!tb.est) {                           /* comeca: onde o leitor vai estar na hora da emenda, e os candidatos */
++        int32_t adi, max = h < (uint32_t)TB_MAX ? (int32_t)h : TB_MAX;
++        tb.alvo = (tb.d - tb.passo * TB_ESP) >> 16;
++        if (tb.alvo < 4) tb.alvo = 4;
++        tb.base = tb.passo > 0 ? max - TB_LARG : 8;
++        if (tb.base < 8) tb.base = 8;
++        if (tb.passo > 0 && tb.base < tb.alvo + 256) {   /* ainda tocou pouco: nao ha para onde voltar */
++            if (max < tb.alvo + 512)
++                return;
++            tb.base = tb.alvo + 256;
++        }
++        adi = (int32_t)(w - h) - TB_JAN;     /* a janela mais adiantada tem de estar no anel */
++        adi = adi > TB_ESP ? TB_ESP : adi < 0 ? 0 : adi;
++        tb.ref = h + (uint32_t)adi;
++        tb.e = 1.0f;
++        for (i = 0; i < TB_JAN / TB_PAS; i++) {
++            tb.r[i] = tb_mono(tb.ref - (uint32_t)tb.alvo + (uint32_t)(i * TB_PAS), cap);
++            tb.e += tb.r[i] * tb.r[i];
++        }
++        tb.v = -2.0f;
++        tb.melhor = tb.base;
++        tb.est = 1;
++        return;
++    }
++    if (tb.est <= TB_N)
++        a = (tb.est - 1) * TB_POR * 4, b = a + TB_POR * 4, p = 4;
++    else
++        a = tb.melhor - tb.base - 3, b = a + 7, p = 1;   /* por fim, de um em um em volta do escolhido */
++    for (i = a; i < b; i += p) {
++        int32_t c = tb.base + i;
++        float s;
++        if (c < 4 || c > TB_MAX || (uint32_t)c > h)
++            continue;
++        s = tb_igual(tb.ref - (uint32_t)c, cap);
++        if (s > tb.v)
++            tb.v = s, tb.melhor = c;
++    }
++    if (++tb.est > TB_N + 1) {               /* pronto: a emenda. As ondas parecidas se somam; as diferentes precisam de um empurrao */
++        float ro = tb.v > 0.0f ? fm_sqrtf(tb.v) : 0.0f;
++        tb.est = 0;
++        tb.d2 = tb.d;
++        tb.d = tb.d + ((tb.melhor - tb.alvo) << 16);
++        if (tb.d < 4 << 16) tb.d = 4 << 16;
++        tb.xf = TB_XF;
++        tb.k = fm_sqrtf(2.0f / (1.0f + ro)) - 1.0f;
++    }
++}
++/* o som no atraso d (Q16) atras do quadro hm do anel, entre quatro quadros (curva de Hermite) */
++static inline void tb_le(int32_t d, int32_t hm, int32_t cap, float *l, float *r)
++{
++    const int16_t *a = (const int16_t *)pen_anel, *p[4];
++    int32_t i = hm - (d >> 16) - 2, k, c = pen.can;
++    float f = 1.0f - (float)(d & 0xFFFF) * (1.0f / 65536.0f), x[2];
++    if (i < 0) i += cap;
++    for (k = 0; k < 4; k++) {
++        p[k] = a + i * c;
++        if (++i >= cap) i = 0;
++    }
++    for (k = 0; k < c; k++) {
++        float y0 = p[0][k], y1 = p[1][k], y2 = p[2][k], y3 = p[3][k], c1 = 0.5f * (y2 - y0), c3 = 1.5f * (y1 - y2) + 0.5f * (y3 - y0);
++        x[k] = ((c3 * f + (y0 - y1 + c1 - c3)) * f + c1) * f + y1;
++    }
++    *l = x[0], *r = x[c - 1];
++}
++/* audio (app_render): soma a musica em l e r, n amostras */
++static void pen_mistura(float *l, float *r, uint32_t n)
++{
++    const uint32_t c = pen.can, cap = PEN_ANEL / (c * 2u ? c * 2u : 4u), w = pa_w;
++    uint32_t i, h = pa_r;
++    int32_t hm;
++    float alvo = pen.parar || pen.pausa ? 0.0f : (float)pen.vol * pen.vol * (1.0f / (10000.0f * 32768.0f));
++    if (!pen.toca || pen.parou)
++        return;
++    if (pen.g < 1e-7f && (pen.parar || pen.pausa)) {
++        if (pen.parar) pen.parou = 1;
++        return;
++    }
++    if (tb.tom != pe.tom)
++        tb.est = 0, tom_passo(pe.tom);
++    if (!tb.xf && tb.passo) {                /* na hora de procurar a emenda? (o que falta ate ela acabar tem de caber) */
++        const int32_t anda = ((tb.passo < 0 ? -tb.passo : tb.passo) * (TB_ESP + TB_XF + 64)) >> 16;
++        if (tb.est || (tb.passo > 0 ? (tb.d >> 16) < anda + 8 : (tb.d >> 16) > TB_MAX - anda))
++            tb_procura(h, w, cap);
++    }
++    hm = (int32_t)(h % cap);
++    for (i = 0; i < n; i++) {
++        float a, b;
++        pen.g += (alvo - pen.g) * 0.003f;
++        if (w - h < 4u) {                    /* (os tres ultimos quadros: a curva olha para a frente) */
++            pe.faltou++;
++            if (pen.parar) pen.g = 0.0f;
++            break;
++        }
++        if (!tb.passo && !tb.xf && !(tb.d & 0xFFFF)) {
++            const int32_t k = hm - (tb.d >> 16);
++            const int16_t *s = (const int16_t *)pen_anel + (uint32_t)(k < 0 ? k + (int32_t)cap : k) * c;
++            a = s[0], b = s[c - 1u];
++        } else {
++            tb_le(tb.d, hm, (int32_t)cap, &a, &b);
++            if (tb.xf) {
++                float a2, b2, x = (float)tb.xf * (1.0f / TB_XF), k;
++                tb_le(tb.d2, hm, (int32_t)cap, &a2, &b2);
++                k = 1.0f + tb.k * 4.0f * x * (1.0f - x);
++                a = (a + (a2 - a) * x) * k, b = (b + (b2 - b) * x) * k;
++                tb.d2 -= tb.passo;
++                if (tb.d2 < 0) tb.d2 = 0;
++                tb.xf--;
++            }
++            if (tb.passo)
++                tb.d = tb.d > tb.passo ? tb.d - tb.passo : 0;
++            else if (tb.d & 0xFFFF)          /* de volta ao tom original: escorrega ate um quadro inteiro */
++                tb.d -= (tb.d & 0xFFFF) < 128 ? tb.d & 0xFFFF : 128;
++        }
++        l[i] += a * pen.g;
++        r[i] += b * pen.g;
++        h++;
++        if (++hm >= (int32_t)cap) hm = 0;
++    }
++    pa_r = h;
++}
