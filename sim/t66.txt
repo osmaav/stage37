@@ -1,0 +1,80 @@
+# orgao, a mesma tecla em duas oitavas: com o pedal, e nos dois teclados juntos; soltar cala as duas (PALCO_BANCO=banco_rhodes.plb, PALCO_TECLADO=0-60000)
+wait 300
+tap SEQ
+wait 1200
+expect tecl_usb 1
+tap RIGHT
+wait 100
+expect junto 1
+expect dois 0
+tap SEQ
+wait 200
+tappad 5
+wait 300
+expect main 5
+echo A: uma tecla, sem mexer na oitava
+pedal 0
+wait 100
+keybed 5 down 100
+wait 200
+keybed 5 up
+wait 200
+expect notas0 1
+pedal 1000
+wait 300
+expect notas0 0
+echo B: pedal pisado, oitava acima, a mesma tecla
+pedal 0
+wait 100
+keybed 5 down 100
+wait 200
+keybed 5 up
+wait 100
+tap OCT+
+wait 200
+expect moct 1
+keybed 5 down 100
+wait 200
+keybed 5 up
+wait 100
+expect notas0 2
+pedal 1000
+wait 1000
+expect notas0 0
+echo C: pedal pisado com uma tecla segura: soltar o pedal so deixa a segura
+pedal 0
+wait 100
+keybed 5 down 100
+wait 100
+keybed 5 up
+wait 50
+tap OCT-
+wait 100
+expect moct 0
+keybed 5 down 100
+keybed 9 down 100
+wait 100
+expect notas0 3
+pedal 1000
+wait 300
+expect notas0 2
+keybed 5 up
+wait 200
+expect notas0 1
+keybed 9 up
+wait 200
+expect notas0 0
+echo D: a mesma tecla segura aqui e, uma oitava acima, no outro teclado
+keybed 5 down 100
+wait 100
+expect notas0 1
+tap OCT+
+wait 100
+midi USB 90 35 64
+wait 100
+expect notas0 2
+keybed 5 up
+wait 100
+midi USB 80 35 00
+wait 300
+expect notas0 0

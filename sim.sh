@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 [ -z "$STAGE37_SITE" ] && [ -f local.env ] && . ./local.env   # opcional: STAGE37_SITE=pasta do site (padrao: docs)
-S="${STAGE37_SITE:-docs}"
+S="${STAGE37_SITE:-$PWD/docs}"
 export PATH="$PWD/venv/Scripts:$PATH" PYTHONUTF8=1 X0X_FONTSET=terminus
 mkdir -p app/build/gen sim
 python base/tools/gen_font.py app/build/gen/felucca_font.h >/dev/null

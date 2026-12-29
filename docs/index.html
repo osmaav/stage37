@@ -618,7 +618,7 @@
     </div>
     <div>
       <b>SoundFont (.sf2)</b>
-      <p class="sub">O site encolhe o timbre para caber no teclado. Órgãos, pads, cordas e sintetizadores ficam bons.</p>
+      <p class="sub">O site encolhe o timbre para caber no teclado. Órgãos, pads, cordas e sintetizadores ficam bons. Ele também tira o silêncio do começo das notas e acerta o volume das gravações em estéreo.</p>
       <input type="file" id="f_sf2" accept=".sf2,.SF2">
       <p class="sub"><a href="https://drive.google.com/drive/folders/1o4dq_DZgNuYoHNfDuKe5i7Mj4dvpbhy2" target="_blank" rel="noopener">Baixar SF2 gratuitos</a></p>
       <div id="sf2box">
@@ -804,7 +804,7 @@
         <p class="sub">No M-Flasher, use <b>RESTORE FULL FLASH</b> com o backup que você fez, ou grave em FLASH FIRMWARE o arquivo oficial da M-VAVE para o <span class="nm">SMK-37 Pro</span>.</p>
       </div>
     </details>
-    <p class="sub" style="margin-top:30px">O Stage 37 é um firmware não oficial, sem ligação com a M-VAVE, e você instala por sua conta. Pelo navegador não há backup do firmware que está no teclado; quem quer backup usa o M-Flasher. Testado em aparelho de verdade no SMK-37 Pro. As versões do SMK-37 Elite, do MKE-P37 e do FM-1 são novas e ainda estão em teste.</p>
+    <p class="sub" style="margin-top:30px">O Stage 37 é um firmware não oficial, sem ligação com a M-VAVE, e você instala por sua conta. Pelo navegador não há backup do firmware que está no teclado; quem quer backup usa o M-Flasher. A beta 10 já rodou num SMK-37 Elite, menos a vinheta no pad. No SMK-37 Pro, no MKE-P37 e no FM-1 ela ainda não foi testada em aparelho.</p>
   </section>
 
   <section data-aba="midisuite" class="coluna">
@@ -913,7 +913,7 @@
       <p class="sub">Vinheta, abertura ou fundo de oração podem ficar no pendrive e tocar por um pad de sample. Não ocupam a memória do teclado, então podem ter a duração que você quiser.</p>
       <h4>Guardar no pad</h4>
       <table class="tab" id="penvintab">
-        <tr><td>1. Prepare o áudio</td><td>Ele precisa ser WAV. <a href="#pendrive" data-abre="dmus">Converta aqui</a> e copie para o pendrive.</td></tr>
+        <tr><td>1. Prepare o áudio</td><td>Ele precisa ser WAV. <a href="#pendrive" data-abre="dmus">Converta aqui</a> e copie para o pendrive, com um nome curto.</td></tr>
         <tr><td>2. Abra a lista</td><td>Aperte SEQ e escolha o áudio com as setas. Não precisa tocar.</td></tr>
         <tr><td>3. Vá para o banco 2</td><td>Aperte KNOB BANK e FADER BANK juntos.</td></tr>
         <tr><td>4. Segure o pad</td><td>Segure por 1 segundo um pad de 13 a 16, de cima ou de baixo. A tela mostra VINHETA GUARDADA.</td></tr>
@@ -935,7 +935,7 @@
       <p class="sosmk sub">Um timbre grande, com gravações longas e mais de uma força de toque, fica no pendrive em vez de ocupar a memória do teclado. Ele toca no lugar do timbre do pad que estiver escolhido, com os mesmos knobs, efeitos e layer.</p>
       <p class="sofm1 sub">Um timbre grande, com gravações longas e mais de uma força de toque, fica no pendrive em vez de ocupar a memória do FM-1. Ele toca no lugar do timbre da tecla que estiver escolhida, com os mesmos knobs, efeitos e layer.</p>
       <h4>Converter um SoundFont (.sf2)</h4>
-      <p class="sub">Escolha o arquivo, depois o timbre da lista. O site converte no seu aparelho, sem enviar nada para a internet, e baixa um arquivo .s37.</p>
+      <p class="sub">Escolha o arquivo, depois o timbre da lista. O site converte no seu aparelho, sem enviar nada para a internet, e baixa um arquivo .s37. Ele também tira o silêncio do começo das notas e acerta o volume das gravações em estéreo.</p>
       <button type="button" class="escolhe forte" id="l_pensf2" data-arq="f_pensf2">Escolher o arquivo .sf2</button>
       <input type="file" id="f_pensf2" hidden>
       <div class="sub recado" id="pensftxt" role="status"></div>
@@ -988,6 +988,7 @@
       <div id="pen2">
       <h4>Copie para o pendrive</h4>
       <p class="sub">Use um pendrive formatado em FAT32 e copie os arquivos soltos, fora de pastas. O teclado mostra até 64, na ordem em que foram copiados: copie na ordem em que quer ver.</p>
+      <p class="sub">Use nomes curtos, de até 30 letras. Do nome, o teclado só guarda o começo: dois arquivos compridos que começam igual se confundem, e o pad pode tocar o errado.</p>
       </div>
       <div id="pen3">
       <h4>Ligue no teclado</h4>
@@ -1338,6 +1339,8 @@
       <tr><td>Pausa na música do pendrive</td><td>SEQ PLAY pausa e continua do mesmo ponto. Para parar de vez, segure 1 segundo. O knob 2 avança e volta 5 segundos.</td></tr>
       <tr><td>Partes da música</td><td>Marque estrofe, refrão e ponte no site, na aba Pendrive. No teclado, as setas escolhem a próxima parte, e a troca acontece quando a de agora acabar.</td></tr>
       <tr><td>Mudar o tom da música</td><td>O knob 3 sobe ou desce até 6 meios tons, sem mudar o andamento. Subindo mais de 3, a música pode dar uma engasgada.</td></tr>
+      <tr><td>Nota de órgão que ficava presa</td><td>Acontecia ao tocar a mesma tecla em duas oitavas com o pedal pisado. Corrigido em 29/12. Quem já tinha a beta 10 precisa instalar de novo.</td></tr>
+      <tr><td>Conversor de SF2 mais cuidadoso</td><td>Tira o silêncio do começo das notas e acerta o volume das gravações em estéreo. Quem já converteu um timbre precisa converter de novo.</td></tr>
       <tr><td>Pad contínuo</td><td>No site, marque "Repetir sem parar" e o arquivo toca até você parar. Com um só, você muda o tom no teclado.</td></tr>
       <tr><td>Vinheta do pendrive num pad</td><td>Segure um pad de 13 a 16 com o áudio escolhido na lista do pendrive. Depois é só bater no pad para tocar, e bater de novo para parar.</td></tr>
       <tr><td>FLAUTA no banco de fábrica</td><td>Ela volta no lugar da STRINGS SLOW, que continua na biblioteca do site.</td></tr>
@@ -1504,21 +1507,21 @@
 <script src="novos.js?v=c4a88b"></script>
 <script src="fmini.js?v=1322"></script>
 <script src="fm_fabrica.js?v=1"></script>
-<script src="banco.js?v=767ea9"></script>
+<script src="banco.js?v=e92303"></script>
 <script src="fwpkg.js?v=670ff3"></script>
 <script src="oficial.js?v=1322"></script>
 <script src="motor.js?v=1510"></script>
 <script src="painel_fm1.js?v=4e2712"></script>
 <script src="samples_padrao.js?v=2"></script>
-<script src="app.js?v=3305dc"></script>
+<script src="app.js?v=d44dd5"></script>
 <script src="editor.js?v=1"></script>
 <script src="samples.js?v=b787b5"></script>
 <script src="busca.js?v=41a1ea"></script>
 <script src="guia.js?v=5870ff"></script>
 <script src="midisuite.js?v=3"></script>
-<script src="pendrive_som.js?v=2"></script>
-<script src="pendrive.js?v=48bd4b"></script>
+<script src="pendrive_som.js?v=3"></script>
+<script src="pendrive.js?v=3ba363"></script>
 <script src="video.js?v=1"></script>
-<script src="idioma.js?v=61c869"></script>
+<script src="idioma.js?v=921101"></script>
 </body>
 </html>

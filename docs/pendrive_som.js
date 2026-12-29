@@ -284,21 +284,22 @@
 
   async function sf2(sf, pi, o, anda) {
     o = o || {};
-    let zs = B.sf2Zones(sf, pi).filter((z) => z.key[0] <= z.key[1] && z.vel[0] <= z.vel[1] && !z.fixed);
+    const todas = B.sf2Zones(sf, pi).filter((z) => z.key[0] <= z.key[1] && z.vel[0] <= z.vel[1] && !z.fixed);
+    let zs = todas;
     if (!zs.length) throw new Error('este timbre do SF2 não tem amostras que eu consiga usar');
-    /* estereo: fica o canal esquerdo (o som sai igual dos dois lados) */
+    /* estereo: fica um lado so (o som sai igual dos dois), com o volume dos dois: sf2Cuida */
     zs = zs.filter((z) => z.sh.type !== 2 || !zs.some((y) => y !== z && y.sh.type === 4 && y.key.join() === z.key.join() && y.vel.join() === z.vel.join()));
     const e = escolhe(zs, o.zmax || ZMAX, 2), feitas = new Map(), zonas = [], u8 = (v, a, b) => Math.max(a, Math.min(b, Math.round(v)));
     let piso = 0;
     for (let i = 0; i < e.zonas.length; i++) {
-      const { z, lo, hi, vlo, vhi } = e.zonas[i], lp = (z.mode & 1) && z.le > z.ls + 4, vivo = z.fenv !== 0 && z.fc < 13400, toca = Math.max(0, Math.floor((lo - z.root) / 12)) * 12, ch = [z.start, z.end, z.root, z.cents, z.fc, z.att, toca].join();
+      const { z: crua, lo, hi, vlo, vhi } = e.zonas[i], z = B.sf2Cuida(sf, crua, todas), lp = (z.mode & 1) && z.le > z.ls + 4, vivo = z.fenv !== 0 && z.fc < 13400, toca = Math.max(0, Math.floor((lo - z.root) / 12)) * 12, ch = [z.start, z.end, z.root, z.cents, z.fc, z.att, toca].join();
       let g = feitas.get(ch);
       if (!g) {
         const n = z.end - z.start, sr = z.sh.sr || 44100, antes = lp && z.ls < 0 && z.start + z.ls >= 0;   /* antes: o loop comeca antes da gravacao: toca ate o fim dele e so entao entra nele */
         const L = z.le - z.ls, pcm = new Float32Array(antes ? z.le + L : n), ls = antes ? z.le : z.ls, le = antes ? z.le + L : z.le;
         for (let k = 0; k < pcm.length; k++) pcm[k] = sf.smpl[z.start + (antes && k >= z.le ? k - L : k)] / 32768;
         if (!vivo && z.fc < 13000) B.passaBaixa(pcm, sr, 8.176 * Math.pow(2, z.fc / 1200));
-        g = gravacao({ pcm, sr, root: Math.max(0, Math.min(127, z.root)), cents: z.cents, ls: lp ? ls : 0, le: lp ? le : 0, seg: o.seg, toca, duas: e.camadas > 1, gain: Math.pow(10, -Math.min(z.att, 600) * 0.4 / 200) });
+        g = gravacao({ pcm, sr, root: Math.max(0, Math.min(127, z.root)), cents: z.cents, ls: lp ? ls : 0, le: lp ? le : 0, seg: o.seg, toca, duas: e.camadas > 1, gain: Math.pow(10, -Math.min(z.att, 600) * 0.4 / 200) * (z.g || 1) });
         feitas.set(ch, g);
       }
       const r = { g, lo, hi, vlo, vhi, x: { vib: z.vib ? [u8(Math.abs(z.vib[0]), 0, 100), u8(8.176 * Math.pow(2, z.vib[1] / 1200) * 10, 5, 255), u8(Math.pow(2, z.vib[2] / 1200) / 0.02, 0, 255)] : [0, 0, 0],

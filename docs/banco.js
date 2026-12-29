@@ -8,9 +8,9 @@
   const TIPO = ['Piano calculado', 'FM (DX7)', 'Piano elétrico', 'Cordas', 'Órgão', 'Amostra', 'Sintetizador'];
   /* medido na compilacao de 17/12 (sim/compila.py --medir): o firmware tem 605 KB; o motor basico ocupa 182 KB.
    * O Rhodes e o orgao com Leslie sao pecas opcionais do firmware: so entram (e so gastam) se algum pad usar. */
-  const BANK_MAX = 291800;                     /* o que sobra para os timbres no firmware mais enxuto (fw/elite/basico.bin da v159, com Bluetooth, pendrive, segundo teclado, timbres e vinhetas do pendrive: 291.888 B) */
+  const BANK_MAX = 291700;                     /* o que sobra para os timbres no firmware mais enxuto (fw/elite/basico.bin da v160, com Bluetooth, pendrive, segundo teclado, timbres e vinhetas do pendrive: 291.712 B) */
   const BANK_MAX_MKE = 378 * 1024;             /* o mesmo no MKE-P37, que nao tem Bluetooth nem pendrive (fw/mke/basico.bin: 387.200 B) */
-  const BANK_MAX_FM1 = 297900;             /* o mesmo no FM-1, com Bluetooth, pendrive e timbres do pendrive (fw/fm1/basico.bin da v157: 297.952 B) */
+  const BANK_MAX_FM1 = 297740;             /* o mesmo no FM-1, com Bluetooth, pendrive e timbres do pendrive (fw/fm1/basico.bin da v160: 297.760 B) */
   const MOTOR = { 2: 150 * 1024, 4: 65 * 1024 };
 
   const f32 = (...a) => new Uint8Array(new Float32Array(a).buffer);
@@ -388,7 +388,7 @@
       const ja = onde.get(z.data);
       if (ja === undefined) onde.set(z.data, off);
       v.setUint32(o + 4, ja === undefined ? off : ja, true); v.setUint32(o + 8, z.len, true); v.setUint32(o + 12, z.loop < 0 ? 0xFFFFFFFF : z.loop, true);
-      v.setFloat32(o + 16, z.rate, true); v.setFloat32(o + 20, z.gain / gmax, true); v.setFloat32(o + 24, z.decay, true); v.setFloat32(o + 28, z.hold, true);
+      v.setFloat32(o + 16, z.rate, true); v.setFloat32(o + 20, z.gain / gmax * (env.ganho || 1), true); v.setFloat32(o + 24, z.decay, true); v.setFloat32(o + 28, z.hold, true);
       if (ja === undefined) { b.set(z.data, off); off += (z.data.length + 3) & ~3; }
     });
     return b;
@@ -446,9 +446,10 @@
       inst: rec(ch.inst, 22, (o) => ({ name: str(o, 20), bag: d.getUint16(o + 20, true) })),
       ibag: bags(ch.ibag), igen: gens(ch.igen),
       shdr: rec(ch.shdr, 46, (o) => ({ name: str(o, 20), start: d.getUint32(o + 20, true), end: d.getUint32(o + 24, true), ls: d.getUint32(o + 28, true),
-        le: d.getUint32(o + 32, true), sr: d.getUint32(o + 36, true), pitch: u8[o + 40], corr: d.getInt8(o + 41), type: d.getUint16(o + 44, true) })),
+        le: d.getUint32(o + 32, true), sr: d.getUint32(o + 36, true), pitch: u8[o + 40], corr: d.getInt8(o + 41), link: d.getUint16(o + 42, true), type: d.getUint16(o + 44, true) })),
       smpl: new Int16Array(buf.slice(ch.smpl.o, ch.smpl.o + (ch.smpl.n & ~1))),
     };
+    if (sf.shdr.some((h) => h.type & 16)) throw new Error('este arquivo é um SF3, que vem comprimido. Abra no programa Polyphone e salve como .sf2');
     sf.presets = sf.phdr.slice(0, -1).map((p, i) => ({ i, name: p.name, bank: p.bank, preset: p.preset }))
       .sort((a, b) => a.bank - b.bank || a.preset - b.preset);
     return sf;
@@ -481,6 +482,44 @@
       }
     }
     return zs;
+  }
+  /* arruma a gravacao de uma zona antes de converter -> uma copia da zona, com g (ganho). Os dois cuidados sao os que o editor
+   * Polyphone (Davy Triponney, GPL-3.0; Trim e Balance adjustment) oferece a mao:
+   * - tira o silencio e o ruido do comeco, que virariam atraso na tecla: ate 50 dB abaixo do pico, ou 13 dB acima do ruido;
+   * - no estereo so um lado e usado: ele vai com o volume dos dois juntos. Um lado quase mudo da lugar ao outro.
+   * todas: as zonas do timbre, onde esta o outro lado. sf.semCuidado: converte como esta no arquivo */
+  function sf2Cuida(sf, z, todas) {
+    if (sf.semCuidado) return z;
+    const forca = (y) => {                   /* a energia dos primeiros 1,5 s, com o volume da zona */
+      const b = Math.min(y.end, sf.smpl.length, y.start + Math.round((y.sh.sr || 44100) * 1.5));
+      let s = 0;
+      for (let i = y.start; i < b; i++) s += sf.smpl[i] * sf.smpl[i];
+      return s / Math.max(1, b - y.start) * Math.pow(10, -Math.min(y.att, 600) * 0.4 / 100);
+    };
+    /* o outro lado: o que o arquivo liga a este; sem a ligacao, so se nao houver duvida (duas camadas estereo podem estar na mesma tecla) */
+    const lado = z.sh.type === 4 || z.sh.type === 2 ? todas.filter((y) => y !== z && y.sh.type === 6 - z.sh.type && y.key.join() === z.key.join() && y.vel.join() === z.vel.join()) : [];
+    const outro = lado.find((y) => y.sh === sf.shdr[z.sh.link]) || (lado.length === 1 && lado[0].root === z.root ? lado[0] : null);
+    let g = 1;
+    if (outro) {
+      const a = forca(z), b = forca(outro);
+      if (b > a * 16) { z = outro; g = Math.sqrt((a + b) / 2 / b); } else if (a > 0) g = Math.sqrt((a + b) / 2 / a);
+    }
+    const x = sf.smpl, sr = z.sh.sr || 44100, fim = Math.min(z.end, x.length), lp = (z.mode & 1) && z.le > z.ls + 4, max = Math.min(fim, z.start + Math.round(sr * 0.5));
+    let pk = 0, i = z.start;
+    for (let k = z.start; k < fim; k++) { const v = Math.abs(x[k]); if (v > pk) pk = v; }
+    while (i < max && Math.abs(x[i]) < pk * 0.01) i++;
+    if (i - z.start > sr * 0.05) {           /* o ruido de antes da nota: a mediana de trechos de 10 ms */
+      const e = [], w = Math.round(sr * 0.01);
+      for (let k = z.start; k + w <= i - 2 * w; k += w) { let s = 0; for (let j = k; j < k + w; j++) s += x[j] * x[j]; e.push(Math.sqrt(s / w)); }
+      e.sort((a, b) => a - b);
+      pk = Math.max(pk, (e[e.length >> 1] || 0) * 4.46 / 0.00316);
+    }
+    for (i = z.start; i < max && Math.abs(x[i]) < pk * 0.00316;) i++;
+    if (i >= max) i = z.start;               /* mais de meio segundo: deve ser de proposito */
+    for (let k = i; k > z.start && k > i - sr * 0.01; k--) if (!x[k] || (x[k] < 0) !== (x[k - 1] < 0)) { i = k; break; }
+    let c = i - z.start;
+    if (c < sr * 0.001 || (lp && c > z.ls)) c = 0;
+    return Object.assign({}, z, { start: z.start + c, ls: z.ls - c, le: z.le - c, g });
   }
   function sf2Convert(sf, pi, kb, fmt = 0) {
     let zs = sf2Zones(sf, pi).filter((z) => z.key[0] <= z.key[1] && z.vel[0] <= z.vel[1] && !z.fixed);
@@ -525,8 +564,10 @@
     const quer = lista.map(({ z, dup }) => dup >= 0 ? 0 : ((z.mode & 1) && z.le > z.ls + 4 ? z.le : z.end - z.start) / (z.sh.sr || 44100) * (fmt === 1 ? 64000 : fmt === 2 ? 33000 : 11025) + 200);
     let teto = 0, resto = budget - 84 * lista.length;
     for (const q of quer.filter((q) => q > 0).sort((a, b) => a - b).map((q, i, l) => [q, l.length - i])) { teto = resto / q[1]; if (q[0] < teto) resto -= q[0]; else break; }
-    const feitas = [];
-    zones = lista.map(({ z, lo: zlo, hi: zhi, dup }) => {
+    const feitas = [], cuidou = [];
+    zones = lista.map(({ z: crua, lo: zlo, hi: zhi, dup }) => {
+      const z = dup >= 0 ? crua : sf2Cuida(sf, crua, todas);
+      cuidou.push(z.g || 1);
       if (dup >= 0) {
         const base = feitas[dup], zb = lista[dup].z, o = Object.assign({}, base, { rate: base.rate * Math.pow(2, (z.cents - zb.cents) / 1200),
           gain: base.gain * Math.pow(10, -(Math.min(z.att, 600) - Math.min(zb.att, 600)) * 0.4 / 200), dup: true });
@@ -539,7 +580,7 @@
       const vivo = fmt && z.fenv !== 0 && z.fc < 13400;      /* filtro com envelope: quem faz e o teclado, nota a nota */
       if (fmt && !vivo && z.fc < 13000) passaBaixa(pcm, z.sh.sr || 44100, 8.176 * Math.pow(2, z.fc / 1200));
       const o = makeZone({ pcm, sr: z.sh.sr || 44100, root: Math.max(0, Math.min(127, z.root)), cents: z.cents, loopStart: lp ? z.ls : 0, loopEnd: lp ? z.le : -1,
-        gain: Math.pow(10, -Math.min(z.att, 600) * 0.4 / 200) }, Math.floor(Math.min(quer[feitas.length], teto)), fmt);
+        gain: Math.pow(10, -Math.min(z.att, 600) * 0.4 / 200) * (z.g || 1) }, Math.floor(Math.min(quer[feitas.length], teto)), fmt);
       o.hi = zhi;
       if (fmt) {
         const u8 = (v, a, b) => Math.max(a, Math.min(b, Math.round(v)));
@@ -558,14 +599,18 @@
       feitas.push(o);
       return o;
     });
+    zones.forEach((o, i) => { o.g = cuidou[lista[i].dup >= 0 ? lista[i].dup : i]; });
     const igual = budget / zones.filter((z) => !z.dup).length, usado = zones.reduce((s, z) => s + (z.dup ? 0 : Math.min(igual, z.data.length)), 0);
     if (usado > budget * 0.6 || K >= Math.min(zs.length, 12)) break;
     K = Math.min(zs.length, 12, K * 2);
     }
     const tc = (v, a, b) => Math.max(a, Math.min(b, Math.pow(2, v / 1200))), cai = zones.filter((z) => z.kind === 'decai').length * 2 > zones.length;
+    /* o volume vai pela regiao mais forte: se o cuidado com o estereo levantou uma so, o timbre todo ficaria mais baixo do que era */
+    const media = zones.reduce((s, z) => s + Math.log(z.g), 0) / zones.length;
+    const ganho = Math.max(1, Math.min(2, Math.max(...zones.map((z) => z.gain)) / Math.max(...zones.map((z) => z.gain / z.g)) * Math.exp(-media)));
     const p = sf.phdr[pi];
     return { name: limpa(p.name), sub: ('SF2: ' + p.name).slice(0, 23), type: T.SAMPLE, icon: 5, fx: FX.NONE, cat: 'Seus timbres', info: zones,
-      data: sampleBlob(zones, { attack: tc(pick[0].attack, 0.001, 2), release: cai ? tc(pick[0].release, 0.3, 4) / 9 : tc(pick[0].release, 0.3, 20) / 9, velsens: 0.7, damp: cai ? 0.6 : 0,
+      data: sampleBlob(zones, { ganho, attack: tc(pick[0].attack, 0.001, 2), release: cai ? tc(pick[0].release, 0.3, 4) / 9 : tc(pick[0].release, 0.3, 20) / 9, velsens: 0.7, damp: cai ? 0.6 : 0,
         floor: cai ? Math.max(0, ...zones.map((z) => z.floor || 0)) : 0 }) };
   }
 
@@ -863,7 +908,7 @@
   const PADRAO_SMK = ['PNO COMPACT', 'DX PIANO', 'PAD LOW', 'CRISTAL', 'GOSPEL', 'FULL ORGAN', 'MINI BASS', 'MINI LEAD', 'DX FULLTINES', 'PULSAR', 'BRASS SWELL', 'FLAUTA'];
   const PADRAO = PADRAO_SMK;   /* no MKE-P37 tambem */
 
-  const api = { MAX_CTL, T_SPAD, SPAD0, NSPAD, NSAMP, padFw, padJunta, SPAD, padSample, padAjusta, padLe, padPcm, padOk, T, FX, TIPO, fmFabrica, BANK_MAX, BANK_MAX_MKE, BANK_MAX_FM1, fmVoice, syxParse, limpa, adpcm, pcm16, bloco8, makeZone, sampleBlob, audioToTimbre, comRelease, resample, passaBaixa, sf2Parse, sf2Zones, sf2Convert, buildBank, sizeOf, MOTOR, motorOf, ctlPadrao, CORES, hexBytes,
+  const api = { MAX_CTL, T_SPAD, SPAD0, NSPAD, NSAMP, padFw, padJunta, SPAD, padSample, padAjusta, padLe, padPcm, padOk, T, FX, TIPO, fmFabrica, BANK_MAX, BANK_MAX_MKE, BANK_MAX_FM1, fmVoice, syxParse, limpa, adpcm, pcm16, bloco8, makeZone, sampleBlob, audioToTimbre, comRelease, resample, passaBaixa, sf2Parse, sf2Zones, sf2Cuida, sf2Convert, buildBank, sizeOf, MOTOR, motorOf, ctlPadrao, CORES, hexBytes,
     library, PADRAO, PADRAO_SMK, organ, f32 };
   root.Banco = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -84,15 +84,35 @@
   }
   const converte = async (f) => wav(await decodifica(f));
 
-  function nomeWav(nome) {                             /* "Minha música.mp3" -> "Minha música.wav" */
-    return nome.replace(/\.[^.]+$/, '') + '.wav';
+  /* o nome do arquivo no pendrive, com ate 30 letras: o teclado guarda so as 33 primeiras, e dois nomes compridos com o mesmo
+   * comeco seriam o mesmo para ele. Fica o comeco e o fim, que e onde costuma estar a diferenca. feitos: os nomes ja usados */
+  function nomeCurto(nome, ext, feitos) {
+    const M = 30, L = (s) => [...s].length;
+    let s = nome.normalize('NFC').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (L(s) > M) {
+      const p = s.split(' ');
+      let a = '', b = '';
+      while (p.length && L(a) + L(p[0]) + 1 <= 18) a = (a + ' ' + p.shift()).trim();
+      while (p.length && L(a) + L(b) + L(p[p.length - 1]) + 2 <= M) b = (p.pop() + ' ' + b).trim();
+      const solta = /^(\S{1,2}|que|das|dos|com|por|the|and|for)$/i;                  /* "de", "do", "-" soltos na emenda */
+      { const x = a.split(' '), y = b.split(' '); while (x.length > 1 && solta.test(x[x.length - 1])) x.pop(); while (y.length > 1 && solta.test(y[0]) && !/\d/.test(y[0])) y.shift(); a = x.join(' '); b = y.join(' '); }
+      if (!a || !b) { const c = [...s]; a = a || c.slice(0, 16).join(''); b = c.slice(-(M - 1 - L(a))).join('').trim(); }
+      s = (a + ' ' + b).replace(/^[\s_.-]+|[\s_.-]+$/g, '');
+    }
+    s = s || 'audio';
+    for (let k = 2, c = s; feitos && feitos.has(s.toLowerCase()); k++) s = [...c].slice(0, M - 1 - String(k).length).join('').trim() + ' ' + k;
+    if (feitos) feitos.add(s.toLowerCase());
+    return s + ext;
   }
+  function nomeWav(nome, feitos) { return nomeCurto(nome.replace(/\.[^.]+$/, ''), '.wav', feitos); }   /* "Minha música.mp3" -> "Minha música.wav" */
+  const encurtou = (antes, depois) => antes.replace(/\.[^.]+$/, '').trim() !== depois.replace(/\.[^.]+$/, '');
 
   async function escolheu(e) {
     const fs = [...e.target.files];
     const txt = $('pentxt'), lista = $('penlista');
     lista.innerHTML = '';
-    let ok = 0;
+    const feitos = new Set();
+    let ok = 0, curtos = 0;
     for (let i = 0; i < fs.length; i++) {
       const f = fs[i];
       txt.textContent = T(`Convertendo ${i + 1} de ${fs.length}: ${f.name}…`, `Converting ${i + 1} of ${fs.length}: ${f.name}…`);
@@ -100,7 +120,8 @@
         const b = await converte(f);
         const a = document.createElement('a');
         a.href = URL.createObjectURL(b);
-        a.download = nomeWav(f.name);
+        a.download = nomeWav(f.name, feitos);
+        if (encurtou(f.name, a.download)) curtos++;
         a.textContent = '⬇ ' + a.download + ' (' + (b.size / 1048576).toFixed(1) + ' MB)';
         lista.appendChild(a);
         a.click();
@@ -114,10 +135,11 @@
         lista.appendChild(d);
       }
     }
-    txt.textContent = ok
+    txt.textContent = (ok
       ? T(`Pronto: ${ok} ${ok > 1 ? 'arquivos convertidos' : 'arquivo convertido'}. Copie para o pendrive. Se o navegador perguntar, permita baixar vários arquivos; os links ficam aqui embaixo.`,
           `Done: ${ok} ${ok > 1 ? 'files' : 'file'} converted. Copy to the flash drive. If the browser asks, allow multiple downloads; the links stay below.`)
-      : T('Nenhum arquivo convertido.', 'No file converted.');
+      : T('Nenhum arquivo convertido.', 'No file converted.'))
+      + (curtos ? T(' Os nomes compridos foram encurtados para o teclado não confundir um arquivo com outro.', ' Long names were shortened so the keyboard does not mix the files up.') : '');
     e.target.value = '';
   }
 
@@ -354,10 +376,11 @@
       $('pensfbusca').value = '';
       lista();
       $('pensf2').hidden = false;
-      diz(T(`${f.name} aberto. São ${sf.presets.length} ${sf.presets.length > 1 ? 'timbres: escolha um e toque' : 'timbre: toque'} em Fazer o arquivo.`, `${f.name} is open. ${sf.presets.length} ${sf.presets.length > 1 ? 'sounds: choose one and press' : 'sound: press'} Make the file.`));
+      diz(T(`${f.name} aberto. Tem ${sf.presets.length} ${sf.presets.length > 1 ? 'timbres: escolha um e toque' : 'timbre: toque'} em Fazer o arquivo.`, `${f.name} is open. ${sf.presets.length} ${sf.presets.length > 1 ? 'sounds: choose one and press' : 'sound: press'} Make the file.`));
       mostra($('pensftxt'));
     } catch (err) {
-      diz(T(`Não consegui ler ${f.name}: não é um SoundFont .sf2, está danificado ou é grande demais para este aparelho.`, `Couldn't read ${f.name}: it isn't an .sf2 SoundFont, it is damaged, or it is too large for this device.`));
+      if (/SF3/.test(err.message)) diz(T(`${f.name} é um SF3, que vem comprimido. Abra no programa Polyphone e salve como .sf2.`, `${f.name} is an SF3, which is compressed. Open it in the Polyphone app and save it as .sf2.`));
+      else diz(T(`Não consegui ler ${f.name}: não é um SoundFont .sf2, está danificado ou é grande demais para este aparelho.`, `Couldn't read ${f.name}: it isn't an .sf2 SoundFont, it is damaged, or it is too large for this device.`));
     }
     e.target.value = '';
   }
@@ -370,7 +393,7 @@
       const r = await window.PendriveSom.sf2(sf, +v, {}, (x) => { fez(T(`Fazendo o arquivo: ${Math.round(x * 100)}%`, `Making the file: ${Math.round(x * 100)}%`)); return new Promise((ok) => setTimeout(ok)); });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([r.dados], { type: 'application/octet-stream' }));
-      a.download = r.nome.trim() + '.s37';
+      a.download = nomeCurto(r.nome, '.s37');
       a.textContent = '⬇ ' + a.download + ' (' + (r.dados.length / 1048576).toFixed(1) + ' MB)';
       $('pensfpronto').appendChild(a);
       a.click();

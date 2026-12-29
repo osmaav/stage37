@@ -1523,6 +1523,20 @@ static void release(int p, int note)
             vrel(&v_[i]);
         }
 }
+/* o orgao guarda a nota, e nao a tecla: a mesma tecla tocada em duas oitavas (no pedal, ou nos dois teclados) deixa duas. Aqui
+ * solta as que nenhuma tecla segura mais */
+static CURTA void organ_sobra(int p)
+{
+    int n, k;
+    if (og.part != p || !og.keys)
+        return;
+    for (n = 0; n < 128; n++) {
+        for (k = 0; og.cnt[n] && k < 128 && !(segura(p, k) && k + ksem[p][k] == n); k++)
+            ;
+        if (k == 128)
+            organ_off(n);
+    }
+}
 /* solta nas partes em que ESTE teclado ligou a nota (a escolha pode ter mudado com ela segura), se o outro nao a segura */
 void pk_solta(int de, int note)
 {
@@ -1535,7 +1549,7 @@ void pk_solta(int de, int note)
         if (heldk[de][p][note >> 5] & b) {
             heldk[de][p][note >> 5] &= ~b;
             if (!sus[p] && !segura(p, note))
-                release(p, note);
+                release(p, note), organ_sobra(p);
         }
 }
 void pk_note_off(int note) { pk_solta(0, note); }
@@ -1552,6 +1566,8 @@ CURTA void pk_sustain2(int k, int on)
         for (i = 0; sus[p] && !on && i < 128; i++)
             if (!segura(p, i))
                 release(p, i);
+        if (sus[p] && !on)
+            organ_sobra(p);
         sus[p] = on;
     }
 }

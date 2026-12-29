@@ -30,6 +30,7 @@ código-fonte completo, sob a mesma licença.
 | Arquivos de partida do chip que vão dentro de cada pacote (`uboot.boot`, `cfg_tool.bin`, `eq_cfg_hw.bin`) | JieLi AC79 SDK, Copyright (c) JIELI (Zhuhai Jieli Technology Co., Ltd.) | Apache-2.0 |
 | Letras da tela | Barlow Semi Condensed (The Barlow Project Authors) e Terminus (Dimitar Toshkov Zhekov) | SIL OFL 1.1 |
 | Boneco do assistente (`docs/assistente-oi.webp`, `assistente-duvida.webp`, `assistente-festa.webp`) | Personagem com o rosto de William Teclado (@williamteclado) | Todos os direitos reservados: não faz parte da licença aberta. Quem publicar uma versão própria do site troca estas imagens |
+| Conversor de SF2 (`sf2Cuida`, em `docs/banco.js`) | A ideia de cortar o começo e equilibrar o estéreo segue as ferramentas do Polyphone, de Davy Triponney; código escrito de novo em JavaScript | GPL-3.0 |
 | Pausa e avanço na música do pendrive (beta 10) | Ideia de um usuário do Stage 37, que mandou uma primeira versão em patch. O código aqui foi escrito de novo | GPL-3.0-only |
 | O resto: motor, camadas, efeitos, telas, modo controlador, site | William Teclado (@williamteclado) | GPL-3.0-only |
 

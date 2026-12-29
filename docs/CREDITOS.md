@@ -21,6 +21,7 @@ código-fonte completo, sob a mesma licença.
 | Piano acústico (gravações) | Salamander Grand Piano, de Alexander Holm | CC BY 3.0 |
 | Pianos UPRIGHT e HONKY-TONK (gravações) | VCSL (Versilian Community Sample Library), da Versilian Studios: Upright Piano Yamaha e Grand Piano Kawai | CC0 1.0 |
 | Timbres que tocam do pendrive: `app/usbnovo/cdd.h` (cópia, leitor do som em 4 bits) e `pendrive_som.js` (o gravador, refeito em JavaScript a partir de `dd4enc.c`) | fm1-base, de Charles Vestal | MPL-2.0 |
+| Conversor de SF2 (`sf2Cuida`, em `banco.js`) | A ideia de cortar o começo e equilibrar o estéreo segue as ferramentas do Polyphone, de Davy Triponney; código escrito de novo em JavaScript | GPL-3.0 |
 | Timbre STEINWAY B, para o pendrive (gravações) | VCSL (Versilian Community Sample Library), da Versilian Studios: Grand Piano Steinway B, com o ruído de fundo reduzido | CC0 1.0 |
 | Piano GRAND (gravações, em teste) | Splendid Grand Piano, distribuído por sfzinstruments | Domínio público, segundo quem distribui |
 | Timbres gravados (`extras.js`): ENSEMBLE, STRINGS GRAV e STRINGS SLOW | Convertidos do GeneralUser GS v2.0.1, de S. Christian Collins | Licença do GeneralUser GS v2.0: uso livre, inclusive em programas, e pode ser modificado. O autor avisa que parte das amostras veio de outros bancos gratuitos e que não consegue garantir a origem de todas |
