@@ -21,6 +21,7 @@ código-fonte completo, sob a mesma licença.
 | Piano acústico (gravações) | Salamander Grand Piano, de Alexander Holm | CC BY 3.0 |
 | Pianos UPRIGHT e HONKY-TONK (gravações) | VCSL (Versilian Community Sample Library), da Versilian Studios: Upright Piano Yamaha e Grand Piano Kawai | CC0 1.0 |
 | Timbres que tocam do pendrive: `app/usbnovo/cdd.h` (cópia, leitor do som em 4 bits) e `pendrive_som.js` (o gravador, refeito em JavaScript a partir de `dd4enc.c`) | fm1-base, de Charles Vestal | MPL-2.0 |
+| Timbre STEINWAY B, para o pendrive (gravações) | VCSL (Versilian Community Sample Library), da Versilian Studios: Grand Piano Steinway B, com o ruído de fundo reduzido | CC0 1.0 |
 | Piano GRAND (gravações, em teste) | Splendid Grand Piano, distribuído por sfzinstruments | Domínio público, segundo quem distribui |
 | Timbres gravados (`extras.js`): ENSEMBLE, STRINGS GRAV e STRINGS SLOW | Convertidos do GeneralUser GS v2.0.1, de S. Christian Collins | Licença do GeneralUser GS v2.0: uso livre, inclusive em programas, e pode ser modificado. O autor avisa que parte das amostras veio de outros bancos gratuitos e que não consegue garantir a origem de todas |
 | Timbres gravados da beta 8 (`novos.js`): GLOCK GRAV, CELESTA GR, CAIXINHA GR, CORAL AAH, CORAL OOH, SANFONA, VIOLAO, HARPA GRAV, PAN FLUTE e SAX TENOR | Convertidos do MuseScore General: FluidR3, Copyright (c) 2000-02 Frank Wen; FluidR3Mono, Copyright (c) 2014-17 Michael Cowgill; adaptação, Copyright (c) 2018-19 S. Christian Collins | MIT (texto e avisos completos em `LICENSE-MuseScore-General.txt`) |
