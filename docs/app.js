@@ -1108,6 +1108,16 @@
     z.ondragover = (e) => { e.preventDefault(); z.classList.add('sobre'); };
     z.ondragleave = () => z.classList.remove('sobre');
     z.ondrop = (e) => { e.preventDefault(); z.classList.remove('sobre'); ofArquivo(e.dataTransfer.files[0], q); }; }
+  /* a volta sai do Stage 37 (ou de outro firmware da familia): o atualizador dele so aceita o carregador da M-VAVE quando o
+   * comeco da memoria do teclado e igual ao de fabrica, e quem pos o m-bootloader pelo M-Flasher tem outro comeco (ele para
+   * com -5, antes de gravar). Por isso o V016 vai com o nosso carregador, o mesmo da instalacao do Stage 37: o programa
+   * gravado e o da M-VAVE, byte a byte, e o comeco da memoria (de fabrica ou m-bootloader) fica como esta */
+  async function comNossoCarregador(k) {
+    const pkg = FwPkg.ufw(k.flash, await pega(MODELOS[k.chave].dir + 'ota.bin'), k.product), img = new Uint8Array(pkg.length - 20);
+    for (let i = 0; i < 20; i++) img.set(pkg.subarray(i * 0x30, i * 0x30 + 0x2F), i * 0x2F);
+    img.set(pkg.subarray(20 * 0x30), 20 * 0x2F);
+    return img;
+  }
   async function instalarOficial(q) {
     const volta = q === 'vo', { st, barra } = mostra(q + 'status', q + 'bar'), k = ofPkg;
     if (ocupado || !k) return;
@@ -1140,10 +1150,12 @@
       if (!ok0) { sai('Cancelado. Nada foi enviado.'); return; }
       gravando = true; avisa('gravando');
       if (s.tipo !== 'stage') await aoLado(true);
-      const step = passos(st, barra, Math.ceil(k.image.length / 512));
+      /* saindo de firmware da M-VAVE (ou no modo de atualizacao dele) o arquivo vai como veio */
+      const image = ['stage', 'outro', 'ota-nosso'].includes(s.tipo) ? await comNossoCarregador(k) : k.image;
+      const step = passos(st, barra, Math.ceil(image.length / 512));
       const ota = await up.find((id) => /^ota-/i.test(id.model));      /* parado em modo de atualizacao: o V016 termina */
       let ok = true;
-      if (ota) { ota.link.close(); ok = await up.resume(k.image, step, k.product); } else await up.install(k.image, k.product, step);
+      if (ota) { ota.link.close(); ok = await up.resume(image, step, k.product); } else await up.install(image, k.product, step);
       if (ok) { barra(100); st(volta ? 'Pronto! O teclado voltou ao firmware original V016 da M-VAVE.' : 'Pronto! O teclado está com o firmware V016 da M-VAVE. Agora é só instalar o Stage 37, logo abaixo.'); titulo('Pronto'); document.querySelectorAll('.vteclado').forEach((x) => { x.textContent = ''; }); }
       else { st('O teclado parou de responder. Ligue o cabo de novo e clique no mesmo botão outra vez.'); titulo('A instalação parou'); }
     } catch (e) {
