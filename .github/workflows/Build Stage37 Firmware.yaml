@@ -1,0 +1,94 @@
+name: Build Stage37 EN .fwsc
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  STAGE37_LANG: en
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Clean build directory
+        run: |
+          rm -rf app/build
+          rm -f sim/banco.plb
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-numpy python3-pil zip nodejs npm
+
+      - name: Prepare AC79 SDK from repo files
+        run: |
+          mkdir -p "$HOME/ac79_sdk/cpu/wl82/tools/cfg"
+          cp docs/fw/uboot.boot "$HOME/ac79_sdk/cpu/wl82/tools/"
+          cp docs/fw/cfg_tool.bin "$HOME/ac79_sdk/cpu/wl82/tools/"
+          cp docs/fw/eq_cfg_hw.bin "$HOME/ac79_sdk/cpu/wl82/tools/cfg/"
+          echo "AC79_SDK=$HOME/ac79_sdk" >> "$GITHUB_ENV"
+
+      - name: Download JieLi toolchain
+        run: |
+          sed -i 's/\r$//' base/tools/get_toolchain.sh
+          bash base/tools/get_toolchain.sh
+          
+      - name: Create toolchain symlinks
+        run: |
+          TC=$(find "$HOME/.jieli" -maxdepth 1 -name "jieli-linux-toolchains-*" -type d | head -1)
+          mkdir -p toolchain/jieli/pi32/bin
+
+          ln -sf "$TC/common/bin/clang" toolchain/jieli/pi32/bin/clang.exe
+          ln -sf "$TC/pi32v2/bin/ld" toolchain/jieli/pi32/bin/pi32v2-ld.exe
+          ln -sf "$TC/common/bin/objcopy" toolchain/jieli/pi32/bin/llvm-objcopy.exe
+          ln -sf "$TC/common/bin/objdump" toolchain/jieli/pi32/bin/llvm-objdump.exe
+
+          echo "=== Symlinks ==="
+          ls -la toolchain/jieli/pi32/bin/
+
+      - name: Generate English bank
+        run: node app/tools/gera_banco.js docs
+
+      - name: Build firmware (SMK-37 Pro, English, with bank)
+        env:
+          AC79_SDK: ${{ env.AC79_SDK }}
+        run: |
+          # Попробуем варианты от меньшего к большему
+          # Вариант 1: без органа и родеса (самый лёгкий)
+          python3 sim/compila.py --sem-orgao --sem-rhodes || \
+          # Вариант 2: только без родеса
+          python3 sim/compila.py --sem-rhodes || \
+          # Вариант 3: только без органа
+          python3 sim/compila.py --sem-orgao || \
+          # Вариант 4: полный (если вдруг поместится)
+          python3 sim/compila.py
+
+      - name: Package .fwsc
+        env:
+          AC79_SDK: ${{ env.AC79_SDK }}
+        run: |
+          python3 base/tools/fm1pkg_make.py \
+            app/build/smk37/stage37.bin \
+            docs/fw/ota.bin \
+            stage37-smk37-pro-en.fwsc \
+            --board smk37 \
+            --product "SMK-37 Pro_900"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage37-smk37-pro-en
+          path: |
+            stage37-smk37-pro-en.fwsc
+      #       app/build/smk37/stage37.bin
+      #     retention-days: 30
