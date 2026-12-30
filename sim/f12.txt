@@ -1,0 +1,33 @@
+# FM-1: os ajustes guardados (SAVE 3 s) numa tecla com timbre do pendrive ficam depois de desligar (PALCO_PEN: como o f10)
+wait 300
+key b1 down
+wait 1200
+key b1 up
+wait 400
+tap SAVE
+wait 900
+expect som_st 4
+expect som_pad 0
+tap GLO
+wait 200
+turn K3 5
+wait 200
+expect rel 35
+press SAVE
+wait 3300
+release SAVE
+wait 300
+expect has 1
+wait 4000
+reboot
+wait 500
+expect has 1
+expect rel 35
+expect som_st 0
+key b1 down
+wait 1200
+key b1 up
+wait 900
+expect som_st 4
+expect som_pad 0
+expect rel 35
