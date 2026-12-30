@@ -1,0 +1,38 @@
+echo o tom de quem esbarrou no K7 volta a zero uma vez, ao atualizar
+wait 500
+expect transp 0
+expect cur_fab 2
+expect tom_velho 1
+expect transp -1
+reboot
+wait 500
+expect transp 0
+expect cur_fab 2
+echo o K7 nao mexe no tom, nem com o FADER BANK aceso
+turn ALGO -3
+wait 300
+expect transp 0
+tap FADER_BANK
+wait 200
+turn ALGO 4
+wait 300
+expect transp 0
+shot k58.png
+echo o tom posto no GLOBE fica guardado
+tap GLO
+wait 200
+turn PRESET -3
+wait 300
+expect transp -3
+shot globe.png
+tap GLO
+wait 4500
+expect sujo 0
+reboot
+wait 500
+expect transp -3
+expect cur_fab 2
+keybed 12 down 100
+wait 200
+keybed 12 up
+wait 200

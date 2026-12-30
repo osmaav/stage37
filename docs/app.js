@@ -364,9 +364,9 @@
 
   /* ---------------------------------------------------------------- o SMK-37 desenhado */
   /* mesmos comandos do firmware (app.c): pads de cima = timbre, de baixo = camada. Knobs no banco A: cutoff, ataque, release e
-   * efeito do timbre, sala, velocity, tom, master; no banco B (KNOB BANK aceso): os quatro da camada, grave, medio, agudo, master.
+   * efeito do timbre, sala, velocity, (K7 livre), master; no banco B (KNOB BANK aceso): os quatro da camada, grave, medio, agudo, master.
    * Aqui so mexem os que a pagina consegue tocar (os outros ficam apagados, com o nome); o equalizador do site e so para ouvir. */
-  const KNA = [['c_tone', 'Cutoff'], [null, 'Ataque'], ['c_rel', 'Release'], ['c_fx', 'Efeito'], [null, 'Sala'], [null, 'Velocity'], [null, 'Tom'], [null, 'Master']];
+  const KNA = [['c_tone', 'Cutoff'], [null, 'Ataque'], ['c_rel', 'Release'], ['c_fx', 'Efeito'], [null, 'Sala'], [null, 'Velocity'], [null, 'Livre'], [null, 'Master']];
   const KNB = [['c_tone2', 'Cutoff'], [null, 'Ataque'], [null, 'Release'], [null, 'Efeito'], ['eq0', 'Grave'], ['eq1', 'Médio'], ['eq2', 'Agudo'], [null, 'Master']];
   let kbB = false;
   const eqv = [0, 0, 0];
@@ -496,7 +496,7 @@
             smk();
           } else if (i >= 2) msg('No teclado, segurar as duas setas por 3 segundos volta o timbre ao de fábrica.', 5000);
           else if (modoCtl) { if (i === 0) cb.k ^= 1; else cb.f ^= 1; smk(); painelCtl(); }
-          else if (i === 0) { kbB = !kbB; controles(); msg(kbB ? 'Banco B: knobs 1 a 4 no layer; 5, 6 e 7 são o equalizador (grave, médio e agudo).' : 'Banco A: knobs 1 a 4 no timbre; 5 a 8 sala, velocity, tom e master.', 5000); }
+          else if (i === 0) { kbB = !kbB; controles(); msg(kbB ? 'Banco B: knobs 1 a 4 no layer; 5, 6 e 7 são o equalizador (grave, médio e agudo).' : 'Banco A: knobs 1 a 4 no timbre; 5 sala, 6 velocity e 8 master. O tom fica no GLOBE.', 5000); }
           else msg('No teclado, o FADER BANK escolhe quais knobs ficam na tela: 1 a 4 ou 5 a 8. Junto com o KNOB BANK, troca o banco dos pads.', 6000);
         };
         $('botoes2').appendChild(b);
@@ -848,7 +848,7 @@
   $('c_les').onchange = (e) => M.send('leslie', +e.target.value);
   /* o pacote de instalacao: a variante do firmware que os timbres pedem (com ou sem a peca do Rhodes e a do orgao)
    * e o banco colado depois dela; fwpkg.js monta no mesmo formato da fm1-base */
-  const pega = async (f) => { const r = await fetch('fw/' + f + '?v=161'); if (!r.ok) throw new Error('não achei fw/' + f); return new Uint8Array(await r.arrayBuffer()); };
+  const pega = async (f) => { const r = await fetch('fw/' + f + '?v=163'); if (!r.ok) throw new Error('não achei fw/' + f); return new Uint8Array(await r.arrayBuffer()); };
   const variante = () => { const r = pads.some((t) => t && t.type === B.T.RHODES), o = pads.some((t) => t && t.type === B.T.ORGAN); return r && o ? 'completo' : r ? 'sem-orgao' : o ? 'sem-rhodes' : 'basico'; };
   async function pacote() {
     const v = variante();
