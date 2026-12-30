@@ -1633,7 +1633,7 @@ static ENXUTA void draw_head(void)
         fim = 1;
 #endif
     } else {
-        cv_text(12, 4, &F_TXT, set.ctrl ? (TEM_BLE && stage_ble_estado() == 2 ? "STAGE 37  \xB7  CONTROLADOR  \xB7  BT" : "STAGE 37  \xB7  CONTROLADOR") : sem_banco ? "SEM TIMBRES: INSTALE PELO SITE" :
+        const char *e = set.ctrl ? (TEM_BLE && stage_ble_estado() == 2 ? "STAGE 37  \xB7  CONTROLADOR  \xB7  BT" : "STAGE 37  \xB7  CONTROLADOR") : sem_banco ? "SEM TIMBRES: INSTALE PELO SITE" :
 #if PEN
                 pen.atual >= 0 ? pen.pausa ? "STAGE 37  \xB7  PENDRIVE ||" : "STAGE 37  \xB7  PENDRIVE \xBB" :
                 tecl_usb == 1u ? "STAGE 37  \xB7  TECLADO USB" :
@@ -1642,10 +1642,11 @@ static ENXUTA void draw_head(void)
 #if BT_MOD
                 bt_on == 1 ? "STAGE 37  \xB7  BT" :
 #endif
-                ui.tb ? "STAGE 37  \xB7  BANCO 2" : "STAGE 37", K_VERDE);
+                ui.tb ? "STAGE 37  \xB7  BANCO 2" : "STAGE 37";
         int o = set.ctrl ? set.octave : set.moct;
         if (set.transp) {
-            cat_(t, "TOM ");
+            cat_(t, "TRANSPOSE");        /* no topo so "TRANSP ": a palavra inteira nao cabe ao lado de PENDRIVE. E a mesma */
+            t[6] = ' ', t[7] = 0;        /* palavra do GLOBE, cortada aqui, para nao gastar outra na memoria */
             if (set.transp > 0) cat_(t, "+");
             num_(t, set.transp);
             if (o) cat_(t, "  ");
@@ -1662,7 +1663,11 @@ static ENXUTA void draw_head(void)
             cat_(t, "/3");
         }
 #endif
-        cv_text(fim - text_w(&F_TXT, t), 4, &F_TXT, t, K_TEXTO);
+        int32_t w = text_w(&F_TXT, t);
+        if (e[8] == ' ' && text_w(&F_TXT, e) + w > fim - 20)   /* os dois nao cabem (pendrive tocando + transpose + oitava): */
+            e += 13;                                           /* o nome da esquerda perde o "STAGE 37 . " da frente */
+        cv_text(12, 4, &F_TXT, e, K_VERDE);
+        cv_text(fim - w, 4, &F_TXT, t, K_TEXTO);
         if (bat_lvl)
             draw_bat(214, 7);
     }
@@ -1795,7 +1800,7 @@ static ENXUTA void draw_knobs(void)
         lab[0] = "GRAVE", lab[1] = "M\xC9" "DIO", lab[2] = "AGUDO", lab[3] = "MASTER";
         val[0] = set.eq[0], val[1] = set.eq[1], val[2] = set.eq[2], val[3] = set.master;
     } else if (ui.page) {
-        lab[0] = "SALA", lab[1] = "VELOCITY", lab[2] = STAGE_SMK ? "" : "TOM", lab[3] = "MASTER";   /* SMK-37: o K7 ficou livre */
+        lab[0] = "SALA", lab[1] = "VELOCITY", lab[2] = STAGE_SMK ? "" : "TRANSP", lab[3] = "MASTER";   /* SMK-37: o K7 ficou livre */
         val[0] = set.rsize;
         val[1] = set.curve == 3 ? 100 : 25 + 25 * set.curve;
         val[2] = STAGE_SMK ? 0 : set.transp;
@@ -2155,7 +2160,7 @@ static ENXUTA void draw_menu(void)
         t[0] = 0;
         cat_(t, set.transp > 0 ? "+" : "");
         num_(t, set.transp);
-        menu_row(68, "K8", "TOM", t);        /* (o velocity fica no K6 de tocar) */
+        menu_row(68, "K8", "TRANSPOSE", t);        /* (o velocity fica no K6 de tocar) */
     } else {
         t[0] = 0;
         chan_text(t, 14);
@@ -2925,7 +2930,7 @@ static ENXUTA void draw_glo(void)
     carta(6, 0, 228, 90, K_CARTA);
     menu_row(8, "K1", "CANAL MIDI", c);
     menu_row(28, "K2", "VELOCITY", CURVA[set.curve]);
-    menu_row(48, "K3", "TOM", t);
+    menu_row(48, "K3", "TRANSPOSE", t);
     menu_row(68, "K4", "SALA DO REVERB", k);
     cv_blit(0, 84);
     cv_begin(240, 64, K_FUNDO);

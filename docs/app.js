@@ -496,7 +496,7 @@
             smk();
           } else if (i >= 2) msg('No teclado, segurar as duas setas por 3 segundos volta o timbre ao de fábrica.', 5000);
           else if (modoCtl) { if (i === 0) cb.k ^= 1; else cb.f ^= 1; smk(); painelCtl(); }
-          else if (i === 0) { kbB = !kbB; controles(); msg(kbB ? 'Banco B: knobs 1 a 4 no layer; 5, 6 e 7 são o equalizador (grave, médio e agudo).' : 'Banco A: knobs 1 a 4 no timbre; 5 sala, 6 velocity e 8 master. O tom fica no GLOBE.', 5000); }
+          else if (i === 0) { kbB = !kbB; controles(); msg(kbB ? 'Banco B: knobs 1 a 4 no layer; 5, 6 e 7 são o equalizador (grave, médio e agudo).' : 'Banco A: knobs 1 a 4 no timbre; 5 sala, 6 velocity e 8 master. O transpose fica no GLOBE.', 5000); }
           else msg('No teclado, o FADER BANK escolhe quais knobs ficam na tela: 1 a 4 ou 5 a 8. Junto com o KNOB BANK, troca o banco dos pads.', 6000);
         };
         $('botoes2').appendChild(b);
@@ -570,7 +570,7 @@
     'OCT-': 'Desce uma oitava, até −2. Com SEL aceso, muda só o layer.', 'OCT+': 'Sobe uma oitava, até +2. Com SEL aceso, muda só o layer.',
     FX: 'Pânico: solta todas as notas presas.', SEL: 'Aceso, os knobs da página do timbre e a oitava ajustam o layer.',
     ENV: 'Segure 3 segundos: o timbre volta aos ajustes de fábrica.', LFO: 'Leslie do órgão: lento ou rápido.',
-    EDIT: 'Troca a página dos knobs, como o SELECT.', GLO: 'Abre os ajustes gerais: canal MIDI, velocity, tom e sala do reverb. De novo, sai.',
+    EDIT: 'Troca a página dos knobs, como o SELECT.', GLO: 'Abre os ajustes gerais: canal MIDI, velocity, transpose e sala do reverb. De novo, sai.',
     HOME: 'Segura as notas, como um pedal sustain preso. De novo, solta.', SAVE: 'Segure 3 segundos: salva os ajustes do timbre.',
     ARP: 'Um clique liga o arpejador e abre os ajustes. Outro clique sai, e ele continua ligado. Segurar 1,5 segundo desliga.', SEQ: 'Um clique liga a repetição das notas que você segura e abre os ajustes. Outro clique sai, e ela continua ligada. Segurar 1,5 segundo desliga.',
     PLAY: 'Um clique liga a escala e abre os ajustes. Outro clique sai, e ela continua ligada. Segurar 1,5 segundo desliga.', REC: 'Um clique liga o acorde com uma tecla só e abre os ajustes. Outro clique sai, e ele continua ligado. Segurar 1,5 segundo desliga.',
@@ -848,7 +848,7 @@
   $('c_les').onchange = (e) => M.send('leslie', +e.target.value);
   /* o pacote de instalacao: a variante do firmware que os timbres pedem (com ou sem a peca do Rhodes e a do orgao)
    * e o banco colado depois dela; fwpkg.js monta no mesmo formato da fm1-base */
-  const pega = async (f) => { const r = await fetch('fw/' + f + '?v=163'); if (!r.ok) throw new Error('não achei fw/' + f); return new Uint8Array(await r.arrayBuffer()); };
+  const pega = async (f) => { const r = await fetch('fw/' + f + '?v=165'); if (!r.ok) throw new Error('não achei fw/' + f); return new Uint8Array(await r.arrayBuffer()); };
   const variante = () => { const r = pads.some((t) => t && t.type === B.T.RHODES), o = pads.some((t) => t && t.type === B.T.ORGAN); return r && o ? 'completo' : r ? 'sem-orgao' : o ? 'sem-rhodes' : 'basico'; };
   async function pacote() {
     const v = variante();
