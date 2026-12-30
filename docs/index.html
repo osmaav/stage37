@@ -327,6 +327,8 @@
   .cfbox { padding:26px 28px; }
   .cfbox h3 { font-size:22px; margin:0 0 8px; }
   .cfitem { padding:14px 0; font-size:15.5px; line-height:1.55; gap:12px; }
+  .cfitem.destaque { border:2px solid var(--alerta); border-radius:10px; padding:14px; margin-top:4px; font-weight:700; color:var(--branco); }
+  .cfitem.destaque b { color:var(--alerta); }
   .cfbtns { margin-top:18px; }
   .imp { gap:16px; }
   .imp > div { padding:22px; border:1px solid var(--linha); border-radius:16px; }
@@ -476,7 +478,7 @@
     <p class="sosmk olho">Veja funcionando</p>
     <div id="video" class="sosmk"></div>
     <p class="sosmk sub">Um passeio pelo painel inteiro, controle por controle, em 9 minutos.</p>
-    <p class="aviso">Firmware não oficial, sem ligação com a M-VAVE. Esta é a versão 1.3.0 beta 10, de teste: ela ainda não rodou no FM-1 nem no MKE-P37 de verdade. Em layer, as combinações mais pesadas (como órgão com piano) ainda podem dar pequenos estalos.</p>
+    <p class="aviso">Firmware não oficial, sem ligação com a M-VAVE. Esta é a versão 1.3.0 beta 10, de teste: ela ainda não rodou no FM-1 nem no MKE-P37 de verdade. Com dois timbres juntos (layer), o som pode dar estalos: use de preferência um timbre por vez.</p>
   </section>
 
   <div data-aba="timbres controlador">
@@ -1240,7 +1242,7 @@
     </div>
     </div>
     <div class="passo"><h3>Layer: o que esperar</h3>
-    <p class="sub">O layer soma dois timbres, e isso dobra o trabalho do processador do teclado. Piano com strings, pads ou flauta toca bem. O <b>órgão com Leslie</b> é o timbre mais pesado: sozinho vai tranquilo, mas somado a piano ou DX, com acordes cheios ou pedal, pode dar pequenos estalos. Nesses casos, toque menos notas ao mesmo tempo ou use o órgão sozinho.</p>
+    <p class="sub">O layer soma dois timbres, e isso dobra o trabalho do processador do teclado. Com qualquer combinação, o som <b>pode dar estalos</b>, principalmente com 5 notas ou mais ao mesmo tempo e na hora de soltar o pedal. Um timbre por vez toca limpo, e é o que recomendamos. Se for usar layer, toque menos notas juntas. O <b>órgão com Leslie</b> é o timbre mais pesado para somar.</p>
     </div>
     <div class="passo sosmk"><h3>Modo controlador</h3>
     <p class="sub">As setas <b>&lt;</b> e <b>&gt;</b> trocam o preset, se você montou mais de um na aba Controlador. A oitava e os canais que você mudar no teclado ficam guardados em cada preset, e continuam lá depois de desligar.</p>
@@ -1518,7 +1520,7 @@
 <script src="motor.js?v=1510"></script>
 <script src="painel_fm1.js?v=4e2712"></script>
 <script src="samples_padrao.js?v=2"></script>
-<script src="app.js?v=fef0d7"></script>
+<script src="app.js?v=c60895"></script>
 <script src="editor.js?v=1"></script>
 <script src="samples.js?v=b787b5"></script>
 <script src="busca.js?v=41a1ea"></script>
@@ -1527,6 +1529,6 @@
 <script src="pendrive_som.js?v=3"></script>
 <script src="pendrive.js?v=3ba363"></script>
 <script src="video.js?v=1"></script>
-<script src="idioma.js?v=8636ef"></script>
+<script src="idioma.js?v=a16ef0"></script>
 </body>
 </html>

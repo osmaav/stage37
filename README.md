@@ -88,8 +88,8 @@ Correção da 1.2.0. Vale a pena atualizar.
 ## Limitação conhecida
 
 
-O processador do SMK-37 é pequeno. Um timbre por vez toca sem problemas. Em layer, as combinações mais pesadas
-(principalmente órgão com Leslie somado a piano ou DX, com muitas notas ou pedal) podem dar pequenos estalos.
+O processador do SMK-37 é pequeno. Um timbre por vez toca sem problemas. Com dois timbres juntos (layer), o som
+pode dar estalos, principalmente com 5 notas ou mais e com o pedal: use de preferência um timbre por vez.
 
 ## O que tem aqui
 

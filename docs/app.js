@@ -930,9 +930,9 @@
       const box = $('cfm'), sim = $('cfyes'), nao = $('cfno');
       $('cftit').textContent = titulo; $('cfq').textContent = pergunta; sim.textContent = botao; $('cfajuda').hidden = !ajudaV016;
       const caixas = [];
-      $('cfitens').replaceChildren(...itens.map(([forte, resto]) => {
+      $('cfitens').replaceChildren(...itens.map(([forte, resto, destaque]) => {
         const l = document.createElement('label'), c = document.createElement('input'), sp = document.createElement('span'), b = document.createElement('b');
-        l.className = 'cfitem'; c.type = 'checkbox'; b.textContent = forte; sp.append(b, ' ' + resto); l.append(c, sp);
+        l.className = 'cfitem' + (destaque ? ' destaque' : ''); c.type = 'checkbox'; b.textContent = forte; sp.append(b, ' ' + resto); l.append(c, sp);
         c.onchange = () => { sim.disabled = !caixas.every((m) => m.checked); };
         caixas.push(c);
         return l;
@@ -955,6 +955,8 @@
     ['Sei que o firmware do teclado será trocado.', 'O que ele guardou (ajustes, sons gravados nele) é substituído, e por este caminho não há backup. Quem quer backup usa o M-Flasher (veja “Instalar com backup, pelo M-Flasher”, nesta aba).'],
     ['Não vou mexer no cabo USB nem desligar o teclado', 'até aparecer “Pronto”, e vou deixar esta aba aberta e o computador acordado. Se parar no meio, ligo o cabo de novo e clico em Instalar outra vez: ela continua.'],
   ];
+  /* o aviso do layer, em destaque; quem ja tem o Stage 37 e nao ve mais os outros avisos ve este sozinho, uma vez por navegador */
+  const AVISO_LAYER = ['Sei que dois timbres juntos (layer) podem dar estalos no som,', 'principalmente com 5 notas ou mais ao mesmo tempo e com o pedal de sustain. Para o som sair limpo, o melhor é usar um timbre por vez.', true];
   /* o titulo da caixinha flutuante: Enviando enquanto grava; no fim, Pronto, Instalado, Nada foi enviado ou A instalacao parou */
   const titulo = (t) => { const b = $('envio').querySelector('b'); if (b) b.textContent = t; if (t !== 'Enviando para o teclado') avisa('fim', t); };
   /* a barra e o texto de uma instalacao, na aba e na caixinha flutuante */
@@ -997,15 +999,17 @@
       }
       if (s.k !== modelo) { poeModelo(s.k); st('Achei um ' + s.nome + ' ligado: vou enviar a versão dele.'); await espera(1500); }
       if (tam() > bmax()) { sai('Estes timbres não cabem no ' + MD().nome + ': veja na aba Timbres o que dá para fazer e envie de novo.'); return; }
-      let jaEnviou = false;
-      try { jaEnviou = !!localStorage.getItem('stage37.enviado'); } catch (e) { /* sem registro */ }
+      let jaEnviou = false, viuLayer = false;
+      try { jaEnviou = !!localStorage.getItem('stage37.enviado'); viuLayer = !!localStorage.getItem('stage37.layer'); } catch (e) { /* sem registro */ }
       /* os avisos: na primeira instalacao (e sempre que o teclado nao esta com o Stage 37); nao ao continuar uma
        * instalacao que parou, nem ao reenviar timbres para um teclado que este navegador ja instalou */
-      if (s.tipo !== 'ota-nosso' && !(s.tipo === 'stage' && jaEnviou)) {
+      const so = s.tipo === 'stage' && jaEnviou;                       /* so o aviso do layer */
+      if (s.tipo !== 'ota-nosso' && !(so && viuLayer)) {
         const [, oque] = SIT[s.tipo](s);
         st('Leia e marque os avisos para continuar.');
-        const ok = await confirma('Antes de instalar, confirme', (FM1() ? 'Aparelho ligado: ' : 'Teclado ligado: ') + oque + ' Vai ser instalado o Stage 37 para o ' + MD().nome + '.', FM1() ? [AVISO_FM1, ...AVISOS.slice(1)] : AVISOS, 'Instalar no teclado', !FM1());
+        const ok = await confirma('Antes de instalar, confirme', (FM1() ? 'Aparelho ligado: ' : 'Teclado ligado: ') + oque + ' Vai ser instalado o Stage 37 para o ' + MD().nome + '.', so ? [AVISO_LAYER] : [...(FM1() ? [AVISO_FM1, ...AVISOS.slice(1)] : AVISOS), AVISO_LAYER], 'Instalar no teclado', !FM1() && !so);
         if (!ok) { sai('Instalação cancelada. Nada foi enviado.'); return; }
+        try { localStorage.setItem('stage37.layer', '1'); } catch (e) { /* sem registro: o aviso volta na proxima */ }
       }
       gravando = true; avisa('gravando');
       if (s.tipo !== 'stage') await aoLado(true);
