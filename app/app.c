@@ -659,6 +659,7 @@ static uint8_t bt_espera;                    /* 1: parou de procurar para um cel
 #if TEM_PENT && (defined(STAGE_PENDRIVE) || defined(PLAT_HOST))
 static pk_pent pn_t PLAT_POOL;                       /* o timbre que toca do pendrive (pen_som.h) */
 static void pn_inicio(void);
+static int pn_do_pad(int k);
 #endif
 static volatile uint8_t tecl_usb;            /* um teclado MIDI ligado na porta USB (pen_toca.h): ele toca os timbres daqui. 2: saiu */
 static void midi_ch(uint32_t st, uint32_t d1, uint32_t d2)
@@ -1390,6 +1391,10 @@ ENXUTA void app_init(void)
         uint8_t q = nome_marca(k);
         if (!tem_salvo(k) || !q || set.s_quem[k] == q)
             continue;
+#if PEN && TEM_PENT
+        if (set.s_quem[k] && pn_do_pad(k))   /* guardados com o timbre do pendrive deste pad, que ao ligar ainda nao abriu */
+            continue;
+#endif
         if (set.s_quem[k]) {
             poe_salvo(k, 0);
             slot_load(k, k == set.main ? 0 : k == set.layer ? 1 : 2);

@@ -1654,6 +1654,8 @@
 "Livre": "Free",
 "Livre. O transpose agora fica no GLOBE: aperte GLOBE e gire o knob 8.": "Free. Transpose now lives in GLOBE: press GLOBE and turn knob 8.",
 "Transpose, de −12 a +12 semitons. O visor mostra TRANSP enquanto estiver ligado. A sensibilidade das teclas fica no knob 6, fora do GLOBE.": "Transpose, from −12 to +12 semitones. The screen shows TRANSP while it is on. Key sensitivity is on knob 6, outside GLOBE.",
+"Ajustes dos timbres do pendrive": "Settings of USB drive sounds",
+"Os ajustes salvos segurando o pad por 3 segundos (volume, release e os outros) se perdiam ao desligar quando o timbre do pad era do pendrive. Agora ficam. Corrigido em 30/12: quem já tinha a beta 10 precisa instalar de novo e salvar os ajustes outra vez.": "Settings saved by holding the pad for 3 seconds (volume, release and the others) were lost when you turned the keyboard off if the pad had a sound from the USB drive. Now they stay. Fixed on Dec 30: if you already had beta 10, install it again and save your settings once more.",
 "Transpose no GLOBE": "Transpose in GLOBE",
 "O transpose saiu do knob 7, onde um esbarrão mudava o tom do teclado sem querer. Agora é GLOBE e knob 8, e a tela mostra TRANSPOSE. Ao atualizar, ele volta a zero uma vez. Mudou em 30/12: quem já tinha a beta 10 precisa instalar de novo.": "Transpose left knob 7, where a bump changed the key by accident. Now it is GLOBE and knob 8, and the screen shows TRANSPOSE. When you update, it goes back to zero once. Changed on Dec 30: if you already had beta 10, install it again.",
 "Banco A: knobs 1 a 4 no timbre; 5 sala, 6 velocity e 8 master. O transpose fica no GLOBE.": "Bank A: knobs 1 to 4 on the sound; 5 room, 6 velocity and 8 master. Transpose is in GLOBE.",

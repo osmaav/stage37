@@ -1,0 +1,90 @@
+# os ajustes guardados (segurar o pad 3 s) num pad com timbre do pendrive ficam depois de desligar; e nao passam para o do banco
+wait 500
+tap SEQ
+wait 400
+tap PLAY
+wait 500
+expect som_pad 0
+tappad 2
+wait 200
+tap RIGHT
+tap PLAY
+wait 500
+expect som_pad 2
+tap SEQ
+wait 200
+fader 0 100
+wait 60
+fader 0 0
+wait 60
+fader 0 64
+wait 100
+expect lmain 50
+turn K3 5
+wait 200
+expect rel 35
+pad 2 down
+wait 3300
+pad 2 up
+wait 300
+# so o pad 1: mexido, sem guardar
+tappad 0
+wait 500
+expect som_pad 0
+expect lmain 85
+expect rel 25
+wait 4000
+reboot
+wait 500
+expect som_st 0
+tap SEQ
+wait 800
+expect som_pad 0
+tap SEQ
+wait 100
+tappad 2
+wait 500
+expect som_pad 2
+expect lmain 50
+expect rel 35
+# desligar com ele escolhido, duas vezes: igual
+wait 4000
+reboot
+wait 500
+expect lmain 50
+expect rel 35
+wait 4000
+reboot
+wait 500
+tap SEQ
+wait 800
+expect som_pad 2
+expect lmain 50
+expect rel 35
+# o pad esquece o timbre do pendrive: ao ligar de novo o do banco nao herda os ajustes do outro
+tap PLAY
+wait 400
+expect som_st 0
+wait 4000
+reboot
+wait 500
+expect main 2
+expect lmain 85
+expect rel 25
+# os guardados de um timbre do banco continuam como sempre
+tappad 1
+wait 200
+turn K3 3
+wait 100
+expect rel 31
+pad 1 down
+wait 3300
+pad 1 up
+wait 4000
+reboot
+wait 500
+tappad 0
+wait 100
+tappad 1
+wait 200
+expect rel 31

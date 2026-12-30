@@ -49,6 +49,7 @@ static ENXUTA uint16_t pn_marca(const char *s)
 #if VIN
 static int vin_pode(int k) { return !pk_slot(NB1 + (k & 7)); }   /* nem um timbre, nem o layer de um */
 #endif
+static int pn_do_pad(int k) { return pn_pad.nome[k] != 0; }   /* o pad k tem um timbre do pendrive (aberto ou nao) */
 static ENXUTA void pn_inicio(void)           /* ao ligar, com o banco ja lido */
 {
     int i = plat_store_load(OBJ_PADS_PEN, &pn_pad, sizeof pn_pad);
