@@ -1811,6 +1811,7 @@
 
   // textos que o app.js monta com números, nomes de arquivo e modelos
   const R = (re, f) => [re, f];
+  const portas = (t) => (t === 'nenhuma' ? 'none' : t.replace(/\bsem nome\b/g, 'unnamed'));
   const SEM = { 'sem o Bluetooth e sem o pendrive': 'without Bluetooth and without the USB drive', 'sem o Bluetooth': 'without Bluetooth', 'sem o pendrive': 'without the USB drive',
     'com o Bluetooth e o pendrive': 'with Bluetooth and the USB drive', 'com o pendrive e sem o Bluetooth': 'with the USB drive and without Bluetooth' };
   const FUN = { 'o Bluetooth': 'Bluetooth', 'o pendrive': 'the USB drive', 'o Bluetooth e o pendrive': 'Bluetooth and the USB drive' };
@@ -1858,6 +1859,9 @@
     R(/^TIMBRE (\d+)$/, (m) => `SOUND ${m[1]}`), R(/^OITAVA ([+-]?\d)$/, (m) => `OCTAVE ${m[1]}`),
     R(/^Pôr no pad (\d+)$/, (m) => `Put on pad ${m[1]}`),
     R(/^(.+) está no pad (\d+)$/, (m) => `${m[1]} is on pad ${m[2]}`),
+    R(/^Voltar o de fábrica: (.+)$/, (m) => `Bring back the factory one: ${m[1]}`),
+    R(/^(.+) voltou para o pad (\d+)( de baixo)?\. Falta enviar para o teclado\.$/, (m) => `${m[1]} is back on ${m[3] ? 'bottom ' : ''}pad ${m[2]}. Now send it to the keyboard.`),
+    R(/^(.+) não cabe\. Tire um timbre ou use um piano menor\.$/, (m) => `${m[1]} doesn't fit. Remove a sound or use a smaller piano.`),
     R(/^(Grave|Médio|Agudo): ([+-]?\d+) dB \(o do teclado se ajusta no teclado; aqui é só para ouvir\)$/,
       (m) => `${{ Grave: 'Bass', 'Médio': 'Mid', Agudo: 'Treble' }[m[1]]}: ${m[2]} dB (the keyboard's own EQ is set on the keyboard; this one is just for listening)`),
     R(/^Leslie do órgão: (rápido|lento)$/, (m) => `Organ Leslie: ${m[1] === 'rápido' ? 'fast' : 'slow'}`),
@@ -1901,6 +1905,14 @@
     R(/^Teclado encontrado \((.+)\)\. Conferindo o arquivo…$/, (m) => `Keyboard found (${m[1]}). Checking the file…`),
     R(/^Gravando: (\d+)%\. Não mexa no cabo e não desligue o seu (.+)\.$/, (m) => `Writing: ${m[1]}%. Don't touch the cable and don't turn off your ${m[2]}.`),
     R(/^Achei um (.+) ligado: vou enviar a versão dele\.$/, (m) => `Found a ${m[1]} connected: sending its version.`),
+    R(/^Não achei o teclado: o navegador não está vendo ele\. Confira se ele está ligado, troque o cabo ou a porta USB e clique de novo\. Entradas que o navegador vê: (.*)\. Saídas: (.*)\.$/s,
+      (m) => `Couldn't find the keyboard: the browser doesn't see it. Check that it is on, try another cable or USB port and click again.` + ` Inputs the browser sees: ${portas(m[1])}. Outputs: ${portas(m[2])}.`),
+    R(/^O navegador recebe do teclado, mas não consegue mandar para ele\. Quase sempre é outro programa usando o teclado: feche o M-Flasher, o M-UPGRADE, o Midi Suite, o programa de gravação e as outras abas deste site, tire e ponha o cabo USB e clique de novo\. Entradas que o navegador vê: (.*)\. Saídas: (.*)\.$/s,
+      (m) => `The browser receives from the keyboard but can't send to it. It is almost always another program using the keyboard: close M-Flasher, M-UPGRADE, Midi Suite, your recording program and other tabs of this site, unplug and replug the USB cable and click again.` + ` Inputs the browser sees: ${portas(m[1])}. Outputs: ${portas(m[2])}.`),
+    R(/^O navegador manda para o teclado, mas não recebe dele\. Quase sempre é outro programa usando o teclado: feche o M-Flasher, o M-UPGRADE, o Midi Suite, o programa de gravação e as outras abas deste site, tire e ponha o cabo USB e clique de novo\. Entradas que o navegador vê: (.*)\. Saídas: (.*)\.$/s,
+      (m) => `The browser sends to the keyboard but doesn't receive from it. It is almost always another program using the keyboard: close M-Flasher, M-UPGRADE, Midi Suite, your recording program and other tabs of this site, unplug and replug the USB cable and click again.` + ` Inputs the browser sees: ${portas(m[1])}. Outputs: ${portas(m[2])}.`),
+    R(/^O teclado aparece, mas não respondeu\. Desligue e ligue o teclado\. Se continuar, feche o M-Flasher, o M-UPGRADE, o Midi Suite, o programa de gravação e as outras abas deste site, tire e ponha o cabo USB e clique de novo\. Entradas que o navegador vê: (.*)\. Saídas: (.*)\.$/s,
+      (m) => `The keyboard shows up but didn't answer. Turn the keyboard off and on. If it goes on, close M-Flasher, M-UPGRADE, Midi Suite, your recording program and other tabs of this site, unplug and replug the USB cable and click again.` + ` Inputs the browser sees: ${portas(m[1])}. Outputs: ${portas(m[2])}.`),
     R(/^Estes timbres não cabem no (.+): veja na aba Timbres o que dá para fazer e envie de novo\.$/,
       (m) => `These sounds don't fit on the ${m[1]}: see your options on the Sounds tab and send again.`),
     R(/^Aparelho ligado: (.*) Vai ser instalado o Stage 37 para o (.+)\.$/s,
@@ -1933,8 +1945,8 @@
       (m) => `Map "${m[1]}" opened.` + (m[2] ? ' I took only the controller map from that file; the sounds did not change.' : '')),
     R(/^Não consegui abrir esse arquivo: (.*)$/s, (m) => `Couldn't open that file: ${tr2(m[1])}`),
     R(/^Configuração "(.+)" salva na pasta de downloads\.$/, (m) => `Setup "${m[1]}" saved to the downloads folder.`),
-    R(/^Configuração "(.+)" aberta\.(?: Não achei na biblioteca: (.+) \((o pad ficou livre|a tecla ficou livre)\)\.)?( Mas não coube tudo: veja embaixo do medidor o que tirar\.)?$/,
-      (m) => `Setup "${m[1]}" opened.` + (m[2] ? ` Not found in the library: ${m[2]} (the ${m[3][0] === 'o' ? 'pad' : 'key'} was left empty).` : '') + (m[4] ? ' But not everything fits: see below the meter what to remove.' : '')),
+    R(/^Configuração "(.+)" aberta\.(?: Não achei na biblioteca: (.+) \((o pad ficou livre|a tecla ficou livre)\)\.)?(?: O timbre (do pad|da tecla) ([\d, ]+) não veio: este arquivo é de uma versão antiga do site, que não guardava o timbre convertido\. Converta de novo e salve a configuração outra vez\.)?( Mas não coube tudo: veja embaixo do medidor o que tirar\.)?$/,
+      (m) => `Setup "${m[1]}" opened.` + (m[2] ? ` Not found in the library: ${m[2]} (the ${m[3][0] === 'o' ? 'pad' : 'key'} was left empty).` : '') + (m[5] ? ` The sound of ${m[4] === 'do pad' ? 'pad' : 'key'} ${m[5]} did not come: this file is from an old version of the site, which did not keep the converted sound. Convert it again and save the setup once more.` : '') + (m[6] ? ' But not everything fits: see below the meter what to remove.' : '')),
     R(/^Último envio ao teclado: (.+) às (.+)\. (O que está na tela é o que está no teclado\.|Você mudou coisas depois disso: envie de novo para o teclado ficar igual à tela\.)$/,
       (m) => `Last sent to the keyboard: ${m[1]} at ${m[2]}. ` + (m[3][0] === 'O' ? 'What is on screen is what is on the keyboard.' : 'You changed things since then: send again so the keyboard matches the screen.')),
     R(/^(.*)· oitava ([+-]?\d+)$/, (m) => (m[1].trim() ? tr2(m[1].trim()) + ' ' : '') + '· octave ' + m[2]),
