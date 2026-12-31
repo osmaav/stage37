@@ -7,7 +7,8 @@
 // adaptada de fm1pkg.js, do Felucca / SLOOP, Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton
 // Instruments, GPL-3.0-only, como publicado em https://genkigenki.github.io/smk37/ . Os SHA-256 dos arquivos
 // V016 vem da mesma pagina; o do SMK-37 Pro foi conferido com o arquivo baixado da M-VAVE.
-// Mudancas do Stage 37 (2026): so os arquivos V016 conhecidos sao aceitos, mensagens em portugues.
+// Os do FM-1 (V15 e V16) vem de fm1-base (web/fm1pkg.js, STOCK_FILES); o V16 foi conferido com o arquivo da M-VAVE.
+// Mudancas do Stage 37 (2026): so os arquivos oficiais conhecidos sao aceitos, mensagens em portugues.
 (function () {
   const BLOCKS = 20, BLK = 0x30, KEEP = 0x2F, MAX_BLOCKS = 64;
   const printable = (m, i) => { const c = (m - i - 1) & 0xFF; return c >= 0x20 && c < 0x7F; };
@@ -95,6 +96,8 @@
     { chave: 'pro', nome: 'SMK-37 Pro', product: 'SMK-37 Pro_016', size: 705252, sha256: '2d98ce72530e71d617384963423820536f094501299e2cfec0a8d3c3fb6bcfb0' },
     { chave: 'elite', nome: 'SMK-37 Elite', product: 'SMK-37 Elite_016', size: 705236, sha256: 'b2ee38abfef3ae922e4eecdb8a551e14345300ae6f270265feacd33b6ef99cb6' },
     { chave: 'mke', nome: 'MKE-P37', product: 'MKE-P37_016', size: 705252, sha256: '4306ae5b765ab9afb790edf6d02fa75e872897dbd319049e3956ddd283a51429' },
+    { chave: 'fm1', nome: 'FM-1', product: 'FM-1_016', size: 718196, sha256: 'd017fb65e70aca97ee29d944470c3515a74581df5c0576bf70de917c7b2b61d5' },
+    { chave: 'fm1', nome: 'FM-1', product: 'FM-1_015', size: 699956, sha256: 'db1642b2b6fa5c2cccb11ffd13878068bb28601678d3644049f99dc40e7edb8a' },
   ];
   async function sha256hex(bytes) {
     const d = await crypto.subtle.digest('SHA-256', bytes);
@@ -111,7 +114,7 @@
     try { product = productOf(bytes); lay = layout(bytes); } catch (_) { /* nao e um pacote */ }
     if (k) {
       if (!lay || !filesOk(lay.image) || !k.product.startsWith(product)) throw ruim('estragado', 'o arquivo não passou na conferência');
-      return { chave: k.chave, nome: k.nome, product: k.product, image: lay.image, blocks: lay.blocks, flash: flashDe(lay.image) };
+      return { chave: k.chave, nome: k.nome, v: k.chave === 'fm1' ? 'V' + k.product.slice(-2) : 'V016', product: k.product, image: lay.image, blocks: lay.blocks, flash: flashDe(lay.image) };
     }
     const m = /^(.+)_(\d+)$/.exec(product);
     if (m && Number(m[2]) > 99) throw ruim('comunidade', product);

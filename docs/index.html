@@ -94,6 +94,13 @@
   .tam button.on { background:var(--verde); color:#000; }
   .linha { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
   .modelobox { font-size:14.5px; color:var(--texto); }
+  .vomods { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0 4px; }
+  .vomods label { cursor:pointer; }
+  .vomods input { position:absolute; opacity:0; }
+  .vomods span { display:block; border:1px solid var(--fraco); border-radius:10px; padding:12px 18px; color:var(--branco); font-weight:600; }
+  .vomods input:checked + span { border-color:var(--verde); background:var(--verde2); }
+  .vomods input:focus-visible + span { outline:2px solid var(--verde); outline-offset:2px; }
+  .voarqs { margin:8px 0 4px; }
   .modelobox select { background:var(--fundo); color:var(--branco); border:1px solid var(--verde); border-radius:8px; padding:6px 8px; font:inherit; font-weight:700; margin-left:4px; }
   .lib { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:8px; }
   .item { background:var(--carta); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:6px; }
@@ -793,20 +800,34 @@
     <details class="dobra" id="gvolta">
       <summary>Voltar ao firmware original</summary>
       <div class="dentro">
-        <div class="sosmk">
         <h4>Jeito 1: por aqui, pelo navegador <small>(novo, em teste)</small></h4>
-        <p class="sub">Serve para o teclado que está com o Stage 37 ou com outro firmware da comunidade.</p>
-        <ol class="passos">
-          <li>Baixe o arquivo oficial V016 do seu teclado, direto da M-VAVE: <a href="https://yms-file-store.oss-cn-hongkong.aliyuncs.com/software/firmware/SMK-37Pro/SMK-37%20Pro_016.fwsc" rel="noopener">SMK-37 Pro</a> · <a href="https://yms-file-store.oss-cn-hongkong.aliyuncs.com/software/firmware/SMK-37Elite/SMK-37%20Elite_016.fwsc" rel="noopener">SMK-37 Elite</a> · MKE-P37: <a href="https://www.m-vave.com/download" target="_blank" rel="noopener">página de downloads da M-VAVE</a>.</li>
+        <p class="sub">Serve para os firmwares da comunidade, mesmo que o aparelho apareça com outro nome.</p>
+        <ol class="passos fica">
+          <li>Qual é o seu? Marque o modelo que está escrito no aparelho.
+            <div class="vomods" role="radiogroup" aria-label="Modelo do aparelho">
+              <label><input type="radio" name="vomod" value="pro"><span>SMK-37 Pro</span></label>
+              <label><input type="radio" name="vomod" value="elite"><span>SMK-37 Elite</span></label>
+              <label><input type="radio" name="vomod" value="mke"><span>MKE-P37</span></label>
+              <label><input type="radio" name="vomod" value="fm1"><span>FM-1</span></label>
+            </div></li>
+          <li>Baixe o firmware original dele, direto da M-VAVE.
+            <div class="voarqs">
+              <span data-vo="">O link aparece quando você marca o modelo.</span>
+              <a data-vo="pro" hidden href="https://yms-file-store.oss-cn-hongkong.aliyuncs.com/software/firmware/SMK-37Pro/SMK-37%20Pro_016.fwsc" rel="noopener">Baixar o V016 do SMK-37 Pro</a>
+              <a data-vo="elite" hidden href="https://yms-file-store.oss-cn-hongkong.aliyuncs.com/software/firmware/SMK-37Elite/SMK-37%20Elite_016.fwsc" rel="noopener">Baixar o V016 do SMK-37 Elite</a>
+              <a data-vo="mke" hidden href="https://www.m-vave.com/download" target="_blank" rel="noopener">Abrir a página da M-VAVE e baixar o V016 do MKE-P37</a>
+              <a data-vo="fm1" hidden href="https://yms-file-store.oss-cn-hongkong.aliyuncs.com/software/firmware/FM-1.fwsc" rel="noopener">Baixar o V16 do FM-1</a>
+            </div></li>
           <li>Escolha aqui o arquivo que você baixou, sem mexer nele:
             <label id="vosolta"><input type="file" id="voarq" accept=".fwsc" hidden><span id="vonome">Clique para escolher o arquivo .fwsc, ou solte ele aqui</span></label></li>
-          <li>Ligue o teclado no USB, feche outros programas que usem o teclado e clique em <b>Voltar ao original</b>.</li>
+          <li>Ligue o aparelho no USB, feche outros programas que usem ele e clique em <b>Voltar ao original</b>.</li>
         </ol>
+        <div id="vo15" class="cuidado fica" hidden><b>Seu FM-1 volta com o V15.</b> <span>Desligue e ligue o FM-1, baixe o V15 e escolha ele no passo 3:</span> <a href="https://raw.githubusercontent.com/m-vave/fm1_open/main/sdk/firmware/FM-1_015.fwsc" rel="noopener">Baixar o V15 do FM-1</a></div>
         <div class="linha" style="margin-top:16px"><button id="voinst" disabled>Voltar ao original</button><progress id="vobar" max="100" value="0" style="flex:1; min-width:180px; height:14px"></progress></div>
-        <p id="vostatus" class="sub" aria-live="polite">Escolha o arquivo V016 no passo 2.</p>
-        <p class="sub"><b>Todas as teclas tocam dó depois da volta?</b> Os ajustes de fábrica ficaram estragados. A <a href="https://genkigenki.github.io/smk37/" target="_blank" rel="noopener">página do genkigenki</a> tem um reparo para isso, em Repair.</p>
+        <p id="vostatus" class="sub fica" aria-live="polite">Marque o seu modelo no passo 1.</p>
+        <p class="sub fica"><b>O site não acha o aparelho?</b> Com ele ligado no USB, segure OCT− e OCT+ juntos por 5 segundos. Em vários firmwares da comunidade isso abre o modo de atualização. Depois clique em Voltar ao original de novo. Se não mudar nada, use o jeito 2.</p>
+        <p class="sosmk sub"><b>Todas as teclas tocam dó depois da volta?</b> Os ajustes de fábrica ficaram estragados. A <a href="https://genkigenki.github.io/smk37/" target="_blank" rel="noopener">página do genkigenki</a> tem um reparo para isso, em Repair.</p>
         <h4>Jeito 2: pelo M-Flasher</h4>
-        </div>
         <p class="sub">No M-Flasher, use <b>RESTORE FULL FLASH</b> com o backup que você fez, ou grave em FLASH FIRMWARE o arquivo oficial da M-VAVE para o <span class="nm">SMK-37 Pro</span>.</p>
       </div>
     </details>
@@ -1557,11 +1578,11 @@ exit</pre>
 <script src="fm_fabrica.js?v=1"></script>
 <script src="banco.js?v=c5fee5"></script>
 <script src="fwpkg.js?v=670ff3"></script>
-<script src="oficial.js?v=0096b4"></script>
+<script src="oficial.js?v=8d2e43"></script>
 <script src="motor.js?v=1510"></script>
 <script src="painel_fm1.js?v=4e2712"></script>
 <script src="samples_padrao.js?v=2"></script>
-<script src="app.js?v=2354f3"></script>
+<script src="app.js?v=0d1b10"></script>
 <script src="editor.js?v=1"></script>
 <script src="samples.js?v=a53696"></script>
 <script src="busca.js?v=41a1ea"></script>
@@ -1570,6 +1591,6 @@ exit</pre>
 <script src="pendrive_som.js?v=3"></script>
 <script src="pendrive.js?v=3ba363"></script>
 <script src="video.js?v=1"></script>
-<script src="idioma.js?v=459e28"></script>
+<script src="idioma.js?v=01e5e2"></script>
 </body>
 </html>
