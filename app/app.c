@@ -4,7 +4,8 @@
  *   pads de cima 1-8             o timbre principal
  *   pads de baixo 1-8            a camada; o mesmo pad de novo: desliga
  *   K1 cutoff  K2 ataque  K3 release  K4 efeito: do timbre (KNOB BANK apagado, banco A) ou da camada (aceso, banco B)
- *   K5 sala do reverb  K6 toque  K7 tom  K8 volume geral (so aparecem na tela com o FADER BANK aceso)
+ *   K5 sala do reverb  K6 toque  K7 livre  K8 volume geral (so aparecem na tela com o FADER BANK aceso)
+ *   (no SMK-37 o tom saiu do K7: um esbarrao mudava o tom e ficava gravado. Agora e o K8 da tela do GLOBE)
  *   no banco B: K5 grave  K6 medio  K7 agudo (o equalizador do som todo); sem camada, K1-K4 ficam apagados
  *   faders                       volume do principal, volume do layer, reverb do principal, reverb do layer
  *   KNOB BANK                    banco A/B dos knobs K1-K4; tambem escolhe de quem e a oitava (OCTAVE -/+)
@@ -87,13 +88,13 @@ typedef struct {
     uint8_t ctrl, fast;                      /* ctrl: modo controlador */
     uint8_t tone[NB1], fx[NB1];
     uint8_t reverb2, release;                /* reverb2: o do layer; release: o do piano (25 = natural) */
-    int8_t moct, transp;                     /* transp: o tom, em semitons (K8) */
+    int8_t moct, transp;                     /* transp: o tom, em semitons (SMK-37: K8 no GLOBE; FM-1: K3 no GLO) */
     uint8_t rsize, master;                   /* rsize: o tamanho do reverb (K6), 50 = o padrao; master: o volume geral (K1) */
     /* o que foi guardado para cada timbre (segurar o pad dele 3 s): volume, reverb, release, oitava, cutoff e efeito;
      * has: quais tem. Sem isso, o timbre volta ao padrao de fabrica cada vez que e escolhido */
     uint8_t has, s_lvl[NB1], s_rev[NB1], s_rel[NB1], s_tone[NB1], s_fx[NB1];
     int8_t s_oct[NB1];
-    uint8_t cur_fab;                         /* 1: estes ajustes ja passaram pelo toque de fabrica novo (CUR_FAB) */
+    uint8_t cur_fab;                         /* 1: estes ajustes ja passaram pelo toque de fabrica novo (CUR_FAB); 2 (SMK-37): e pelo tom zerado (TOM_FAB) */
     uint8_t km_lo, km_hi;                    /* os canais das teclas (bit c: canal c + 1); 0: so o canal 1 */
     /* moct: a oitava so do timbre principal (octave: a das teclas, no controlador) */
     /* da 1.1: ataque e release de cada timbre (K2 e K3, nos dois bancos de knobs) e o ataque guardado (s_rel ja existia);
@@ -129,6 +130,7 @@ enum { GC_PITCH, GC_MOD, GC_KNOB, GC_FADER, GC_PAD, NGC };
 #define CH_TECLAS 17
 #define SET_SEM_OCH ((__builtin_offsetof(settings_t, och) + 3u) & ~3u)   /* a 1.1 publicada em 21/12 */
 #define SET_SEM_EQ ((__builtin_offsetof(settings_t, eq) + 3u) & ~3u)   /* os testes da 1.1 de antes do equalizador */
+#define TOM_FAB (STAGE_SMK ? 2 : 1)          /* a marca de cur_fab dos ajustes de agora */
 #define CUR_FAB (STAGE_SMK ? 2 : 1)          /* o toque de fabrica: PESADO no SMK-37, NORMAL no FM-1 */
 #define SET_V10 __builtin_offsetof(settings_t, atk)   /* o tamanho dos ajustes gravados pela 1.0 */
 static settings_t set;
@@ -372,7 +374,7 @@ static ENXUTA void settings_defaults(void)
     set.rsize = 50;
     set.master = 80;
     set.curve = CUR_FAB;
-    set.cur_fab = 1;
+    set.cur_fab = TOM_FAB;
     set.ped_site = set.cur_site = 255;
     arp_padrao();
     ajustes_neutros(0);
@@ -657,6 +659,7 @@ static uint8_t bt_espera;                    /* 1: parou de procurar para um cel
 #if TEM_PENT && (defined(STAGE_PENDRIVE) || defined(PLAT_HOST))
 static pk_pent pn_t PLAT_POOL;                       /* o timbre que toca do pendrive (pen_som.h) */
 static void pn_inicio(void);
+static int pn_do_pad(int k);
 #endif
 static volatile uint8_t tecl_usb;            /* um teclado MIDI ligado na porta USB (pen_toca.h): ele toca os timbres daqui. 2: saiu */
 static void midi_ch(uint32_t st, uint32_t d1, uint32_t d2)
@@ -1388,6 +1391,10 @@ ENXUTA void app_init(void)
         uint8_t q = nome_marca(k);
         if (!tem_salvo(k) || !q || set.s_quem[k] == q)
             continue;
+#if PEN && TEM_PENT
+        if (set.s_quem[k] && pn_do_pad(k))   /* guardados com o timbre do pendrive deste pad, que ao ligar ainda nao abriu */
+            continue;
+#endif
         if (set.s_quem[k]) {
             poe_salvo(k, 0);
             slot_load(k, k == set.main ? 0 : k == set.layer ? 1 : 2);
@@ -1417,6 +1424,13 @@ ENXUTA void app_init(void)
             set.curve = CUR_FAB;
         set.cur_fab = 1;
     }
+#if STAGE_SMK
+    if (set.cur_fab < TOM_FAB) {             /* ajustes de quando o K7 mudava o tom: muita gente ficou num tom que nao escolheu. Volta
+                                              * a zero uma vez; dali em diante vale o que a pessoa puser no GLOBE */
+        set.transp = 0;
+        set.cur_fab = TOM_FAB;
+    }
+#endif
     ctl_marca();
     apply();
     kmask = kmask_get();
@@ -1624,7 +1638,7 @@ static ENXUTA void draw_head(void)
         fim = 1;
 #endif
     } else {
-        cv_text(12, 4, &F_TXT, set.ctrl ? (TEM_BLE && stage_ble_estado() == 2 ? "STAGE 37  \xB7  CONTROLADOR  \xB7  BT" : "STAGE 37  \xB7  CONTROLADOR") : sem_banco ? "SEM TIMBRES: INSTALE PELO SITE" :
+        const char *e = set.ctrl ? (TEM_BLE && stage_ble_estado() == 2 ? "STAGE 37  \xB7  CONTROLADOR  \xB7  BT" : "STAGE 37  \xB7  CONTROLADOR") : sem_banco ? "SEM TIMBRES: INSTALE PELO SITE" :
 #if PEN
                 pen.atual >= 0 ? pen.pausa ? "STAGE 37  \xB7  PENDRIVE ||" : "STAGE 37  \xB7  PENDRIVE \xBB" :
                 tecl_usb == 1u ? "STAGE 37  \xB7  TECLADO USB" :
@@ -1633,10 +1647,11 @@ static ENXUTA void draw_head(void)
 #if BT_MOD
                 bt_on == 1 ? "STAGE 37  \xB7  BT" :
 #endif
-                ui.tb ? "STAGE 37  \xB7  BANCO 2" : "STAGE 37", K_VERDE);
+                ui.tb ? "STAGE 37  \xB7  BANCO 2" : "STAGE 37";
         int o = set.ctrl ? set.octave : set.moct;
         if (set.transp) {
-            cat_(t, "TOM ");
+            cat_(t, "TRANSPOSE");        /* no topo so "TRANSP ": a palavra inteira nao cabe ao lado de PENDRIVE. E a mesma */
+            t[6] = ' ', t[7] = 0;        /* palavra do GLOBE, cortada aqui, para nao gastar outra na memoria */
             if (set.transp > 0) cat_(t, "+");
             num_(t, set.transp);
             if (o) cat_(t, "  ");
@@ -1653,7 +1668,11 @@ static ENXUTA void draw_head(void)
             cat_(t, "/3");
         }
 #endif
-        cv_text(fim - text_w(&F_TXT, t), 4, &F_TXT, t, K_TEXTO);
+        int32_t w = text_w(&F_TXT, t);
+        if (e[8] == ' ' && text_w(&F_TXT, e) + w > fim - 20)   /* os dois nao cabem (pendrive tocando + transpose + oitava): */
+            e += 13;                                           /* o nome da esquerda perde o "STAGE 37 . " da frente */
+        cv_text(12, 4, &F_TXT, e, K_VERDE);
+        cv_text(fim - w, 4, &F_TXT, t, K_TEXTO);
         if (bat_lvl)
             draw_bat(214, 7);
     }
@@ -1786,10 +1805,10 @@ static ENXUTA void draw_knobs(void)
         lab[0] = "GRAVE", lab[1] = "M\xC9" "DIO", lab[2] = "AGUDO", lab[3] = "MASTER";
         val[0] = set.eq[0], val[1] = set.eq[1], val[2] = set.eq[2], val[3] = set.master;
     } else if (ui.page) {
-        lab[0] = "SALA", lab[1] = "VELOCITY", lab[2] = "TOM", lab[3] = "MASTER";
+        lab[0] = "SALA", lab[1] = "VELOCITY", lab[2] = STAGE_SMK ? "" : "TRANSP", lab[3] = "MASTER";   /* SMK-37: o K7 ficou livre */
         val[0] = set.rsize;
         val[1] = set.curve == 3 ? 100 : 25 + 25 * set.curve;
-        val[2] = set.transp;
+        val[2] = STAGE_SMK ? 0 : set.transp;
         val[3] = set.master;
     } else {
         lab[0] = "CUTOFF", lab[1] = "ATAQUE", lab[2] = "RELEASE", lab[3] = FXN[fx];
@@ -1803,7 +1822,7 @@ static ENXUTA void draw_knobs(void)
         int32_t x = 8 + i * 58, a, b, pc = set.ctrl ? ui.cc[ui.kb * 8 + i] * 100 / 127 : val[i];
         int p2 = !set.ctrl && ui.page;
         int eqk = !set.ctrl && (STAGE_SMK ? ui.page && ui.edit : ui.page == 2) && i < 3;   /* o equalizador */
-        int gk = !set.ctrl && STAGE_SMK && ui.page && !ui.edit;           /* sala, velocity, tom */
+        int gk = !set.ctrl && STAGE_SMK && ui.page && !ui.edit;           /* sala, velocity */
         char t[8] = "";
         if (set.ctrl)
             on = 1;
@@ -1815,8 +1834,6 @@ static ENXUTA void draw_knobs(void)
             on = p2 || (!kb_off() && (i != 1 || has_atk()) && (i != 2 || has_rel()) && (i != 3 || fx));
         if (eqk)
             pc = (set.eq[i] + 12) * 100 / 24;
-        else if (gk && i == 2)
-            pc = (set.transp + 12) * 100 / 24;
         else if (gk && i == 1)
             pc = set.curve == 3 ? 100 : 25 + 25 * set.curve;
         for (b = 0; b < 44; b++)
@@ -2145,7 +2162,10 @@ static ENXUTA void draw_menu(void)
         menu_canal(0, "K5", GC_PITCH);
         menu_canal(1, "K6", GC_MOD);
         menu_row(48, "K7", "PEDAL", PEDN[set.ped]);
-        menu_row(68, "K8", "VELOCITY", CURVA[set.curve]);
+        t[0] = 0;
+        cat_(t, set.transp > 0 ? "+" : "");
+        num_(t, set.transp);
+        menu_row(68, "K8", "TRANSPOSE", t);        /* (o velocity fica no K6 de tocar) */
     } else {
         t[0] = 0;
         chan_text(t, 14);
@@ -2266,10 +2286,11 @@ static ENXUTA void input_menu(uint32_t sh, uint32_t pads)
             changed();
         }
     }
-    if ((e = plat_enc(EN_PRESET))) {
+    if ((e = plat_enc(EN_PRESET))) {         /* K8: o tom, em semitons (vale para as proximas notas) */
         mpag_(1);
-        set.curve = (uint8_t)clamp(set.curve + (e > 0 ? 1 : -1), 0, 3);
+        set.transp = (int8_t)clamp(set.transp + (e > 0 ? 1 : -1), -12, 12);
         changed();
+        ui.head = 1;
     }
     ui.pot = (int)plat_master();  /* o K5 nao pula ao sair */
     if (set.ctrl)
@@ -2914,7 +2935,7 @@ static ENXUTA void draw_glo(void)
     carta(6, 0, 228, 90, K_CARTA);
     menu_row(8, "K1", "CANAL MIDI", c);
     menu_row(28, "K2", "VELOCITY", CURVA[set.curve]);
-    menu_row(48, "K3", "TOM", t);
+    menu_row(48, "K3", "TRANSPOSE", t);
     menu_row(68, "K4", "SALA DO REVERB", k);
     cv_blit(0, 84);
     cv_begin(240, 64, K_FUNDO);
@@ -3899,13 +3920,7 @@ static ENXUTA void input(void)
         pg58();
         if (ui.fz) app_say("VELOCITY", CURVA[set.curve]);
     }
-    if ((e = plat_enc(EN_ALGO))) {           /* K7: o tom, em semitons (vale para as proximas notas) */
-        set.transp = (int8_t)clamp(set.transp + (e > 0 ? 1 : -1), -12, 12);
-        changed();
-        ui.head = 1;
-        pg58();
-        if (ui.fz) say_n("TOM", set.transp, 1);
-    }
+    plat_enc(EN_ALGO);                       /* K7: livre (le e joga fora, para o giro nao sobrar para a tela do GLOBE) */
     if ((e = plat_enc(EN_PRESET))) {         /* K8: o volume geral */
         step(&set.master, e);
         pg58();
@@ -4204,6 +4219,8 @@ int app_expect(const char *what, int *got)
     else if (!strcmp(what, "nr_div")) *got = nr_d();
 #ifdef PLAT_HOST
     else if (!strcmp(what, "leslie_velho")) *got = set.fast = 1, plat_store_save(OBJ_SETTINGS, &set, sizeof set);
+    else if (!strcmp(what, "tom_velho")) *got = 1, set.transp = -1, set.cur_fab = 1, plat_store_save(OBJ_SETTINGS, &set, sizeof set);   /* como quem esbarrou no K7 antes do tom ir para o GLOBE */
+    else if (!strcmp(what, "cur_fab")) *got = set.cur_fab;
 #endif
     else if (!strcmp(what, "ar_bpm")) *got = set.ar_bpm;
     else if (!strcmp(what, "ar_div")) *got = set.ar_div;

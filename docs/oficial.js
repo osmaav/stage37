@@ -62,6 +62,16 @@
     }
     return true;
   }
+  // o flash.bin (tipo 0) de uma imagem ja conferida
+  function flashDe(img) {
+    const rd = (a, o, n) => { let v = 0; for (let i = 0; i < n; i++) v += a[o + i] * 2 ** (8 * i); return v; };
+    const count = rd(jlDec(img.subarray(0, 0x40)), 8, 2);
+    for (let i = 0; i < count; i++) {
+      const e = jlDec(img.subarray(0x40 + i * 0x50, 0x90 + i * 0x50));
+      if (rd(e, 0, 2) === 0) return img.slice(rd(e, 8, 4), rd(e, 8, 4) + rd(e, 12, 4));
+    }
+    throw new Error('sem flash.bin');
+  }
   // a imagem que o teclado enxerga: o .fwsc sem os bytes marcadores (20 blocos, ou a contagem achada quando os CRCs batem)
   function layout(f) {
     const n = blockCount(f);
@@ -101,7 +111,7 @@
     try { product = productOf(bytes); lay = layout(bytes); } catch (_) { /* nao e um pacote */ }
     if (k) {
       if (!lay || !filesOk(lay.image) || !k.product.startsWith(product)) throw ruim('estragado', 'o arquivo não passou na conferência');
-      return { chave: k.chave, nome: k.nome, product: k.product, image: lay.image, blocks: lay.blocks };
+      return { chave: k.chave, nome: k.nome, product: k.product, image: lay.image, blocks: lay.blocks, flash: flashDe(lay.image) };
     }
     const m = /^(.+)_(\d+)$/.exec(product);
     if (m && Number(m[2]) > 99) throw ruim('comunidade', product);

@@ -65,6 +65,7 @@
   section p { max-width:820px; }
   .passos { max-width:820px; padding-left:22px; }
   .passos li { margin:7px 0; }
+  .cmd { font:14.5px/1.75 ui-monospace, Consolas, "SF Mono", monospace; color:var(--branco); background:var(--fundo); border:1px solid var(--linha); border-radius:8px; padding:12px 16px; margin:4px 0 0 22px; max-width:420px; white-space:pre; overflow-x:auto; }
   .tab { border-collapse:collapse; width:100%; max-width:860px; font-size:14.5px; }
   .tab td { border-bottom:1px solid var(--linha); padding:8px 10px 8px 0; vertical-align:top; }
   .tab td:first-child { color:var(--branco); font-weight:600; width:34%; }
@@ -993,6 +994,7 @@
       <div id="pen2">
       <h4>Copie para o pendrive</h4>
       <p class="sub">Use um pendrive formatado em FAT32 e copie os arquivos soltos, fora de pastas. O teclado mostra até 64, na ordem em que foram copiados: copie na ordem em que quer ver.</p>
+      <p class="sub">O teclado mostrou PENDRIVE SEM FAT32? Veja <a href="#pendrive" data-abre="penfmt">como formatar o pendrive</a>.</p>
       <p class="sub">Use nomes curtos, de até 30 letras. Do nome, o teclado só guarda o começo: dois arquivos compridos que começam igual se confundem, e o pad pode tocar o errado.</p>
       </div>
       <div id="pen3">
@@ -1000,6 +1002,43 @@
       <p class="sub">Use um adaptador OTG com alimentação: USB-C no teclado, entrada USB-A para o pendrive e entrada para o carregador. Um cabo OTG em Y também serve. Cabo ou hub de USB-C para USB-C não funciona.</p>
       <p class="sofm1 sub">O pendrive ocupa a porta USB do FM-1. O teclado que toca os timbres entra pelo Bluetooth ou pelo cabo, no MIDI IN.</p>
       </div>
+      </div>
+    </details>
+    <details class="dobra topico" id="penfmt">
+      <summary><span class="tt"><span class="tit">Formatar o pendrive</span><small class="res">Quando o teclado mostra PENDRIVE SEM FAT32</small></span></summary>
+      <div class="dentro">
+      <p class="sub" id="penfmt1">O teclado lê pendrive em FAT32 com a tabela de partição do tipo MBR. Se a tabela for GPT, ele mostra PENDRIVE SEM FAT32 mesmo com o pendrive em FAT32. Formatar pelo botão direito do Windows não troca essa tabela, e por isso formatar de novo não resolve.</p>
+      <p class="sub"><b>Refazer o pendrive apaga tudo o que está nele.</b> Copie antes o que quiser guardar. Prefira um pendrive de até 32 GB: os maiores costumam vir em exFAT, que o teclado não lê.</p>
+      <h4>No Windows, veja como ele está</h4>
+      <ol class="passos">
+        <li>Clique com o botão direito no menu Iniciar e abra Gerenciamento de Disco.</li>
+        <li>Na parte de baixo, clique com o botão direito no quadro do pendrive, à esquerda, onde está escrito Disco 1 ou Disco 2. Abra Propriedades.</li>
+        <li>Na aba Volumes, leia a linha Estilo de partição.</li>
+      </ol>
+      <p class="sub">Se estiver MBR, o pendrive está certo e a causa é outra: confira o adaptador e o carregador em <a href="#pendrive" data-abre="dlig">copiar e ligar o pendrive</a>, ou teste com outro pendrive. Se estiver GPT, refaça como está abaixo.</p>
+      <h4>No Windows, refaça em MBR</h4>
+      <ol class="passos">
+        <li>Tire do computador os outros pendrives e HDs externos, para não escolher o disco errado.</li>
+        <li>Abra o menu Iniciar, digite diskpart e aperte Enter. O Windows pede permissão: responda Sim.</li>
+        <li>Digite list disk e aperte Enter. Ache o pendrive pelo tamanho (um de 32 GB aparece com uns 29 GB) e guarde o número dele.</li>
+        <li>Digite uma linha por vez, com Enter depois de cada uma. No lugar do N vai o número do pendrive.</li>
+      </ol>
+      <pre class="cmd">select disk N
+clean
+convert mbr
+create partition primary
+format fs=fat32 quick
+exit</pre>
+      <p class="sub">Confira o número antes do clean: ele apaga inteiro o disco escolhido. Se o pendrive não aparecer no computador depois, tire e ponha de novo.</p>
+      <h4>No Mac</h4>
+      <ol class="passos">
+        <li>Abra o Utilitário de Disco.</li>
+        <li>No menu Visualizar, escolha Mostrar Todos os Dispositivos.</li>
+        <li>Na lista da esquerda, clique no pendrive em si, na linha de cima, e não no volume que fica embaixo dele.</li>
+        <li>Clique em Apagar. Em Esquema, escolha Registro de Inicialização Principal (MBR). Em Formato, escolha MS-DOS (FAT).</li>
+        <li>Clique em Apagar de novo para confirmar.</li>
+      </ol>
+      <p class="sub">Formatou pelo celular e o aviso continua? Refaça num computador, por um desses dois caminhos.</p>
       </div>
     </details>
     <details class="dobra topico sosmk" id="tecusb">
@@ -1063,7 +1102,7 @@
       <tr><td>Knob 4</td><td>Efeito do timbre: Chorus, Tremolo, Leslie ou Abertura, conforme o timbre. No órgão, é a velocidade do Leslie, de lento a rápido.</td></tr>
       <tr><td>Knob 5</td><td>Tamanho da sala do reverb, de sala curta a catedral. Só muda depois que você mexe nele.</td></tr>
       <tr><td>Knob 6</td><td>Sensibilidade das teclas (velocity): leve, normal, pesado ou fixo. Vem de fábrica no pesado.</td></tr>
-      <tr><td>Knob 7</td><td>Transpose, de −12 a +12 semitons. O visor mostra TOM enquanto estiver ligado.</td></tr>
+      <tr><td>Knob 7</td><td>Livre. O transpose agora fica no GLOBE: aperte GLOBE e gire o knob 8.</td></tr>
       <tr><td>Knob 8</td><td>Volume master.</td></tr>
     </table>
     <p class="sub">Essa é a lista do banco A. O botão <b>KNOB BANK</b> passa para o banco B (o botão fica aceso) e de volta:</p>
@@ -1147,7 +1186,7 @@
       <tr><td>Knob 5</td><td>Canal do pitch.</td></tr>
       <tr><td>Knob 6</td><td>Canal da modulação.</td></tr>
       <tr><td>Knob 7</td><td>Pedal: sustain automático, normal ou invertido, ou pedal de expressão.</td></tr>
-      <tr><td>Knob 8</td><td>Sensibilidade das teclas: leve, normal, pesado ou fixo.</td></tr>
+      <tr><td>Knob 8</td><td>Transpose, de −12 a +12 semitons. O visor mostra TRANSP enquanto estiver ligado. A sensibilidade das teclas fica no knob 6, fora do GLOBE.</td></tr>
     </table>
     <p class="sub">Atalho para os canais: segure GLOBE e toque uma das 16 primeiras teclas (canal das teclas) ou um pad (canal dos pads). Os canais dos pads, knobs e faders valem no modo controlador; se você enviar pelo site um mapa com outros canais, passam a valer os do site. A tela também mostra a carga do processador.</p>
     </div>
@@ -1235,7 +1274,7 @@
     <table class="tab">
       <tr><td>Knob 1</td><td>Canal MIDI que o FM-1 ouve: todos, ou só um de 1 a 16.</td></tr>
       <tr><td>Knob 2</td><td>Sensibilidade do toque (velocity): leve, normal, pesado ou fixo.</td></tr>
-      <tr><td>Knob 3</td><td>Tom, de −12 a +12 semitons.</td></tr>
+      <tr><td>Knob 3</td><td>Transpose, de −12 a +12 semitons.</td></tr>
       <tr><td>Knob 4</td><td>Tamanho da sala do reverb.</td></tr>
     </table>
     <p class="sub">A tela também mostra a carga do processador. Uma mensagem de Program Change do outro teclado, de 1 a 16, escolhe o timbre.</p>
@@ -1344,6 +1383,8 @@
       <tr><td>Pausa na música do pendrive</td><td>SEQ PLAY pausa e continua do mesmo ponto. Para parar de vez, segure 1 segundo. O knob 2 avança e volta 5 segundos.</td></tr>
       <tr><td>Partes da música</td><td>Marque estrofe, refrão e ponte no site, na aba Pendrive. No teclado, as setas escolhem a próxima parte, e a troca acontece quando a de agora acabar.</td></tr>
       <tr><td>Mudar o tom da música</td><td>O knob 3 sobe ou desce até 6 meios tons, sem mudar o andamento. Subindo mais de 3, a música pode dar uma engasgada.</td></tr>
+      <tr><td>Transpose no GLOBE</td><td>O transpose saiu do knob 7, onde um esbarrão mudava o tom do teclado sem querer. Agora é GLOBE e knob 8, e a tela mostra TRANSPOSE. Ao atualizar, ele volta a zero uma vez. Mudou em 30/12: quem já tinha a beta 10 precisa instalar de novo.</td></tr>
+      <tr><td>Ajustes dos timbres do pendrive</td><td>Os ajustes salvos segurando o pad por 3 segundos (volume, release e os outros) se perdiam ao desligar quando o timbre do pad era do pendrive. Agora ficam. Corrigido em 30/12: quem já tinha a beta 10 precisa instalar de novo e salvar os ajustes outra vez.</td></tr>
       <tr><td>Estalo ao trocar o pedal</td><td>Com dois timbres juntos, soltar o pedal na troca de acorde pesava no processador e podia estalar. Ficou cinco vezes mais leve em 29/12. Quem já tinha a beta 10 precisa instalar de novo.</td></tr>
       <tr><td>Nota de órgão que ficava presa</td><td>Acontecia ao tocar a mesma tecla em duas oitavas com o pedal pisado. Corrigido em 29/12. Quem já tinha a beta 10 precisa instalar de novo.</td></tr>
       <tr><td>Cordas e pads sem “zum zum”</td><td>Ao converter um SF2, você escolhe quantas notas gravadas usar. Com 1, o som contínuo repete de forma mais natural com a tecla presa. Não precisa instalar o firmware de novo, só converter o timbre outra vez.</td></tr>
@@ -1516,19 +1557,19 @@
 <script src="fm_fabrica.js?v=1"></script>
 <script src="banco.js?v=c5fee5"></script>
 <script src="fwpkg.js?v=670ff3"></script>
-<script src="oficial.js?v=1322"></script>
+<script src="oficial.js?v=0096b4"></script>
 <script src="motor.js?v=1510"></script>
 <script src="painel_fm1.js?v=4e2712"></script>
 <script src="samples_padrao.js?v=2"></script>
-<script src="app.js?v=c60895"></script>
+<script src="app.js?v=2354f3"></script>
 <script src="editor.js?v=1"></script>
-<script src="samples.js?v=b787b5"></script>
+<script src="samples.js?v=a53696"></script>
 <script src="busca.js?v=41a1ea"></script>
-<script src="guia.js?v=5870ff"></script>
+<script src="guia.js?v=b2c74e"></script>
 <script src="midisuite.js?v=3"></script>
 <script src="pendrive_som.js?v=3"></script>
 <script src="pendrive.js?v=3ba363"></script>
 <script src="video.js?v=1"></script>
-<script src="idioma.js?v=a16ef0"></script>
+<script src="idioma.js?v=459e28"></script>
 </body>
 </html>

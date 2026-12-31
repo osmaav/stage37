@@ -131,7 +131,14 @@
     const pede = el('button', { className: t ? '' : 'forte', textContent: t ? 'Trocar o áudio' : 'Escolher o áudio' });
     pede.onclick = () => arq.click();
     if (!t) {
-      ed.append(el('p', { className: 'rotulo', textContent: 'Que som é?' }), chips, el('p', { className: 'sub', textContent: 'O tipo já deixa o volume, o reverb e o tamanho no ponto. Se você não marcar, o site tenta descobrir pelo nome do arquivo.' }), el('div', { className: 'linha' }, pede, arq));
+      /* o som que veio de fabrica neste lugar, para quem tirou e quer ele de volta */
+      const fab = P.fabrica(i), volta = fab ? el('button', { textContent: 'Voltar o de fábrica: ' + fab }) : null;
+      if (volta) volta.onclick = () => {
+        const n = P.poeFabrica(i);
+        if (n > 0) { fonte[i] = null; novoTipo[i] = ''; desenha(); P.tocaSmp(i); P.msg(`${fab} voltou para o pad ${lugar(i)}. Falta enviar para o teclado.`, 6000); }
+        else P.msg(`${fab} não cabe. Tire um timbre ou use um piano menor.`, 7000);
+      };
+      ed.append(el('p', { className: 'rotulo', textContent: 'Que som é?' }), chips, el('p', { className: 'sub', textContent: 'O tipo já deixa o volume, o reverb e o tamanho no ponto. Se você não marcar, o site tenta descobrir pelo nome do arquivo.' }), el('div', { className: 'linha' }, pede, arq, ...(volta ? [volta] : [])));
       return;
     }
     const f = daFonte(vez), c = B.padLe(t), cv = el('canvas', { height: 130 });

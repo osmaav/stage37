@@ -21,10 +21,16 @@ echo o tom mexido com nota segura: solta no tom em que tocou
 midi USB 90 40 64
 wait 60
 expect notas2 1
-turn PRESET 0
-turn ALGO 2
+echo (o tom agora e o K8 com a tela do GLOBE aberta)
+tap GLO
+wait 100
+expect notas2 1
+turn PRESET 2
 wait 60
 expect notas2 0
+tap GLO
+wait 100
+expect menu 0
 midi USB 90 40 64
 wait 60
 expect notas2 1

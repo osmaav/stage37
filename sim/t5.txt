@@ -1,9 +1,20 @@
 master 3600
 wait 400
 expect rsize 50
+echo o K7 ficou livre: girar nao muda o tom
 turn ALGO 2
 wait 300
+expect transp 0
+echo o tom e o K8 com a tela do GLOBE aberta
+tap GLO
+wait 200
+turn PRESET 2
+wait 300
 expect transp 2
+expect curve 2
+tap GLO
+wait 300
+expect menu 0
 shot tom.png
 out
 keybed 0 down 100
@@ -12,8 +23,16 @@ keybed 0 up
 wait 100
 out
 turn ALGO -20
+wait 300
+expect transp 2
+tap GLO
+wait 200
+turn PRESET -20
 wait 2200
 expect transp -12
+tap GLO
+wait 300
+expect menu 0
 master 4095
 wait 2800
 expect rsize 100

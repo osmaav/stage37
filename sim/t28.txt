@@ -32,7 +32,8 @@ expect mpag 1
 expect ch_pitch 1
 turn PRESET -1
 wait 100
-expect curve 1
+expect transp -1
+expect curve 2
 turn ALGO 1
 wait 100
 expect ped 1
@@ -65,7 +66,8 @@ wait 500
 expect menu 0
 expect kmask 16
 expect ch_knob 2
-expect curve 1
+expect curve 2
+expect transp -1
 echo abre e fecha; o K5 volta a mandar CC sem pular
 tap GLO
 wait 200

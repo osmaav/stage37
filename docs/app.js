@@ -221,6 +221,21 @@
     if (f.length && tam() > bmax()) { f.forEach((k) => { smp[k + B.NSPAD] = null; }); return -1; }
     return f.length;
   }
+  /* o som de fabrica de um lugar so (0 a 7), para quem tirou um e quer ele de volta. fabrica: o nome dele ('' se nao ha);
+   * poeFabrica devolve 1, ou -1 se nao cabe */
+  const fabrica = (i) => { const S = MD().pen && window.PALCO_SAMPLES, p = S && S.samples[i]; return p ? p.name : ''; };
+  function poeFabrica(i) {
+    if (!fabrica(i)) return 0;
+    const S = window.PALCO_SAMPLES, p = S.samples[i], lugar = B.SPAD0 + i % B.NSPAD, eraS = smp[i], eraT = pads[lugar];
+    const t = { id: p.name, name: p.name, sub: 'Sample', cat: 'Samples', type: B.T_SPAD, icon: 5, fx: 0, tipo: p.tipo, q: +p.q || 1, data: ub64(p.b64) };
+    smp[i] = t; pads[lugar] = null;
+    const cabe = tam() <= bmax();
+    smp[i] = eraS; pads[lugar] = eraT;
+    if (!cabe) return -1;
+    if (i < B.NSPAD) cores[lugar] = S.cores[i];
+    poeSmp(i, t, true);
+    return 1;
+  }
   /* os 8 sons de fabrica nos pads 13 a 16 (4 em cima, 4 embaixo), so com esses lugares todos livres. Devolve quantos entraram; -1: nao cabe */
   const kitFalta = () => !!(MD().pen && window.PALCO_SAMPLES && !smp.some(Boolean) && !pads.slice(B.SPAD0, B.SPAD0 + B.NSPAD).some(Boolean));
   function poeKit() {
@@ -349,9 +364,9 @@
 
   /* ---------------------------------------------------------------- o SMK-37 desenhado */
   /* mesmos comandos do firmware (app.c): pads de cima = timbre, de baixo = camada. Knobs no banco A: cutoff, ataque, release e
-   * efeito do timbre, sala, velocity, tom, master; no banco B (KNOB BANK aceso): os quatro da camada, grave, medio, agudo, master.
+   * efeito do timbre, sala, velocity, (K7 livre), master; no banco B (KNOB BANK aceso): os quatro da camada, grave, medio, agudo, master.
    * Aqui so mexem os que a pagina consegue tocar (os outros ficam apagados, com o nome); o equalizador do site e so para ouvir. */
-  const KNA = [['c_tone', 'Cutoff'], [null, 'Ataque'], ['c_rel', 'Release'], ['c_fx', 'Efeito'], [null, 'Sala'], [null, 'Velocity'], [null, 'Tom'], [null, 'Master']];
+  const KNA = [['c_tone', 'Cutoff'], [null, 'Ataque'], ['c_rel', 'Release'], ['c_fx', 'Efeito'], [null, 'Sala'], [null, 'Velocity'], [null, 'Livre'], [null, 'Master']];
   const KNB = [['c_tone2', 'Cutoff'], [null, 'Ataque'], [null, 'Release'], [null, 'Efeito'], ['eq0', 'Grave'], ['eq1', 'Médio'], ['eq2', 'Agudo'], [null, 'Master']];
   let kbB = false;
   const eqv = [0, 0, 0];
@@ -481,7 +496,7 @@
             smk();
           } else if (i >= 2) msg('No teclado, segurar as duas setas por 3 segundos volta o timbre ao de fábrica.', 5000);
           else if (modoCtl) { if (i === 0) cb.k ^= 1; else cb.f ^= 1; smk(); painelCtl(); }
-          else if (i === 0) { kbB = !kbB; controles(); msg(kbB ? 'Banco B: knobs 1 a 4 no layer; 5, 6 e 7 são o equalizador (grave, médio e agudo).' : 'Banco A: knobs 1 a 4 no timbre; 5 a 8 sala, velocity, tom e master.', 5000); }
+          else if (i === 0) { kbB = !kbB; controles(); msg(kbB ? 'Banco B: knobs 1 a 4 no layer; 5, 6 e 7 são o equalizador (grave, médio e agudo).' : 'Banco A: knobs 1 a 4 no timbre; 5 sala, 6 velocity e 8 master. O transpose fica no GLOBE.', 5000); }
           else msg('No teclado, o FADER BANK escolhe quais knobs ficam na tela: 1 a 4 ou 5 a 8. Junto com o KNOB BANK, troca o banco dos pads.', 6000);
         };
         $('botoes2').appendChild(b);
@@ -555,7 +570,7 @@
     'OCT-': 'Desce uma oitava, até −2. Com SEL aceso, muda só o layer.', 'OCT+': 'Sobe uma oitava, até +2. Com SEL aceso, muda só o layer.',
     FX: 'Pânico: solta todas as notas presas.', SEL: 'Aceso, os knobs da página do timbre e a oitava ajustam o layer.',
     ENV: 'Segure 3 segundos: o timbre volta aos ajustes de fábrica.', LFO: 'Leslie do órgão: lento ou rápido.',
-    EDIT: 'Troca a página dos knobs, como o SELECT.', GLO: 'Abre os ajustes gerais: canal MIDI, velocity, tom e sala do reverb. De novo, sai.',
+    EDIT: 'Troca a página dos knobs, como o SELECT.', GLO: 'Abre os ajustes gerais: canal MIDI, velocity, transpose e sala do reverb. De novo, sai.',
     HOME: 'Segura as notas, como um pedal sustain preso. De novo, solta.', SAVE: 'Segure 3 segundos: salva os ajustes do timbre.',
     ARP: 'Um clique liga o arpejador e abre os ajustes. Outro clique sai, e ele continua ligado. Segurar 1,5 segundo desliga.', SEQ: 'Um clique liga a repetição das notas que você segura e abre os ajustes. Outro clique sai, e ela continua ligada. Segurar 1,5 segundo desliga.',
     PLAY: 'Um clique liga a escala e abre os ajustes. Outro clique sai, e ela continua ligada. Segurar 1,5 segundo desliga.', REC: 'Um clique liga o acorde com uma tecla só e abre os ajustes. Outro clique sai, e ele continua ligado. Segurar 1,5 segundo desliga.',
@@ -833,7 +848,7 @@
   $('c_les').onchange = (e) => M.send('leslie', +e.target.value);
   /* o pacote de instalacao: a variante do firmware que os timbres pedem (com ou sem a peca do Rhodes e a do orgao)
    * e o banco colado depois dela; fwpkg.js monta no mesmo formato da fm1-base */
-  const pega = async (f) => { const r = await fetch('fw/' + f + '?v=161'); if (!r.ok) throw new Error('não achei fw/' + f); return new Uint8Array(await r.arrayBuffer()); };
+  const pega = async (f) => { const r = await fetch('fw/' + f + '?v=166'); if (!r.ok) throw new Error('não achei fw/' + f); return new Uint8Array(await r.arrayBuffer()); };
   const variante = () => { const r = pads.some((t) => t && t.type === B.T.RHODES), o = pads.some((t) => t && t.type === B.T.ORGAN); return r && o ? 'completo' : r ? 'sem-orgao' : o ? 'sem-rhodes' : 'basico'; };
   async function pacote() {
     const v = variante();
@@ -867,7 +882,42 @@
     if (!navigator.requestMIDIAccess) { diz('Este navegador não fala com o teclado. Use o Chrome ou o Edge, no computador ou no Android. No iPhone ou iPad, abra pelo aplicativo MIDIWeb Browser, da App Store.'); return null; }
     try { return await navigator.requestMIDIAccess({ sysex: true }); } catch (e) { diz('O navegador não deixou usar MIDI. No Google Chrome, clique no ícone ao lado do endereço do site, deixe “Dispositivos MIDI” em Permitir e clique de novo.'); return null; }
   }
-  const novoUp = async (midi) => { const { Updater } = await import('./fm1ota.js?v=1300'); return new Updater(midi); };
+  /* os nomes que um teclado nosso tem no navegador (a mesma lista de fm1ota.js) */
+  const NOSSO = /fm-?1|smk|elite|mke-p37|starry|felucca|ota|composite|sinco|usb-midi/i;
+  const nosso = (p) => NOSSO.test(p.name || '');
+  const vivos = (m) => [...m.values()].filter((p) => p.state !== 'disconnected');
+  /* fm1ota.js so conversa com o teclado quando a entrada e a saida dele tem o mesmo nome. Ha computador que da nomes
+   * diferentes as duas ("... IN" e "... OUT", "MIDIIN2 (...)" e "MIDIOUT2 (...)"): aqui a saida do teclado passa a
+   * responder pelo nome da entrada. So entra saida com nome de teclado nosso: nada e mandado a outro aparelho */
+  const semLado = (n) => String(n || '').toLowerCase().replace(/midi ?(in|out)\d*|\b(in|out|input|output|entrada|sa[ií]da)\b/g, '').replace(/[^a-z0-9]+/g, '');
+  function pares(midi) {
+    const veste = (o, nome) => ({ get name() { return nome; }, get state() { return o.state; }, open: () => o.open(), send: (b) => o.send(b) });
+    return {
+      get inputs() { return midi.inputs; },
+      get outputs() {
+        const m = new Map(midi.outputs), outs = [...m.entries()], ins = vivos(midi.inputs).filter(nosso), dado = new Set();
+        for (const i of ins) {
+          if (outs.some(([, o]) => o.name === i.name)) continue;                                   /* o par certo existe */
+          const livres = outs.filter(([k, o]) => o.state !== 'disconnected' && nosso(o) && !dado.has(k) && !ins.some((x) => x.name === o.name));
+          const par = livres.find(([, o]) => semLado(o.name) === semLado(i.name)) || (livres.length === 1 ? livres[0] : null);
+          if (par) { dado.add(par[0]); m.set(par[0], veste(par[1], i.name)); }
+        }
+        return m;
+      },
+    };
+  }
+  const novoUp = async (midi) => { const { Updater } = await import('./fm1ota.js?v=1300'); return new Updater(pares(midi)); };
+  /* o teclado nao respondeu: o que o navegador esta vendo, para a pessoa saber o que fazer (e mandar a foto da tela) */
+  function naoAchei(midi) {
+    const ins = vivos(midi.inputs), outs = vivos(midi.outputs), e = ins.some(nosso), s = outs.some(nosso);
+    const lista = (l) => (l.length ? l.map((p) => p.name || 'sem nome').join(', ') : 'nenhuma');
+    const ve = ' Entradas que o navegador vê: ' + lista(ins) + '. Saídas: ' + lista(outs) + '.';
+    const fecha = 'feche o M-Flasher, o M-UPGRADE, o Midi Suite, o programa de gravação e as outras abas deste site, tire e ponha o cabo USB e clique de novo.';
+    if (!e && !s) return 'Não achei o teclado: o navegador não está vendo ele. Confira se ele está ligado, troque o cabo ou a porta USB e clique de novo.' + ve;
+    if (e && !s) return 'O navegador recebe do teclado, mas não consegue mandar para ele. Quase sempre é outro programa usando o teclado: ' + fecha + ve;
+    if (!e && s) return 'O navegador manda para o teclado, mas não recebe dele. Quase sempre é outro programa usando o teclado: ' + fecha + ve;
+    return 'O teclado aparece, mas não respondeu. Desligue e ligue o teclado. Se continuar, ' + fecha + ve;
+  }
   /* o firmware que esta no teclado, pela identidade que ele responde ("SMK-37 Pro_016", "ota-SMK-37 Pro_900"). A
    * primeira instalacao so funciona saindo do V016 da M-VAVE: o modo de atualizacao das versoes antigas nao foi feito
    * para este instalador e a instalacao para no meio (a mesma regra da pagina do genkigenki). tipo: 'antigo' (M-VAVE
@@ -910,7 +960,7 @@
     ocupado = true; trava(true); diz('Procurando o teclado…');
     try {
       const visto = await (await novoUp(midi)).find(() => true);
-      if (!visto) diz(ERRO.notfound, 'ruim');
+      if (!visto) diz(naoAchei(midi), 'ruim');
       else {
         visto.link.close();
         const s = situacao(visto.id), [c, t] = SIT[s.tipo](s);
@@ -986,7 +1036,7 @@
       const up = await novoUp(midi);
       st('Procurando o teclado…');
       const visto = await up.find(() => true);                         /* que teclado esta ligado, e com que firmware */
-      if (!visto) { sai(ERRO.notfound); return; }
+      if (!visto) { sai(naoAchei(midi)); return; }
       visto.link.close();
       const s = situacao(visto.id);
       if (s.tipo === 'estranho') { sai(ERRO.model); return; }
@@ -1028,7 +1078,7 @@
       if (ok) { barra(100); st('Pronto! O teclado reiniciou com o Stage 37.'); titulo('Pronto'); enviou(); } else { st(ERRO.stopped); titulo('A instalação parou'); }
     } catch (e) {
       if (e && e.code === 'mismatch') { barra(100); st('Instalado. O teclado respondeu como ' + e.detail + '.'); titulo('Instalado'); enviou(); }
-      else { st((e && ERRO[e.code]) || ('Não deu certo: ' + (e && e.message))); titulo('A instalação parou'); }
+      else { st((e && e.code === 'notfound' ? naoAchei(midi) : e && ERRO[e.code]) || ('Não deu certo: ' + (e && e.message))); titulo('A instalação parou'); }
     }
     sai();
   }
@@ -1058,6 +1108,16 @@
     z.ondragover = (e) => { e.preventDefault(); z.classList.add('sobre'); };
     z.ondragleave = () => z.classList.remove('sobre');
     z.ondrop = (e) => { e.preventDefault(); z.classList.remove('sobre'); ofArquivo(e.dataTransfer.files[0], q); }; }
+  /* a volta sai do Stage 37 (ou de outro firmware da familia): o atualizador dele so aceita o carregador da M-VAVE quando o
+   * comeco da memoria do teclado e igual ao de fabrica, e quem pos o m-bootloader pelo M-Flasher tem outro comeco (ele para
+   * com -5, antes de gravar). Por isso o V016 vai com o nosso carregador, o mesmo da instalacao do Stage 37: o programa
+   * gravado e o da M-VAVE, byte a byte, e o comeco da memoria (de fabrica ou m-bootloader) fica como esta */
+  async function comNossoCarregador(k) {
+    const pkg = FwPkg.ufw(k.flash, await pega(MODELOS[k.chave].dir + 'ota.bin'), k.product), img = new Uint8Array(pkg.length - 20);
+    for (let i = 0; i < 20; i++) img.set(pkg.subarray(i * 0x30, i * 0x30 + 0x2F), i * 0x2F);
+    img.set(pkg.subarray(20 * 0x30), 20 * 0x2F);
+    return img;
+  }
   async function instalarOficial(q) {
     const volta = q === 'vo', { st, barra } = mostra(q + 'status', q + 'bar'), k = ofPkg;
     if (ocupado || !k) return;
@@ -1071,7 +1131,7 @@
       const up = await novoUp(midi);
       st('Procurando o teclado…');
       const visto = await up.find(() => true);
-      if (!visto) { sai(ERRO.notfound); return; }
+      if (!visto) { sai(naoAchei(midi)); return; }
       visto.link.close();
       const s = situacao(visto.id);
       if (s.tipo === 'estranho') { sai(SIT.estranho(s)[1]); return; }
@@ -1090,16 +1150,18 @@
       if (!ok0) { sai('Cancelado. Nada foi enviado.'); return; }
       gravando = true; avisa('gravando');
       if (s.tipo !== 'stage') await aoLado(true);
-      const step = passos(st, barra, Math.ceil(k.image.length / 512));
+      /* saindo de firmware da M-VAVE (ou no modo de atualizacao dele) o arquivo vai como veio */
+      const image = ['stage', 'outro', 'ota-nosso'].includes(s.tipo) ? await comNossoCarregador(k) : k.image;
+      const step = passos(st, barra, Math.ceil(image.length / 512));
       const ota = await up.find((id) => /^ota-/i.test(id.model));      /* parado em modo de atualizacao: o V016 termina */
       let ok = true;
-      if (ota) { ota.link.close(); ok = await up.resume(k.image, step, k.product); } else await up.install(k.image, k.product, step);
+      if (ota) { ota.link.close(); ok = await up.resume(image, step, k.product); } else await up.install(image, k.product, step);
       if (ok) { barra(100); st(volta ? 'Pronto! O teclado voltou ao firmware original V016 da M-VAVE.' : 'Pronto! O teclado está com o firmware V016 da M-VAVE. Agora é só instalar o Stage 37, logo abaixo.'); titulo('Pronto'); document.querySelectorAll('.vteclado').forEach((x) => { x.textContent = ''; }); }
       else { st('O teclado parou de responder. Ligue o cabo de novo e clique no mesmo botão outra vez.'); titulo('A instalação parou'); }
     } catch (e) {
       if (e && e.code === 'mismatch') { barra(100); st('Gravado, mas o teclado respondeu como ' + e.detail + '. Desligue e ligue o teclado e confira em “Ver a versão do meu teclado”.'); titulo('Confira o teclado'); }
       else if (e && e.code === 'stopped') { st('O firmware do teclado não aceitou o arquivo e nada foi gravado. Desligue e ligue o teclado e tente de novo; se repetir, ' + (volta ? 'use o M-Flasher (jeito 2).' : 'use o programa M-UPGRADE da M-VAVE (jeito 1).')); titulo('Nada foi gravado'); }
-      else { st((e && ERRO[e.code]) || ('Não deu certo: ' + (e && e.message))); titulo('A instalação parou'); }
+      else { st((e && e.code === 'notfound' ? naoAchei(midi) : e && ERRO[e.code]) || ('Não deu certo: ' + (e && e.message))); titulo('A instalação parou'); }
     }
     sai();
   }
@@ -1141,11 +1203,15 @@
   function cfgPara(o) {
     if (!o || o.stage37 !== 1 || !Array.isArray(o.pads) || (o.pads.length !== 8 && o.pads.length !== NP)) throw new Error('não é um arquivo de configuração do Stage 37');
     const falta = [];
-    const novos = o.pads.map((p) => {
+    falta.vazios = [];              /* os pads cujo timbre nao veio no arquivo (ver abaixo) */
+    const novos = o.pads.map((p, np) => {
       if (!p) return null;
       if (p.id === 'PIANO LEVE' || p.id === 'COMPACTO') p = { ...p, id: 'PNO COMPACT' };       /* o LEVE saiu na 1.3 e o outro so mudou de nome no teste */
       if (p.id === 'GRAND 2') p = { ...p, id: 'HONKY-TONK' };         /* mudou de nome ainda no teste da 1.3 */
       if (p.id) { const t = lib.find((x) => x.id === p.id && x.cat === p.cat) || lib.find((x) => x.id === p.id); if (!t) falta.push(p.id); return t || null; }
+      /* ate 28/12/2026 o site salvava o timbre convertido (SF2, audio, DX7) so pela categoria, sem os dados: o arquivo
+       * nao tem o timbre. O resto abre e o pad fica livre */
+      if (typeof p.b64 !== 'string' && p.type === undefined) { falta.vazios.push(np + 1); return null; }
       if (typeof p.b64 !== 'string' || !(p.type >= 0 && p.type <= 6)) throw new Error('timbre com dados inválidos');
       return { id: String(p.name), name: String(p.name).slice(0, 15), sub: String(p.sub || ''), cat: String(p.cat || ''), type: p.type, icon: p.icon | 0, fx: p.fx | 0, ...(p.tone >= 0 && p.tone <= 100 ? { tone: p.tone | 0 } : {}), ...(p.rev >= 0 && p.rev <= 100 ? { rev: p.rev | 0 } : {}), data: ub64(p.b64) };
     });
@@ -1155,6 +1221,12 @@
       if (!B.padOk(data)) throw new Error('sample com dados inválidos');
       return { id: B.limpa(String(p.name)), name: B.limpa(String(p.name)), sub: 'Sample', cat: 'Samples', type: B.T_SPAD, icon: 5, fx: 0, tipo: String(p.tipo || '').slice(0, 11), q: +p.q || 1, data };
     }) : [];
+    const mesmo = (a, b) => a.length === b.length && a.every((v, k) => v === b[k]);
+    novos.forEach((t, k) => {
+      if (!t || t.cat !== 'Seus timbres' || lib.includes(t)) return;
+      const ja = lib.find((x) => x.cat === t.cat && x.name === t.name && x.type === t.type && x.fx === t.fx && x.tone === t.tone && x.rev === t.rev && mesmo(x.data, t.data));
+      if (ja) novos[k] = ja; else lib.push(t);
+    });
     for (let i = 0; i < NP; i++) pads[i] = novos[i] || null;
     for (let i = 0; i < B.NSAMP; i++) { smp[i] = sons[i] || null; if (smp[i]) pads[B.SPAD0 + i % B.NSPAD] = null; }
     if (sons.length && sons.length <= B.NSPAD) poeBateria();      /* guardada antes da beta 6, que so tinha os samples de cima */
@@ -1230,7 +1302,7 @@
     try {
       const falta = cfgPara(JSON.parse(await f.text()));
       const cabe = tam() <= bmax();
-      msg(`Configuração "${$('cfgnome').value || f.name}" aberta.` + (falta.length ? ` Não achei na biblioteca: ${falta.join(', ')} (${FM1() ? 'a tecla ficou livre' : 'o pad ficou livre'}).` : '') + (cabe ? '' : ' Mas não coube tudo: veja embaixo do medidor o que tirar.'), 7000);
+      msg(`Configuração "${$('cfgnome').value || f.name}" aberta.` + (falta.length ? ` Não achei na biblioteca: ${falta.join(', ')} (${FM1() ? 'a tecla ficou livre' : 'o pad ficou livre'}).` : '') + (falta.vazios.length ? ` O timbre ${FM1() ? 'da tecla' : 'do pad'} ${falta.vazios.join(', ')} não veio: este arquivo é de uma versão antiga do site, que não guardava o timbre convertido. Converta de novo e salve a configuração outra vez.` : '') + (cabe ? '' : ' Mas não coube tudo: veja embaixo do medidor o que tirar.'), falta.vazios.length ? 15000 : 7000);
       if (doInicio) irEnvio();
       avisa('config');
     } catch (err) {
@@ -1269,7 +1341,7 @@
     if (held.size) held.forEach((n) => M.send('on', n, 96));
     else if (toca) { const base = 60; M.seq([[10, 'on', base, 92], [10, 'on', base + 4, 84], [10, 'on', base + 7, 84], [900, 'off', base], [900, 'off', base + 4], [900, 'off', base + 7]]); }
   }
-  window.Palco = { smp, poeSmp, bateFalta, poeBateria, kitFalta, poeKit, tocaSmp, corSmp, corDe, sel: () => sel, editou, msg, pads, lib, escolher, cfgDe, cfgPara, cores, ctlAtual: () => ctl, bmax, tudo, pacote, variante, modelo: () => modelo, poeModelo,
+  window.Palco = { fabrica, poeFabrica, smp, poeSmp, bateFalta, poeBateria, kitFalta, poeKit, tocaSmp, corSmp, corDe, sel: () => sel, editou, msg, pads, lib, escolher, cfgDe, cfgPara, cores, ctlAtual: () => ctl, bmax, tudo, pacote, variante, modelo: () => modelo, poeModelo,
     poeMapa: (c, nome) => { poeCtl(ctlDe(c), nome); painelCtl(); smk(); msg(`Mapa "${$('mapanome').value}" aberto.`, 5000); avisa('mapa'); } };   /* o mapa que veio do Midi Suite (midisuite.js) */
   teclado();
   if (navigator.permissions && navigator.requestMIDIAccess)        /* so conecta sozinho se a pessoa ja permitiu antes */

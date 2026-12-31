@@ -228,10 +228,17 @@ echo TOM +2: a escala e a das teclas (A menor vira B menor)
 tap HOME
 wait 200
 expect ctrl 0
-turn ALGO 1
+echo (o tom agora e o K8 com a tela do GLOBE aberta)
+tap GLO
+wait 200
+turn PRESET 1
 wait 50
-turn ALGO 1
+turn PRESET 1
 wait 100
+tap GLO
+wait 200
+expect menu 0
+expect transp 2
 tap HOME
 wait 200
 out

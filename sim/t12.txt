@@ -17,7 +17,7 @@ wait 100
 expect edit 0
 turn ALGO 3
 wait 300
-expect transp 3
+expect transp 0
 shot p1.png
 wait 4500
 turn PRESET -5
