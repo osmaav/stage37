@@ -1,0 +1,17 @@
+Stage 37 1.4.0 TESTE C - código-fonte do teste (GPL-3.0)
+
+Esta pasta guarda os arquivos de código que mudaram em relação ao
+repositório (https://github.com/williamteclado/stage37, commit d8a438a).
+Os firmwares desta página de teste foram compilados com eles.
+
+Para montar igual: copie estes arquivos por cima dos de mesmo nome no
+repositório e compile como explica o README.
+
+O que muda em relação à beta 10:
+- reserva de som (um bloco de áudio pronto na frente), no SMK-37;
+- knobs (CC) e Program Change vindos de outro teclado;
+- endereço Bluetooth fixo, que não muda a cada ligada;
+- áudio por USB: conserto de estalos; K7 vira o volume do som que entra pelo USB;
+- FM-1: entrada MIDI sem atraso com muitas mensagens.
+
+É uma versão de teste. O firmware oficial continua sendo o da página principal.

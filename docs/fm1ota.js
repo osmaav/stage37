@@ -74,6 +74,11 @@ function parseIdentity(pkt) {
   return m ? { text: txt, model: m[1], version: parseInt(m[2], 10) } : null;
 }
 
+// Stage 37: the SMK-37 Pro, SMK-37 Elite, MKE-P37 and Starrykey 37 Play are one keyboard under several model names (some
+// firmwares report just "SMK-37"); an FM-1 is another device and never gets their package, nor they an FM-1's
+const SMK = /^(ota-)?(SMK-37([ +].*)?|MKE-P37|STARRYKEY-37.*)$/i;
+export const sameDevice = (a, b) => a.replace(/^ota-/i, "") === b.replace(/^ota-/i, "") || (SMK.test(a) && SMK.test(b));
+
 // one MIDI in/out pair with a SysEx queue
 class Link {
   constructor(input, output) {
@@ -145,14 +150,15 @@ export class Updater {
   constructor(access, log) {
     this.access = access;
     this.log = log || (() => {});
+    this.known = new Set();   // Stage 37: port names outside the list that answered as one of our models
   }
 
   // every in/out pair with the same port name that answers the handshake
-  async find(filter) {
+  async find(filter, any = false) {
     const outs = [...this.access.outputs.values()];
     for (const input of this.access.inputs.values()) {
       if (input.state === "disconnected") continue;
-      if (!/fm-?1|smk|elite|mke-p37|starry|felucca|ota|composite|sinco|usb-midi/i.test(input.name || "")) continue;   // never probe other gear
+      if (any === !!this.listed(input)) continue;   // the listed names first; other gear only when asked (findAny)
       const output = outs.find((o) => o.name === input.name) || (outs.length === 1 ? outs[0] : null);
       if (!output) continue;
       try { await input.open(); await output.open(); } catch (_) { continue; }
@@ -162,6 +168,17 @@ export class Updater {
       link.close();
     }
     return null;
+  }
+
+  listed(port) { return /fm-?1|smk|elite|mke-p37|starry|felucca|amber ?37|ota|composite|sinco|usb-midi/i.test(port.name || "") || this.known.has(port.name); }
+
+  // Stage 37: a keyboard under a name we do not know (another firmware). Only when no listed port answers, the other
+  // ports get the identity query alone (a SysEx other gear ignores), and only an SMK-37 or an FM-1 is accepted
+  async findAny(filter) {
+    const ours = (id) => (SMK.test(id.model) || /^(ota-)?FM-1$/i.test(id.model)) && (!filter || filter(id));
+    const dev = (await this.find(filter)) || (await this.find(ours, true));
+    if (dev) this.known.add(dev.name);
+    return dev;
   }
 
   async waitFor(filter, ms) {
@@ -177,12 +194,12 @@ export class Updater {
   // serve read requests until the device asks for one of the finish addresses; stops early
   // when the port disappears (lost: true) instead of waiting out idleMs
   async serve(link, image, finishAddr, idleMs, onProgress) {
-    let served = 0, last = Date.now();
+    let served = 0, last = Date.now(), addr = -1;
     for (;;) {
       const pkt = await link.read(1000);
       if (!pkt) {
         if (link.lost) return { served, finished: false, lost: true };
-        if (Date.now() - last > idleMs) return { served, finished: false };
+        if (Date.now() - last > idleMs) return { served, finished: false, addr };
         continue;
       }
       const r = parseRequest(pkt);
@@ -198,25 +215,30 @@ export class Updater {
       if (!link.send(response(r.addr, Array.from(image.subarray(r.addr, r.addr + r.len)), r.fl))) {
         return { served, finished: false, lost: true };
       }
-      served++;
+      served++; addr = r.addr;
       if (onProgress) onProgress(served, r.addr);
     }
   }
 
-  // full install: running firmware -> loader -> new firmware
-  async install(image, product, onStep) {
+  // full install: running firmware -> loader -> new firmware. chosen (Stage 37): the person said which model it is, so
+  // another name of the same keyboard is accepted
+  async install(image, product, onStep, chosen = false) {
     const step = onStep || (() => {});
     const dev = await this.find((id) => !IS_OTA(id));
     if (!dev) throw fail("notfound", "FM-1 not found (USB cable, and no other app using it?)");
     const [model] = product.split("_");
-    if (dev.id.model !== model) { dev.link.close(); throw fail("model", `the device is ${dev.id.text}, the package is for ${product}`); }
+    if (dev.id.model !== model && !(chosen && sameDevice(dev.id.model, model))) { dev.link.close(); throw fail("model", `the device is ${dev.id.text}, the package is for ${product}`); }
     if (dev.id.open) await this.arm(dev, image, product);
     step("start", dev.id.text);
     dev.link.send(UPGRADE);
     await sleep(2000);
     const s1 = await this.serve(dev.link, image, 0xE0000000, 8000, (n) => step("verify", n));
     dev.link.close();
-    if (!s1.finished) throw fail(s1.lost ? "lost" : "stopped", `the device ${s1.lost ? "was disconnected" : "stopped"} after ${s1.served} requests: nothing was written`);
+    if (!s1.finished) {
+      const e = fail(s1.lost ? "lost" : "stopped", `the device ${s1.lost ? "was disconnected" : "stopped"} after ${s1.served} requests: nothing was written`);
+      if (!s1.lost) e.refusedAt = s1.addr;   // Stage 37: the last part it asked for, before anything was written
+      throw e;
+    }
     step("loader");
     await sleep(3000);
     const ota = await this.waitFor(IS_OTA, 30000);
@@ -265,10 +287,11 @@ export class Updater {
   // resume: the device is already in update mode (loader) -> true when the write finished. product (the package's
   // identity): the loader's model must be the package's ("ota-" aside), as install() checks the running firmware: an
   // SMK-37's loader never gets an FM-1 package, nor another model's
-  async resume(image, onStep, product) {
+  async resume(image, onStep, product, chosen = false) {
     const ota = await this.find(IS_OTA);
     if (!ota) return false;
-    if (product && ota.id.model.replace(/^ota-/i, "") !== product.split("_")[0]) {
+    const [model] = (product || "").split("_");
+    if (product && ota.id.model.replace(/^ota-/i, "") !== model && !(chosen && sameDevice(ota.id.model, model))) {
       ota.link.close();
       throw fail("model", `the device is in the update mode of ${ota.id.text}, the package is for ${product}`, ota.id.text);
     }

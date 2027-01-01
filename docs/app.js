@@ -857,7 +857,7 @@
     return { v, md, pkg: FwPkg.build(fw, B.buildBank(padsFw(), mapasFw(), cores), ota, { uboot, cfgTool, eq }, md.prod, md.board) };
   }
   /* instalar pelo navegador: o mesmo pacote, mandado ao teclado pelo protocolo de atualizacao por USB-MIDI da
-   * fm1-base (fm1ota.js, MPL-2.0, sem mudanca). O teclado pede os pedacos do arquivo e o site responde. */
+   * fm1-base (fm1ota.js, MPL-2.0; mudou a procura do teclado e a troca com o modelo marcado pela pessoa). O teclado pede os pedacos do arquivo e o site responde. */
   let gravando = false, ocupado = false;
   window.addEventListener('beforeunload', (e) => { if (gravando) { e.preventDefault(); e.returnValue = 'A instalação está em andamento.'; } });
   const ERRO = {
@@ -872,7 +872,7 @@
   };
   /* conta para o guia da primeira instalacao (guia.js) o que aconteceu */
   const avisa = (que, r) => window.dispatchEvent(new CustomEvent('stage37', { detail: { que, r } }));
-  const trava = (x) => { document.querySelectorAll('#instalar, .enviar, #ofinst, #voinst, .verteclado').forEach((b) => { b.disabled = x || ((b.id === 'ofinst' || b.id === 'voinst') && !ofPkg); }); };
+  const trava = (x) => { document.querySelectorAll('#instalar, .enviar, #ofinst, #voinst, .verteclado').forEach((b) => { b.disabled = x || ((b.id === 'ofinst' || b.id === 'voinst') && !(ofPkg && ofPkg.q === b.id.slice(0, 2) && (ofPkg.q === 'of' || ofPkg.chave === voMod))); }); };
   const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   /* o aviso ao lado: na primeira instalacao (saindo do firmware da M-VAVE) o Chrome do Windows costuma congelar inteiro
    * quando o teclado reinicia. Ele precisa estar na tela ANTES do envio, porque a pagina congela junto. So no Windows:
@@ -883,7 +883,7 @@
     try { return await navigator.requestMIDIAccess({ sysex: true }); } catch (e) { diz('O navegador não deixou usar MIDI. No Google Chrome, clique no ícone ao lado do endereço do site, deixe “Dispositivos MIDI” em Permitir e clique de novo.'); return null; }
   }
   /* os nomes que um teclado nosso tem no navegador (a mesma lista de fm1ota.js) */
-  const NOSSO = /fm-?1|smk|elite|mke-p37|starry|felucca|ota|composite|sinco|usb-midi/i;
+  const NOSSO = /fm-?1|smk|elite|mke-p37|starry|felucca|amber ?37|ota|composite|sinco|usb-midi/i;
   const nosso = (p) => NOSSO.test(p.name || '');
   const vivos = (m) => [...m.values()].filter((p) => p.state !== 'disconnected');
   /* fm1ota.js so conversa com o teclado quando a entrada e a saida dele tem o mesmo nome. Ha computador que da nomes
@@ -906,7 +906,7 @@
       },
     };
   }
-  const novoUp = async (midi) => { const { Updater } = await import('./fm1ota.js?v=1300'); return new Updater(pares(midi)); };
+  const novoUp = async (midi) => { const { Updater } = await import('./fm1ota.js?v=1302'); return new Updater(pares(midi)); };
   /* o teclado nao respondeu: o que o navegador esta vendo, para a pessoa saber o que fazer (e mandar a foto da tela) */
   function naoAchei(midi) {
     const ins = vivos(midi.inputs), outs = vivos(midi.outputs), e = ins.some(nosso), s = outs.some(nosso);
@@ -916,6 +916,7 @@
     if (!e && !s) return 'Não achei o teclado: o navegador não está vendo ele. Confira se ele está ligado, troque o cabo ou a porta USB e clique de novo.' + ve;
     if (e && !s) return 'O navegador recebe do teclado, mas não consegue mandar para ele. Quase sempre é outro programa usando o teclado: ' + fecha + ve;
     if (!e && s) return 'O navegador manda para o teclado, mas não recebe dele. Quase sempre é outro programa usando o teclado: ' + fecha + ve;
+    if (ins.concat(outs).some((p) => /amber/i.test(p.name || ''))) return 'O teclado aparece com o firmware Amber 37, mas não respondeu. Se ele está no modo controlador, segure OCT− e OCT+ juntos por 1 segundo, para ir ao modo sintetizador, e clique no botão de novo. Nada foi mudado no teclado.';
     return 'O teclado aparece, mas não respondeu. Desligue e ligue o teclado. Se continuar, ' + fecha + ve;
   }
   /* o firmware que esta no teclado, pela identidade que ele responde ("SMK-37 Pro_016", "ota-SMK-37 Pro_900"). A
@@ -959,7 +960,7 @@
     let achei = 'nada';
     ocupado = true; trava(true); diz('Procurando o teclado…');
     try {
-      const visto = await (await novoUp(midi)).find(() => true);
+      const visto = await (await novoUp(midi)).findAny(() => true);
       if (!visto) diz(naoAchei(midi), 'ruim');
       else {
         visto.link.close();
@@ -1035,7 +1036,7 @@
     try {
       const up = await novoUp(midi);
       st('Procurando o teclado…');
-      const visto = await up.find(() => true);                         /* que teclado esta ligado, e com que firmware */
+      const visto = await up.findAny(() => true);                         /* que teclado esta ligado, e com que firmware */
       if (!visto) { sai(naoAchei(midi)); return; }
       visto.link.close();
       const s = situacao(visto.id);
@@ -1086,20 +1087,47 @@
    * V016 certo e o envio e o mesmo protocolo. Sao dois lugares na aba Instalar, com os mesmos controles: "of", o
    * teclado com firmware antigo da M-VAVE (ou parado em modo de atualizacao); "vo", a volta do Stage 37 (ou de outro
    * firmware da comunidade) para o original */
-  let ofPkg = null;
+  let ofPkg = null, voMod = '';
+  /* a volta: a pessoa marca o modelo escrito no aparelho. Quem manda e essa escolha, nao o nome que o firmware mostra */
+  const voDiz = (t) => { $('vostatus').textContent = t; };
+  function voConfere() {
+    if (!voMod) voDiz('Marque o seu modelo no passo 1.');
+    else if (!ofPkg || ofPkg.q !== 'vo') voDiz('Escolha o arquivo no passo 3.');
+    else if (ofPkg.chave !== voMod) voDiz('O arquivo é do ' + ofPkg.nome + ', mas você marcou ' + MODELOS[voMod].nome + '. Baixe o arquivo do seu modelo no passo 2.');
+    else voDiz('Arquivo certo: firmware ' + ofPkg.v + ' oficial da M-VAVE para o ' + ofPkg.nome + '. Ligue o aparelho e clique em Voltar ao original.');
+    trava(ocupado);
+  }
+  document.querySelectorAll('input[name="vomod"]').forEach((x) => { x.checked = false; x.onchange = () => {
+    if (ocupado) { x.checked = x.value === voMod; return; }
+    voMod = x.value;
+    document.querySelectorAll('[data-vo]').forEach((p) => { p.hidden = p.dataset.vo !== voMod; });
+    poeModelo(voMod); voConfere();
+  }; });
+  /* o FM-1 que recusou o V16: o comeco da memoria dele nao e o do V16. Ai quem volta e o V15 */
+  let voQuer15 = false; try { voQuer15 = !!sessionStorage.getItem('stage37.fm15'); } catch (e) { /* */ }
+  const pede15 = () => { voQuer15 = true; $('vo15').hidden = false; try { sessionStorage.setItem('stage37.fm15', '1'); } catch (e) { /* */ } };
+  if (voQuer15) $('vo15').hidden = false;
   async function ofArquivo(file, q) {
     if (!file || ocupado) return;
     const diz = (t) => { $(q + 'status').textContent = t; };
     ofPkg = null; $(q + 'nome').textContent = file.name; diz('Conferindo o arquivo…');
     try {
-      ofPkg = await window.Oficial.reconhece(new Uint8Array(await file.arrayBuffer()));
-      diz('Arquivo certo: firmware V016 oficial da M-VAVE para o ' + ofPkg.nome + '. Ligue o teclado e clique em ' + (q === 'vo' ? 'Voltar ao original.' : 'Instalar o V016.'));
+      const lido = await window.Oficial.reconhece(new Uint8Array(await file.arrayBuffer()));
+      if (q === 'of' && lido.chave === 'fm1') { diz('Este arquivo é do FM-1. Baixe o V016 do seu teclado pelo link do passo 1.'); trava(false); return; }
+      ofPkg = { ...lido, q };
+      if (q === 'vo') { voConfere(); return; }
+      diz('Arquivo certo: firmware V016 oficial da M-VAVE para o ' + ofPkg.nome + '. Ligue o teclado e clique em Instalar o V016.');
     } catch (e) {
-      diz({
+      diz((q === 'vo' ? {
+        comunidade: 'Este arquivo é de um firmware da comunidade (' + e.message + '), não é o original da M-VAVE. Baixe pelo link do passo 2.',
+        versao: 'Este arquivo é da M-VAVE, mas é a versão V' + e.message + ', que este site não usa. Baixe pelo link do passo 2.',
+        estragado: 'O arquivo está diferente do original da M-VAVE (download incompleto ou arquivo alterado). Baixe de novo pelo link do passo 2 e escolha sem mexer nele.',
+        desconhecido: 'Não reconheci este arquivo como um firmware oficial da M-VAVE. Baixe pelo link do passo 2.',
+      } : {
         comunidade: 'Este arquivo é de um firmware da comunidade (' + e.message + '), não é o original da M-VAVE. Baixe o V016 pelo link do passo 1.',
         versao: 'Este arquivo é da M-VAVE, mas é a versão V' + e.message + '. Precisa ser o V016: baixe pelo link do passo 1.',
         estragado: 'O arquivo parece o V016, mas está diferente do original (download incompleto ou arquivo alterado). Baixe de novo da M-VAVE e escolha sem mexer nele.',
-      }[e.code] || 'Não reconheci este arquivo como o V016 oficial do SMK-37 Pro, do SMK-37 Elite ou do MKE-P37. Se for de outro modelo ou uma versão mais nova, use o programa M-UPGRADE da M-VAVE.');
+      })[e.code] || 'Não reconheci este arquivo como o V016 oficial do SMK-37 Pro, do SMK-37 Elite ou do MKE-P37. Se for de outro modelo ou uma versão mais nova, use o programa M-UPGRADE da M-VAVE.');
     }
     trava(false);
   }
@@ -1118,9 +1146,54 @@
     img.set(pkg.subarray(20 * 0x30), 20 * 0x2F);
     return img;
   }
+  /* a volta ao original com o modelo que a pessoa marcou. O nome que o firmware mostra so barra em dois casos: um FM-1
+   * marcado como SMK-37 (ou o contrario), que sao aparelhos diferentes, e o firmware "SMK-37_9xx", que so aceita o
+   * atualizador dele. Pro, Elite e MKE-P37 sao o mesmo teclado com nomes diferentes: se o nome nao bate, a pessoa confere.
+   * O FM-1 tem dois arquivos: o V16 vai como veio (ele so entra em quem tem o comeco de memoria do V16; os outros recusam
+   * antes de gravar) e ai entra o V15 com o nosso carregador, que cabe em qualquer um. O V16 nunca vai com o nosso
+   * carregador: ele e maior do que a area que o nosso grava no FM-1 */
+  async function voltar(up, s, k, st, barra, sai) {
+    const base = s.texto.replace(/^ota-/i, ''), ehFm = /^FM-?1_/i.test(base), ota = /^ota-/i.test(s.texto);
+    const smk = /^(SMK-37([ +_].*)?|MKE-P37_.*|STARRYKEY-37.*)$/i.test(base), fm = k.chave === 'fm1';
+    if (!ehFm && !smk) { sai('O aparelho ligado responde como ' + s.texto + ' e não é um SMK-37 nem um FM-1. Nada foi enviado.'); return; }
+    if (ehFm !== fm) { sai('Você marcou ' + k.nome + ', mas o aparelho ligado é um ' + (ehFm ? 'FM-1' : 'SMK-37') + ' (responde como ' + s.texto + '). Marque o modelo certo no passo 1. Nada foi enviado.'); return; }
+    if (/^SMK-37_9\d\d$/i.test(base)) { sai('O firmware que está no teclado (' + s.texto + ') só aceita o atualizador dele, por isso a volta não funciona por aqui. Use o M-Flasher (jeito 2). Nada foi enviado.'); return; }
+    const v15 = fm && k.v === 'V15', aberto = s.tipo === 'aberto';
+    if (fm && !v15 && aberto) { pede15(); sai('Seu FM-1 está com o firmware Open da M-VAVE, que só volta com o arquivo V15. Baixe o V15 no aviso acima e escolha ele no passo 3. Nada foi enviado.'); return; }
+    if (fm && s.tipo === 'ota-nosso' && !(v15 && voQuer15)) { sai('O FM-1 está em modo de atualização, de uma instalação que parou. Termine a instalação do Stage 37 nesta aba e depois volte ao original. Nada foi enviado.'); return; }
+    if (v15 && !aberto && !voQuer15) { sai('Comece pelo V16, no link do passo 2. O V15 só entra se o seu FM-1 recusar o V16. Nada foi enviado.'); return; }
+    st('Leia e marque os avisos para continuar.');
+    const outroNome = base.split('_')[0].toLowerCase() !== k.nome.toLowerCase();
+    const ok0 = await confirma('Voltar ao firmware original?', 'O aparelho ligado responde como ' + s.texto + '. Vai ser instalado o firmware original ' + k.v + ' da M-VAVE para o ' + k.nome + '.', [
+      ['O modelo escrito no meu aparelho é ' + k.nome + '.', outroNome ? 'Eu olhei nele agora: o firmware que está nele mostra outro nome.' : 'O arquivo que escolhi é dele.', outroNome],
+      ...(s.tipo === 'oficial' ? [['Ele responde como firmware original da M-VAVE.', 'Mesmo assim quero gravar o original de novo.', true]] : []),
+      ['Sei que os timbres e os ajustes guardados nele podem se perder,', 'junto com a calibração e os aparelhos de Bluetooth. Quem quer uma cópia de tudo faz antes o backup no M-Flasher.'],
+      ['Não vou mexer no cabo USB nem desligar o aparelho', 'até aparecer “Pronto”, e vou deixar esta aba aberta e o computador acordado. Se parar no meio, ligo o cabo de novo e clico no mesmo botão outra vez.'],
+    ], 'Voltar ao original', false);
+    if (!ok0) { sai('Cancelado. Nada foi enviado.'); return; }
+    gravando = true; avisa('gravando');
+    if (s.tipo !== 'stage') await aoLado(true);
+    /* como veio: saindo da M-VAVE antiga, do modo de atualizacao dela, do firmware Open dela e o V16 do FM-1 */
+    const inteiro = fm ? !v15 || aberto || s.tipo === 'ota-mvave' : ['antigo', 'ota-mvave'].includes(s.tipo) || (ota && s.tipo === 'estranho') || /_8\d{6}$/.test(base);
+    const image = inteiro ? k.image : await comNossoCarregador(k), step = passos(st, barra, Math.ceil(image.length / 512));
+    let ok = true;
+    try {
+      if (ota) ok = await up.resume(image, step, k.product, true); else await up.install(image, k.product, step, true);
+    } catch (e) {
+      /* parou lendo o comeco do arquivo (0x400 a 0x43ff): o comeco da memoria deste FM-1 e outro, e nada foi gravado */
+      if (fm && !v15 && e && e.code === 'stopped' && e.refusedAt >= 0x400 && e.refusedAt < 0x4400) {
+        pede15(); st('Este FM-1 não aceita o V16 por aqui, e nada foi gravado. Ele volta com o V15: siga o aviso acima.'); titulo('Nada foi gravado'); return;
+      }
+      throw e;
+    }
+    if (!ok) { st('O aparelho parou de responder. Ligue o cabo de novo e clique no mesmo botão outra vez.'); titulo('A instalação parou'); return; }
+    barra(100); st('Pronto! O aparelho voltou ao firmware original ' + k.v + ' da M-VAVE.'); titulo('Pronto');
+    if (fm) { voQuer15 = false; $('vo15').hidden = true; try { sessionStorage.removeItem('stage37.fm15'); } catch (e) { /* */ } }
+    document.querySelectorAll('.vteclado').forEach((x) => { x.textContent = ''; });
+  }
   async function instalarOficial(q) {
     const volta = q === 'vo', { st, barra } = mostra(q + 'status', q + 'bar'), k = ofPkg;
-    if (ocupado || !k) return;
+    if (ocupado || !k || k.q !== q || (volta && k.chave !== voMod)) return;
     avisa(volta ? 'volta' : 'oficial');
     titulo('Enviando para o teclado');
     const midi = await acessoMidi(st);
@@ -1130,33 +1203,29 @@
     try {
       const up = await novoUp(midi);
       st('Procurando o teclado…');
-      const visto = await up.find(() => true);
+      const visto = await up.findAny(() => true);
       if (!visto) { sai(naoAchei(midi)); return; }
       visto.link.close();
       const s = situacao(visto.id);
+      if (volta) { await voltar(up, s, k, st, barra, sai); sai(); return; }
       if (s.tipo === 'estranho') { sai(SIT.estranho(s)[1]); return; }
-      if (volta && s.tipo === 'oficial') { sai('O seu ' + s.nome + ' já está com o firmware original ' + s.v + ' da M-VAVE. Nada foi enviado.'); return; }
-      if (!volta && (s.tipo === 'stage' || s.tipo === 'outro')) { sai('Este teclado não está com o firmware da M-VAVE (responde como ' + s.texto + '). Este botão é para atualizar o firmware original antigo. Se o seu já está com o Stage 37, não precisa do V016 para instalar de novo; para voltar ao original, veja “Voltar ao firmware original”. Nada foi enviado.'); return; }
+      if (s.tipo === 'stage' || s.tipo === 'outro') { sai('Este teclado não está com o firmware da M-VAVE (responde como ' + s.texto + '). Este botão é para atualizar o firmware original antigo. Se o seu já está com o Stage 37, não precisa do V016 para instalar de novo; para voltar ao original, veja “Voltar ao firmware original”. Nada foi enviado.'); return; }
       if (s.k !== k.chave) { sai('O arquivo é do ' + k.nome + ' e o teclado ligado é um ' + s.nome + '. Baixe o V016 do modelo que está escrito no seu teclado. Nada foi enviado.'); return; }
       st('Leia e marque os avisos para continuar.');
-      const ok0 = await confirma(volta ? 'Voltar ao firmware original?' : 'Instalar o firmware V016 da M-VAVE?', 'Teclado ligado: ' + s.nome + ' (' + s.texto + '). Vai ser instalado o firmware original V016 da M-VAVE para o ' + k.nome + '.', [
+      const ok0 = await confirma('Instalar o firmware V016 da M-VAVE?', 'Teclado ligado: ' + s.nome + ' (' + s.texto + '). Vai ser instalado o firmware original V016 da M-VAVE para o ' + k.nome + '.', [
         ['O arquivo é o do meu teclado:', 'o modelo escrito nele é ' + k.nome + '.'],
-        ...(volta ? [
-          ['Sei que os timbres e os ajustes do Stage 37 saem do teclado.', 'Para ter eles de novo, é só instalar o Stage 37 outra vez.'],
-          ['Se este teclado já teve outros firmwares da comunidade,', 'o da M-VAVE pode refazer os ajustes de fábrica ao ligar, e aí a calibração e os aparelhos de Bluetooth guardados se perdem.'],
-        ] : [['Sei que o firmware do teclado será trocado', 'pelo V016 original, e que o que ele guardou pode ser substituído.']]),
+        ['Sei que o firmware do teclado será trocado', 'pelo V016 original, e que o que ele guardou pode ser substituído.'],
         ['Não vou mexer no cabo USB nem desligar o teclado', 'até aparecer “Pronto”, e vou deixar esta aba aberta e o computador acordado. Se parar no meio, ligo o cabo de novo e clico no mesmo botão outra vez.'],
-      ], volta ? 'Voltar ao original' : 'Instalar o V016', false);
+      ], 'Instalar o V016', false);
       if (!ok0) { sai('Cancelado. Nada foi enviado.'); return; }
       gravando = true; avisa('gravando');
       if (s.tipo !== 'stage') await aoLado(true);
-      /* saindo de firmware da M-VAVE (ou no modo de atualizacao dele) o arquivo vai como veio */
-      const image = ['stage', 'outro', 'ota-nosso'].includes(s.tipo) ? await comNossoCarregador(k) : k.image;
+      const image = s.tipo === 'ota-nosso' ? await comNossoCarregador(k) : k.image;   /* saindo da M-VAVE o arquivo vai como veio */
       const step = passos(st, barra, Math.ceil(image.length / 512));
       const ota = await up.find((id) => /^ota-/i.test(id.model));      /* parado em modo de atualizacao: o V016 termina */
       let ok = true;
       if (ota) { ota.link.close(); ok = await up.resume(image, step, k.product); } else await up.install(image, k.product, step);
-      if (ok) { barra(100); st(volta ? 'Pronto! O teclado voltou ao firmware original V016 da M-VAVE.' : 'Pronto! O teclado está com o firmware V016 da M-VAVE. Agora é só instalar o Stage 37, logo abaixo.'); titulo('Pronto'); document.querySelectorAll('.vteclado').forEach((x) => { x.textContent = ''; }); }
+      if (ok) { barra(100); st('Pronto! O teclado está com o firmware V016 da M-VAVE. Agora é só instalar o Stage 37, logo abaixo.'); titulo('Pronto'); document.querySelectorAll('.vteclado').forEach((x) => { x.textContent = ''; }); }
       else { st('O teclado parou de responder. Ligue o cabo de novo e clique no mesmo botão outra vez.'); titulo('A instalação parou'); }
     } catch (e) {
       if (e && e.code === 'mismatch') { barra(100); st('Gravado, mas o teclado respondeu como ' + e.detail + '. Desligue e ligue o teclado e confira em “Ver a versão do meu teclado”.'); titulo('Confira o teclado'); }
