@@ -1,0 +1,41 @@
+# K7 (SMK-37, modo dos timbres): o volume do som que entra pelo cabo USB. Liga em 100, anda de 2 em 2, para em 0 e em 100,
+# nao mexe no volume geral nem nos ajustes guardados, e volta a 100 ao religar (o volume geral do simulador comeca em 80: 3287)
+wait 400
+expect usb_ent 100
+expect master 80
+expect usb_q12 3287
+turn ALGO -5
+wait 100
+expect usb_ent 90
+expect master 80
+expect usb_q12 2662
+echo ate o fim: 0 e silencio, e nao passa de 100
+turn ALGO -60
+wait 100
+expect usb_ent 0
+expect usb_q12 0
+turn ALGO 80
+wait 100
+expect usb_ent 100
+expect usb_q12 3287
+echo nao fica guardado: mexer no K7 nao grava nada
+turn ALGO -20
+wait 100
+expect usb_ent 60
+wait 4000
+expect store_writes 0
+echo o volume geral (K8) continua valendo por cima, e o K7 fica onde estava
+turn PRESET -10
+wait 300
+expect master 60
+expect usb_ent 60
+expect usb_q12 <1184
+turn PRESET 10
+wait 300
+expect master 80
+expect usb_q12 1183
+echo ao religar volta a 100
+reboot
+wait 400
+expect usb_ent 100
+expect usb_q12 3287
